@@ -61,6 +61,7 @@ Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir da
 | Supprimer | L'auteur de la fiche, et l'admin |
 | Relier | Seulement à des fiches de **la même équipe** |
 | Copier vers une autre équipe | L'admin seulement |
+| Déplacer vers une autre équipe | L'admin (à confirmer, voir § 11) |
 
 ## 5. User stories
 
@@ -90,6 +91,7 @@ C'est réussi si…
 - une fiche a un titre, un contenu, des tags, une source (main / dictée / collé / vidéo) et, si je veux, un lien ;
 - je choisis l'équipe de la fiche parmi mes équipes (« Général » par défaut s'il n'y en a qu'une) ;
 - une fiche sans titre ne peut pas être enregistrée, et un message me le dit ;
+- deux fiches d'une même équipe ne peuvent pas avoir le même titre : si le titre existe déjà dans l'équipe, un message me le dit (la même règle s'applique quand je modifie le titre) ;
 - la fiche apparaît tout de suite dans ma liste et dans le cerveau.
 
 **M2. Créer une fiche à l'oral**
@@ -176,7 +178,10 @@ L'admin peut faire tout ce que fait un membre, plus ce qui suit.
 En tant qu'admin, je veux créer, renommer et supprimer des équipes, pour organiser le savoir de mon organisation.
 C'est réussi si…
 - je peux créer une équipe en lui donnant un nom, et la renommer ;
-- je peux supprimer une équipe, après une confirmation qui m'indique combien de fiches elle contient ;
+- je peux déplacer les fiches d'une équipe vers une autre équipe de mon organisation ;
+- je peux supprimer une équipe seulement si elle ne contient plus aucune fiche : sinon, un message m'indique combien de fiches elle contient et qu'il faut d'abord les déplacer ou les supprimer ;
+- l'équipe « Général » ne peut jamais être supprimée ;
+- la suppression d'une équipe vide demande une confirmation ;
 - un membre ne voit pas ces actions.
 
 **A2. Gérer les membres**
@@ -186,8 +191,9 @@ C'est réussi si…
 - si aucun compte n'existe avec cet e-mail, un message clair me le dit ;
 - j'ajoute un membre à une ou plusieurs équipes, et je peux l'en retirer ;
 - je peux retirer un membre de l'organisation ;
-- je peux donner le rôle admin à un membre ;
-- un membre ne peut pas changer son propre rôle.
+- je peux donner le rôle admin à un membre, ou le lui retirer ;
+- un membre ne peut pas changer son propre rôle ;
+- le dernier admin d'une organisation ne peut ni la quitter, ni perdre son rôle : un message explique qu'il faut d'abord nommer un autre admin.
 
 **A3. Voir toutes les fiches de l'organisation**
 En tant qu'admin, je veux voir toutes les fiches de mon organisation, pour avoir une vue d'ensemble.
@@ -204,6 +210,7 @@ C'est réussi si…
 En tant qu'admin, je veux copier une fiche vers une autre équipe, pour partager une idée sans relier deux équipes.
 C'est réussi si…
 - la copie crée une nouvelle fiche dans l'équipe choisie, avec le même titre, le même contenu, les mêmes tags, la même source et le même lien ;
+- si l'équipe choisie contient déjà une fiche avec ce titre, la copie reçoit le titre suivi de « (copie) » ;
 - la copie est indépendante : modifier l'une ne change pas l'autre ;
 - les liens de la fiche d'origine ne sont pas copiés ;
 - un membre ne voit pas cette action.
@@ -216,7 +223,7 @@ C'est réussi si…
 4. **Recherche** dans le titre, le contenu et les tags, avec des filtres par équipe et par tag.
 5. **Cerveau 3D** : un point par fiche, un trait par lien, une simulation physique, une taille selon le nombre de liens, des effets néon, un clic sur un point pour ouvrir la fiche, et les mêmes filtres que la recherche.
 6. **Export** du cerveau en .zip de fichiers Markdown, avec les liens au format `[[Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles, avec un filtre par équipe en option.
-7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite), copie d'une fiche vers une autre équipe.
+7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite), copie et déplacement d'une fiche vers une autre équipe.
 
 ## 7. Priorité 2 (si le temps le permet)
 
@@ -246,8 +253,14 @@ C'est réussi si…
 - **Langue :** interface en français uniquement.
 - **Méthode :** on suit les étapes du cours (brief → modèle → écrans → design system → prototype → code → sécurité → préprod/prod). Le modèle de données est fait à la main, sans IA.
 
-## 10. Points à trancher plus tard
+## 10. Règles décidées
 
-- **Deux fiches avec le même titre** : comme les liens d'export sont au format `[[Titre]]`, deux fiches visibles portant le même titre créeraient une ambiguïté dans Obsidian. Faut-il interdire les doublons de titre dans une équipe, ou ajouter un suffixe au nom de fichier lors de l'export ?
-- **Suppression d'une équipe** : que deviennent ses fiches (supprimées avec elle, ou suppression refusée tant que l'équipe contient des fiches) ?
-- **Dernier admin** : faut-il empêcher le dernier admin d'une organisation de se retirer ou de perdre son rôle ?
+- **Titres uniques par équipe** : deux fiches d'une même équipe ne peuvent pas avoir le même titre. Si l'admin copie une fiche vers une équipe qui a déjà ce titre, la copie reçoit le titre suivi de « (copie) ».
+- **Suppression d'une équipe** : impossible tant qu'elle contient des fiches. Il faut d'abord les déplacer ou les supprimer. L'équipe « Général » ne peut jamais être supprimée.
+- **Dernier admin** : le dernier admin d'une organisation ne peut ni la quitter, ni perdre son rôle.
+
+## 11. Points à trancher plus tard
+
+- **Déplacer une fiche reliée** : comme les liens n'existent qu'à l'intérieur d'une même équipe, que deviennent les liens d'une fiche déplacée vers une autre équipe (supprimés, ou déplacement refusé tant qu'elle a des liens) ? Qui peut déplacer : l'admin seulement ?
+- **Export de plusieurs équipes** : deux équipes peuvent avoir chacune une fiche du même titre. Dans un export qui contient les deux, comment nommer les fichiers pour que les liens `[[Titre]]` restent justes (un dossier par équipe, par exemple) ?
+- **« (copie) » déjà pris** : si l'équipe contient déjà « Titre » et « Titre (copie) », quel titre reçoit une nouvelle copie (« Titre (copie 2) », par exemple) ?
