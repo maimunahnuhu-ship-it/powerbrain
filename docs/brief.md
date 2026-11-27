@@ -1,0 +1,253 @@
+# Brief — PowerBrain
+
+> Projet final de formation (J9 à J12). Ce document cadre le besoin. Il sert de référence pour les étapes suivantes : modèle de données, écrans, design system, prototype, code, sécurité, préprod et prod.
+
+## 1. En une phrase
+
+PowerBrain est un SaaS de « cerveau partagé ». Une organisation y centralise son savoir en petites fiches (une idée par fiche) reliées entre elles. Le tout s'affiche sous forme de cerveau en 3D de style science-fiction, et on peut l'exporter pour le brancher sur n'importe quelle IA (Claude, ChatGPT…).
+
+## 2. Le problème
+
+Le savoir d'une personne ou d'une équipe est éparpillé partout :
+
+- dans des conversations avec l'IA (Claude, ChatGPT) ;
+- dans des documents et des projets rangés à droite et à gauche ;
+- dans des vidéos regardées puis oubliées ;
+- dans la tête des gens.
+
+Il n'y a ni structure ni endroit unique. Résultat : on ne retrouve plus ce qu'on a déjà appris ou décidé, rien n'est compilé au même endroit, et l'IA qu'on utilise au quotidien ne connaît pas ce savoir.
+
+**Ce qui nous distingue de Notion :** Notion range des documents. PowerBrain capture le savoir **en parlant ou en collant un texte**, le **montre sous forme de cerveau visuel**, et le rend **exportable vers n'importe quelle IA**.
+
+## 3. Pour qui
+
+### Cible
+
+Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir dans beaucoup d'outils (surtout des conversations avec l'IA) et qui veulent le retrouver, le relier et le donner à leur IA.
+
+### Personne réelle : Maimunah
+
+- **Qui :** alternante FDE chez Nanotera, elle gère aussi une autre entreprise. Elle jongle donc entre plusieurs contextes de travail.
+- **Aujourd'hui :** son savoir est dispersé entre ses conversations Claude et ChatGPT, des documents et des projets à droite et à gauche, sans structure ni endroit unique.
+- **Sa frustration :** elle ne retrouve plus ce qu'elle a déjà appris ou décidé, et rien n'est compilé au même endroit.
+- **Ce qu'elle attend de PowerBrain :** capturer une idée en quelques secondes (en la dictant ou en collant une conversation IA), la relier à ce qu'elle sait déjà, voir l'ensemble d'un coup d'œil, et exporter le tout pour que son IA travaille avec ce savoir.
+
+## 4. Utilisateurs, organisations et rôles
+
+### Règles générales
+
+- Chaque personne a **un compte** (e-mail + mot de passe) et appartient à **une organisation**.
+- **Une organisation ne voit jamais les données d'une autre.**
+- Une organisation contient des **équipes**. Un membre peut faire partie de **plusieurs équipes**.
+- Chacun ne voit que **les fiches de ses équipes**. L'admin voit **toutes les fiches de son organisation**.
+- Une fiche appartient à **une seule équipe**.
+- À l'inscription, la personne crée son organisation et en devient admin. Une équipe **« Général »** est créée automatiquement : une personne seule (indépendant, projet perso) n'a rien à configurer.
+- Pour ajouter quelqu'un, la personne s'inscrit d'abord, puis l'admin l'ajoute à son organisation grâce à son e-mail. Si quelqu'un se connecte sans avoir été ajouté à une organisation, on lui propose de créer la sienne. Il n'y a pas d'invitation par e-mail dans le MVP.
+
+### Rôles
+
+| Rôle | Qui | Ce qu'il fait en plus d'un membre |
+|---|---|---|
+| **Membre** | Toute personne d'une organisation | — |
+| **Admin de l'organisation** | La personne qui a créé l'organisation (au départ) | Gère les équipes et les membres, voit toutes les fiches de l'organisation, supprime n'importe quelle fiche, copie une fiche vers une autre équipe |
+
+### Qui peut faire quoi sur une fiche
+
+| Action | Qui |
+|---|---|
+| Voir | Les membres de l'équipe de la fiche, et l'admin |
+| Créer | Un membre, dans une de ses équipes |
+| Modifier | Les membres de l'équipe de la fiche (et l'admin) |
+| Supprimer | L'auteur de la fiche, et l'admin |
+| Relier | Seulement à des fiches de **la même équipe** |
+| Copier vers une autre équipe | L'admin seulement |
+
+## 5. User stories
+
+### Visiteur (pas encore connecté)
+
+**V1. Créer mon compte et mon organisation**
+En tant que visiteur, je veux créer un compte avec mon e-mail et un mot de passe, pour commencer à utiliser PowerBrain.
+C'est réussi si…
+- je peux m'inscrire avec un e-mail et un mot de passe ;
+- je peux créer mon organisation en lui donnant un nom, et j'en deviens admin ;
+- l'équipe « Général » existe déjà, et je peux créer ma première fiche sans rien configurer d'autre ;
+- je ne peux pas m'inscrire deux fois avec le même e-mail.
+
+**V2. Me connecter**
+En tant que visiteur, je veux me connecter avec mon e-mail et mon mot de passe, pour retrouver mon cerveau.
+C'est réussi si…
+- avec de bons identifiants, j'arrive sur mon espace ;
+- avec de mauvais identifiants, je vois un message clair et je reste sur la page de connexion ;
+- sans être connecté, je n'ai accès à aucune page de l'application ;
+- je peux me déconnecter.
+
+### Membre
+
+**M1. Créer une fiche à la main**
+En tant que membre, je veux écrire une fiche, pour noter une idée.
+C'est réussi si…
+- une fiche a un titre, un contenu, des tags, une source (main / dictée / collé / vidéo) et, si je veux, un lien ;
+- je choisis l'équipe de la fiche parmi mes équipes (« Général » par défaut s'il n'y en a qu'une) ;
+- une fiche sans titre ne peut pas être enregistrée, et un message me le dit ;
+- la fiche apparaît tout de suite dans ma liste et dans le cerveau.
+
+**M2. Créer une fiche à l'oral**
+En tant que membre, je veux dicter ma fiche, pour capturer une idée sans taper.
+C'est réussi si…
+- un bouton « Dicter » lance la dictée du navigateur et le texte s'écrit dans le contenu ;
+- je peux corriger le texte avant d'enregistrer ;
+- la source est remplie automatiquement à « dictée » ;
+- si le navigateur ne gère pas la dictée, un message me le dit et je peux quand même écrire à la main.
+
+**M3. Créer une fiche en collant un texte**
+En tant que membre, je veux coller un texte (une conversation avec l'IA ou la transcription d'une vidéo), pour garder ce que j'ai appris.
+C'est réussi si…
+- je peux coller un long texte dans le contenu ;
+- je choisis la source « collé » ou « vidéo » ;
+- pour une vidéo, je peux ajouter le lien de la vidéo (dans le MVP, c'est moi qui colle la transcription).
+
+**M4. Modifier une fiche**
+En tant que membre, je veux modifier une fiche de mon équipe, pour la tenir à jour.
+C'est réussi si…
+- je peux modifier toutes les fiches des équipes dont je fais partie, même celles écrites par quelqu'un d'autre ;
+- je ne peux pas modifier une fiche d'une équipe dont je ne fais pas partie.
+
+**M5. Supprimer une fiche**
+En tant que membre, je veux supprimer une fiche que j'ai écrite, pour retirer une idée fausse ou inutile.
+C'est réussi si…
+- je peux supprimer mes propres fiches, après une confirmation ;
+- je ne peux pas supprimer la fiche d'un autre membre (le bouton n'apparaît pas et la base refuse) ;
+- quand une fiche est supprimée, ses liens disparaissent aussi.
+
+**M6. Relier des fiches à la main**
+En tant que membre, je veux relier une fiche à d'autres fiches, pour construire mon réseau d'idées.
+C'est réussi si…
+- je peux relier une fiche à autant d'autres fiches que je veux, sans limite ;
+- un lien n'a pas de sens : « A et B sont liés » se voit depuis A comme depuis B ;
+- je ne peux pas relier deux fois les mêmes fiches, ni relier une fiche à elle-même ;
+- je ne peux relier que des fiches de la même équipe ;
+- je peux supprimer un lien.
+
+**M7. Recevoir des suggestions de liens**
+En tant que membre, je veux que PowerBrain me propose des liens, pour découvrir des rapprochements sans tout chercher moi-même.
+C'est réussi si…
+- en ouvrant une fiche, je vois des suggestions de fiches de la même équipe, avec la raison :
+  - elles ont un tag en commun ;
+  - le titre de l'une est cité dans le contenu de l'autre ;
+  - elles ont la même source ;
+- ces suggestions sont calculées à l'affichage, par des règles simples, sans IA ;
+- rien n'est enregistré tant que je ne valide pas : un clic sur « Relier » crée le lien ;
+- une fiche déjà reliée n'est plus suggérée.
+
+**M8. Rechercher dans les fiches**
+En tant que membre, je veux rechercher dans mes fiches, pour retrouver vite ce que je sais.
+C'est réussi si…
+- la recherche porte sur le titre, le contenu et les tags ;
+- je peux filtrer par équipe et par tag ;
+- je ne vois dans les résultats que les fiches que j'ai le droit de voir ;
+- un message s'affiche quand rien ne correspond.
+
+**M9. Voir mon cerveau en 3D**
+En tant que membre, je veux voir mon savoir sous forme de cerveau en 3D, pour le comprendre d'un coup d'œil.
+C'est réussi si…
+- chaque fiche visible est un point, et chaque lien est un trait entre deux points ;
+- les points bougent selon une simulation physique (les fiches reliées se rapprochent) ;
+- plus une fiche a de liens, plus son point est gros ;
+- l'ensemble a un style science-fiction avec des effets néon ;
+- je peux tourner, zoomer et me déplacer dans le cerveau ;
+- un clic sur un point ouvre la fiche ;
+- je peux filtrer le cerveau par équipe et par tag, comme la recherche.
+
+**M10. Exporter mon cerveau**
+En tant que membre, je veux exporter mon cerveau en Markdown, pour le donner à n'importe quelle IA ou l'ouvrir dans Obsidian.
+C'est réussi si…
+- je télécharge un fichier .zip qui contient un fichier .md par fiche ;
+- l'export contient toutes les fiches que je peux voir, et je peux le limiter à une équipe ;
+- chaque fichier contient le titre, le contenu, les tags, la source et le lien éventuel ;
+- les liens vers les autres fiches sont écrits au format `[[Titre]]` ;
+- le dossier s'ouvre dans Obsidian, qui y affiche bien les liens entre les fiches.
+
+### Admin de l'organisation
+
+L'admin peut faire tout ce que fait un membre, plus ce qui suit.
+
+**A1. Gérer les équipes**
+En tant qu'admin, je veux créer, renommer et supprimer des équipes, pour organiser le savoir de mon organisation.
+C'est réussi si…
+- je peux créer une équipe en lui donnant un nom, et la renommer ;
+- je peux supprimer une équipe, après une confirmation qui m'indique combien de fiches elle contient ;
+- un membre ne voit pas ces actions.
+
+**A2. Gérer les membres**
+En tant qu'admin, je veux ajouter des personnes à mon organisation et à ses équipes, pour partager le cerveau.
+C'est réussi si…
+- j'ajoute à mon organisation une personne déjà inscrite grâce à son e-mail ;
+- si aucun compte n'existe avec cet e-mail, un message clair me le dit ;
+- j'ajoute un membre à une ou plusieurs équipes, et je peux l'en retirer ;
+- je peux retirer un membre de l'organisation ;
+- je peux donner le rôle admin à un membre ;
+- un membre ne peut pas changer son propre rôle.
+
+**A3. Voir toutes les fiches de l'organisation**
+En tant qu'admin, je veux voir toutes les fiches de mon organisation, pour avoir une vue d'ensemble.
+C'est réussi si…
+- je vois les fiches de toutes les équipes, même celles dont je ne suis pas membre ;
+- je ne vois jamais les fiches d'une autre organisation.
+
+**A4. Supprimer n'importe quelle fiche**
+En tant qu'admin, je veux pouvoir supprimer n'importe quelle fiche de mon organisation, pour faire le ménage.
+C'est réussi si…
+- je peux supprimer une fiche dont je ne suis pas l'auteur, après une confirmation.
+
+**A5. Copier une fiche vers une autre équipe**
+En tant qu'admin, je veux copier une fiche vers une autre équipe, pour partager une idée sans relier deux équipes.
+C'est réussi si…
+- la copie crée une nouvelle fiche dans l'équipe choisie, avec le même titre, le même contenu, les mêmes tags, la même source et le même lien ;
+- la copie est indépendante : modifier l'une ne change pas l'autre ;
+- les liens de la fiche d'origine ne sont pas copiés ;
+- un membre ne voit pas cette action.
+
+## 6. MVP (priorité 1)
+
+1. **Connexion** avec un compte (e-mail + mot de passe). À l'inscription, création de l'organisation et de l'équipe « Général ».
+2. **Création de fiches** à la main, à l'oral (dictée du navigateur) ou en collant un texte. Chaque fiche a un titre, un contenu, des tags, une source (main / dictée / collé / vidéo) et un lien éventuel.
+3. **Liens entre fiches** posés à la main, sans limite de nombre, sans sens, uniquement à l'intérieur d'une même équipe. Plus des **suggestions de liens** par des règles simples, sans IA : même tag, titre d'une fiche cité dans une autre, même source. Les suggestions sont calculées à l'affichage, et un lien n'est enregistré que si je le valide.
+4. **Recherche** dans le titre, le contenu et les tags, avec des filtres par équipe et par tag.
+5. **Cerveau 3D** : un point par fiche, un trait par lien, une simulation physique, une taille selon le nombre de liens, des effets néon, un clic sur un point pour ouvrir la fiche, et les mêmes filtres que la recherche.
+6. **Export** du cerveau en .zip de fichiers Markdown, avec les liens au format `[[Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles, avec un filtre par équipe en option.
+7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite), copie d'une fiche vers une autre équipe.
+
+## 7. Priorité 2 (si le temps le permet)
+
+- **« Apprendre cette vidéo »** : je colle un lien YouTube, une transcription est récupérée via un service externe, l'IA propose 5 à 8 fiches, et je coche celles que je garde.
+- **« Découper avec l'IA »** : l'IA propose de découper un long texte collé en plusieurs fiches, et je choisis celles que je garde.
+- **Vidéo YouTube intégrée** dans la fiche, quand elle a un lien YouTube.
+
+## 8. Hors périmètre
+
+- Import automatique depuis TikTok ou Notion.
+- Connexion MCP en direct à une IA (on passe uniquement par l'export).
+- Abonnements et paiement.
+- Suggestions de liens par l'IA.
+- Règles de suggestion configurables.
+- Invitations par e-mail (l'admin ajoute une personne déjà inscrite).
+- Liens entre des fiches de deux équipes différentes.
+- Interface dans une autre langue que le français.
+
+## 9. Contraintes
+
+- **Stack :** Next.js, Supabase (authentification + RLS), Vercel.
+- **Environnements :** une préprod et une prod.
+- **Sécurité :**
+  - l'isolement entre organisations, entre équipes et entre rôles est garanti par la RLS de Supabase, pas seulement par l'interface ;
+  - le rôle est lu en base, jamais décidé par le front ;
+  - les clés d'API d'IA (priorité 2) restent côté serveur et ne sont jamais envoyées au navigateur.
+- **Langue :** interface en français uniquement.
+- **Méthode :** on suit les étapes du cours (brief → modèle → écrans → design system → prototype → code → sécurité → préprod/prod). Le modèle de données est fait à la main, sans IA.
+
+## 10. Points à trancher plus tard
+
+- **Deux fiches avec le même titre** : comme les liens d'export sont au format `[[Titre]]`, deux fiches visibles portant le même titre créeraient une ambiguïté dans Obsidian. Faut-il interdire les doublons de titre dans une équipe, ou ajouter un suffixe au nom de fichier lors de l'export ?
+- **Suppression d'une équipe** : que deviennent ses fiches (supprimées avec elle, ou suppression refusée tant que l'équipe contient des fiches) ?
+- **Dernier admin** : faut-il empêcher le dernier admin d'une organisation de se retirer ou de perdre son rôle ?
