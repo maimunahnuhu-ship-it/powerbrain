@@ -49,7 +49,7 @@ Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir da
 | Rôle | Qui | Ce qu'il fait en plus d'un membre |
 |---|---|---|
 | **Membre** | Toute personne d'une organisation | — |
-| **Admin de l'organisation** | La personne qui a créé l'organisation (au départ) | Gère les équipes et les membres, voit toutes les fiches de l'organisation, supprime n'importe quelle fiche, copie une fiche vers une autre équipe |
+| **Admin de l'organisation** | La personne qui a créé l'organisation (au départ) | Gère les équipes et les membres, voit toutes les fiches de l'organisation, supprime n'importe quelle fiche, duplique une fiche vers une autre équipe |
 
 ### Qui peut faire quoi sur une fiche
 
@@ -60,8 +60,7 @@ Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir da
 | Modifier | Les membres de l'équipe de la fiche (et l'admin) |
 | Supprimer | L'auteur de la fiche, et l'admin |
 | Relier | Seulement à des fiches de **la même équipe** |
-| Copier vers une autre équipe | L'admin seulement |
-| Déplacer vers une autre équipe | L'admin (à confirmer, voir § 11) |
+| Dupliquer vers une autre équipe | L'admin seulement |
 
 ## 5. User stories
 
@@ -168,7 +167,7 @@ C'est réussi si…
 - l'export contient toutes les fiches que je peux voir, et je peux le limiter à une équipe ;
 - chaque fichier contient le titre, le contenu, les tags, la source et le lien éventuel ;
 - le .zip contient un dossier par équipe, et chaque fichier porte le titre de sa fiche (unique dans son équipe) ;
-- les liens vers les autres fiches sont écrits au format `[[Titre]]`, en précisant le dossier de l'équipe (`[[Équipe/Titre|Titre]]`) pour qu'Obsidian ne confonde pas deux fiches du même titre dans deux équipes ;
+- les liens vers les autres fiches sont écrits au format `[[NomÉquipe/Titre]]`, pour rester justes même si deux équipes ont une fiche du même titre ;
 - le dossier s'ouvre dans Obsidian, qui y affiche bien les liens entre les fiches.
 
 ### Admin de l'organisation
@@ -179,8 +178,8 @@ L'admin peut faire tout ce que fait un membre, plus ce qui suit.
 En tant qu'admin, je veux créer, renommer et supprimer des équipes, pour organiser le savoir de mon organisation.
 C'est réussi si…
 - je peux créer une équipe en lui donnant un nom, et la renommer ;
-- je peux déplacer les fiches d'une équipe vers une autre équipe de mon organisation ;
-- je peux supprimer une équipe seulement si elle ne contient plus aucune fiche : sinon, un message m'indique combien de fiches elle contient et qu'il faut d'abord les déplacer ou les supprimer ;
+- je peux supprimer une équipe seulement si elle ne contient plus aucune fiche : sinon, un message m'indique combien de fiches elle contient et qu'il faut d'abord les supprimer ;
+- pour garder des fiches d'une équipe à supprimer, je les duplique d'abord vers une autre équipe (voir A5), puis je supprime les originales ;
 - l'équipe « Général » ne peut jamais être supprimée ;
 - la suppression d'une équipe vide demande une confirmation ;
 - un membre ne voit pas ces actions.
@@ -207,13 +206,14 @@ En tant qu'admin, je veux pouvoir supprimer n'importe quelle fiche de mon organi
 C'est réussi si…
 - je peux supprimer une fiche dont je ne suis pas l'auteur, après une confirmation.
 
-**A5. Copier une fiche vers une autre équipe**
-En tant qu'admin, je veux copier une fiche vers une autre équipe, pour partager une idée sans relier deux équipes.
+**A5. Dupliquer une fiche vers une autre équipe**
+En tant qu'admin, je veux dupliquer une fiche vers une autre équipe, pour partager une idée sans relier deux équipes.
 C'est réussi si…
-- la copie crée une nouvelle fiche dans l'équipe choisie, avec le même titre, le même contenu, les mêmes tags, la même source et le même lien ;
-- si l'équipe choisie contient déjà une fiche avec ce titre, la copie reçoit le titre suivi de « (copie) » ; si ce titre est pris aussi, « (copie 2) », puis « (copie 3) », et ainsi de suite ;
-- la copie est indépendante : modifier l'une ne change pas l'autre ;
+- la duplication crée une nouvelle fiche dans l'équipe choisie, avec le même titre, le même contenu, les mêmes tags, la même source et le même lien ;
+- si l'équipe choisie contient déjà une fiche avec ce titre, la nouvelle fiche s'appelle « Titre (copie) » ; si ce titre est pris aussi, « Titre (copie 2) », puis « Titre (copie 3) », et ainsi de suite ;
+- la nouvelle fiche est indépendante : modifier l'une ne change pas l'autre ;
 - les liens de la fiche d'origine ne sont pas copiés ;
+- la fiche d'origine reste dans son équipe, inchangée ;
 - un membre ne voit pas cette action.
 
 ## 6. MVP (priorité 1)
@@ -223,8 +223,8 @@ C'est réussi si…
 3. **Liens entre fiches** posés à la main, sans limite de nombre, sans sens, uniquement à l'intérieur d'une même équipe. Plus des **suggestions de liens** par des règles simples, sans IA : même tag, titre d'une fiche cité dans une autre, même source. Les suggestions sont calculées à l'affichage, et un lien n'est enregistré que si je le valide.
 4. **Recherche** dans le titre, le contenu et les tags, avec des filtres par équipe et par tag.
 5. **Cerveau 3D** : un point par fiche, un trait par lien, une simulation physique, une taille selon le nombre de liens, des effets néon, un clic sur un point pour ouvrir la fiche, et les mêmes filtres que la recherche.
-6. **Export** du cerveau en .zip de fichiers Markdown (un dossier par équipe), avec les liens au format `[[Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles, avec un filtre par équipe en option.
-7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite), copie et déplacement d'une fiche vers une autre équipe.
+6. **Export** du cerveau en .zip de fichiers Markdown (un dossier par équipe), avec les liens au format `[[NomÉquipe/Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles, avec un filtre par équipe en option.
+7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite), duplication d'une fiche vers une autre équipe.
 
 ## 7. Priorité 2 (si le temps le permet)
 
@@ -241,6 +241,7 @@ C'est réussi si…
 - Règles de suggestion configurables.
 - Invitations par e-mail (l'admin ajoute une personne déjà inscrite).
 - Liens entre des fiches de deux équipes différentes.
+- Déplacement d'une fiche vers une autre équipe (seule la duplication est prévue).
 - Interface dans une autre langue que le français.
 
 ## 9. Contraintes
@@ -256,11 +257,8 @@ C'est réussi si…
 
 ## 10. Règles décidées
 
-- **Titres uniques par équipe** : deux fiches d'une même équipe ne peuvent pas avoir le même titre. Si l'admin copie une fiche vers une équipe qui a déjà ce titre, la copie reçoit le titre suivi de « (copie) ». Si ce titre est pris aussi : « (copie 2) », « (copie 3) », et ainsi de suite.
-- **Export de plusieurs équipes** : le .zip contient un dossier par équipe. Les liens indiquent le dossier de l'équipe (`[[Équipe/Titre|Titre]]`), ce qui les garde justes même si deux équipes ont une fiche du même titre.
-- **Suppression d'une équipe** : impossible tant qu'elle contient des fiches. Il faut d'abord les déplacer ou les supprimer. L'équipe « Général » ne peut jamais être supprimée.
+- **Titres uniques par équipe** : deux fiches d'une même équipe ne peuvent pas avoir le même titre. Si l'admin duplique une fiche vers une équipe qui a déjà ce titre, la nouvelle fiche s'appelle « Titre (copie) », puis « Titre (copie 2) », « Titre (copie 3) », et ainsi de suite.
+- **Pas de déplacement** : on ne déplace jamais une fiche d'une équipe à une autre. La seule action prévue est « Dupliquer vers une autre équipe », réservée à l'admin : elle crée une nouvelle fiche indépendante, sans copier ses liens.
+- **Export de plusieurs équipes** : le .zip contient un dossier par équipe. Dans les fichiers, les liens sont écrits `[[NomÉquipe/Titre]]`, pour rester justes même si deux équipes ont une fiche du même titre.
+- **Suppression d'une équipe** : impossible tant qu'elle contient des fiches. Pour garder certaines fiches, l'admin les duplique d'abord vers une autre équipe, puis supprime les originales. L'équipe « Général » ne peut jamais être supprimée.
 - **Dernier admin** : le dernier admin d'une organisation ne peut ni la quitter, ni perdre son rôle.
-
-## 11. Points à trancher plus tard
-
-- **Déplacer une fiche reliée** : comme les liens n'existent qu'à l'intérieur d'une même équipe, que deviennent les liens d'une fiche déplacée vers une autre équipe (supprimés, ou déplacement refusé tant qu'elle a des liens) ? Qui peut déplacer : l'admin seulement ?
