@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 /**
  * Client Supabase pour le serveur (composants serveur, actions serveur, route handlers).
@@ -7,6 +8,9 @@ import { cookies } from "next/headers";
  * Un nouveau client par requête (ne jamais le partager entre deux requêtes).
  */
 export async function createClient() {
+  // Tout ce qui lit la session se fait au moment de la visite, jamais pendant le préchargement :
+  // la bibliothèque Supabase lit l'heure (Date.now) pour vérifier l'expiration de la session.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(

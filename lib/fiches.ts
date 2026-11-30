@@ -1,0 +1,153 @@
+import "server-only";
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+import type { Profil } from "@/lib/auth";
+import type { Source } from "@/lib/fiches-regles";
+
+/**
+ * Accès aux fiches côté serveur (DAL).
+ * Fiches visibles (ecrans.md § 0) : un membre voit celles de son équipe ;
+ * un admin voit celles de toutes les équipes de son organisation.
+ * Tant que la RLS n'est pas posée, c'est ici (et dans les actions) que ces règles sont appliquées.
+ */
+
+export type Equipe = { id: number; nom: string };
+
+export type Fiche = {
+  id: number;
+  titre: string;
+  contenu: string;
+  tags: string[];
+  idEquipe: number;
+  idAuteur: string;
+  source: Source;
+  urlSource: string | null;
+  createdAt: string;
+};
+
+type LigneFiche = {
+  id_fiche: number;
+  titre: string;
+  contenu: string | null;
+  tags: string[] | null;
+  id_equipe: number;
+  id_auteur: string;
+  source: Source;
+  url_source: string | null;
+  created_at: string;
+};
+
+const COLONNES = "id_fiche, titre, contenu, tags, id_equipe, id_auteur, source, url_source, created_at";
+
+function versFiche(l: LigneFiche): Fiche {
+  return {
+    id: l.id_fiche,
+    titre: l.titre,
+    contenu: l.contenu ?? "",
+    tags: l.tags ?? [],
+    idEquipe: l.id_equipe,
+    idAuteur: l.id_auteur,
+    source: l.source,
+    urlSource: l.url_source,
+    createdAt: l.created_at,
+  };
+}
+
+/** Les équipes de l'organisation de la personne, triées par nom. */
+export const equipesOrganisation = cache(async (idOrganisation: number): Promise<Equipe[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("equipes")
+    .select("id_equipe, nom")
+    .eq("id_organisation", idOrganisation)
+    .order("nom");
+  if (error) throw new Error("Équipes illisibles : " + error.message);
+  return (data ?? []).map((e) => ({ id: e.id_equipe, nom: e.nom }));
+});
+
+/** Les équipes dont la personne voit les fiches. */
+export async function equipesVisibles(profil: Profil): Promise<Equipe[]> {
+  const toutes = await equipesOrganisation(profil.idOrganisation!);
+  if (profil.role === "admin") return toutes;
+  return toutes.filter((e) => e.id === profil.idEquipe);
+}
+
+/** Toutes les fiches visibles, les plus récentes d'abord, avec le nombre de liens de chacune. */
+export const fichesVisibles = cache(async (profil: Profil) => {
+  const equipes = await equipesVisibles(profil);
+  const ids = equipes.map((e) => e.id);
+  if (!ids.length) return { equipes, fiches: [] as Fiche[], nbLiens: {} as Record<number, number> };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("fiches")
+    .select(COLONNES)
+    .in("id_equipe", ids)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("Fiches illisibles : " + error.message);
+  const fiches = (data as LigneFiche[]).map(versFiche);
+
+  // Les deux fiches d'un lien sont toujours dans la même équipe : on lit les liens dont la fiche_1 est visible.
+  const nbLiens: Record<number, number> = {};
+  const idsFiches = fiches.map((f) => f.id);
+  for (let i = 0; i < idsFiches.length; i += 300) {
+    const { data: liens, error: e2 } = await supabase
+      .from("liens")
+      .select("fiche_1, fiche_2")
+      .in("fiche_1", idsFiches.slice(i, i + 300));
+    if (e2) throw new Error("Liens illisibles : " + e2.message);
+    for (const l of liens ?? []) {
+      nbLiens[l.fiche_1] = (nbLiens[l.fiche_1] ?? 0) + 1;
+      nbLiens[l.fiche_2] = (nbLiens[l.fiche_2] ?? 0) + 1;
+    }
+  }
+  return { equipes, fiches, nbLiens };
+});
+
+/** Une fiche, seulement si la personne a le droit de la voir. Sinon null (« Fiche introuvable »). */
+export async function ficheVisible(profil: Profil, id: number): Promise<Fiche | null> {
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("fiches").select(COLONNES).eq("id_fiche", id).maybeSingle();
+  if (error) throw new Error("Fiche illisible : " + error.message);
+  if (!data) return null;
+  const fiche = versFiche(data as LigneFiche);
+  const equipes = await equipesVisibles(profil);
+  return equipes.some((e) => e.id === fiche.idEquipe) ? fiche : null;
+}
+
+/** Titres déjà pris dans une équipe (pour la règle « titre unique dans l'équipe »). */
+export async function titresEquipe(idEquipe: number, saufId?: number): Promise<{ id: number; titre: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("fiches").select("id_fiche, titre").eq("id_equipe", idEquipe);
+  if (error) throw new Error("Titres illisibles : " + error.message);
+  return (data ?? []).filter((f) => f.id_fiche !== saufId).map((f) => ({ id: f.id_fiche, titre: f.titre }));
+}
+
+/** Nom affiché de l'auteur d'une fiche (ou « Compte supprimé »). */
+export async function nomAuteur(idAuteur: string): Promise<string> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("firstname, lastname, email").eq("id", idAuteur).maybeSingle();
+  if (!data) return "Compte supprimé";
+  const nom = `${(data.firstname ?? "").trim()} ${(data.lastname ?? "").trim()}`.trim();
+  return nom || data.email;
+}
+
+/* ---------- Droits (ecrans.md E8, E9 ; brief M4, M5, A5, A6) ---------- */
+
+/** Modifier : les membres de l'équipe de la fiche, et l'admin de l'organisation. */
+export function peutModifier(profil: Profil, fiche: Fiche, equipesOrga: Equipe[]): boolean {
+  if (profil.role === "admin") return equipesOrga.some((e) => e.id === fiche.idEquipe);
+  return fiche.idEquipe === profil.idEquipe;
+}
+
+/** Supprimer : l'auteur de la fiche, et l'admin de l'organisation. */
+export function peutSupprimer(profil: Profil, fiche: Fiche, equipesOrga: Equipe[]): boolean {
+  if (profil.role === "admin") return equipesOrga.some((e) => e.id === fiche.idEquipe);
+  return fiche.idAuteur === profil.id && fiche.idEquipe === profil.idEquipe;
+}
+
+/** Dupliquer vers une autre équipe : l'admin seulement. */
+export function peutDupliquer(profil: Profil): boolean {
+  return profil.role === "admin";
+}

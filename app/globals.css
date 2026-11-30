@@ -642,6 +642,25 @@ a[href^="http"] { overflow-wrap: anywhere; }
 }
 
 @layer components {
+  /* Lot 2 — Fiches (prototype/fiches.html, fiche.html, assets/form.js) */
+  .case-isolees { min-height: 44px; padding: 0 14px; cursor: pointer; }
+  .case-isolees input { accent-color: var(--green); width: 16px; height: 16px; }
+  .fiche-contenu { white-space: pre-wrap; font-size: 15px; line-height: 1.65; color: var(--text); margin: 0; overflow-wrap: anywhere; }
+  .fiche-titre { font-family: var(--font-head); font-size: 28px; font-weight: 700; overflow-wrap: anywhere; }
+  .fiche-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .modes-saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .textarea.grand { min-height: 360px; }
+  .source-auto { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+  .dictee-active { box-shadow: 0 0 24px color-mix(in srgb, var(--violet-deep) var(--glow), transparent); }
+  @media (max-width: 767px) {
+    .filtres > .field, .filtres > .case-isolees { flex: 1 1 100%; }
+    .fiche-titre { font-size: 22px; }
+    .fiche-actions .btn { flex: 1 1 auto; }
+    .textarea.grand { min-height: 260px; }
+  }
+}
+
+@layer components {
   /* Tablette (768 à 1199 px) : en-tête sur deux lignes au maximum (design-system.md § 9.1).
      Ligne 1 : logo, organisation, soleil/lune, avatar. Ligne 2 : navigation, recherche, boutons. */
   @media (min-width: 768px) and (max-width: 1199px) {

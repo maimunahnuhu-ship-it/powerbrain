@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { exigerMembre } from "@/lib/auth";
 import { initiales, nomAffiche } from "@/lib/personne";
 import { EnTete } from "@/components/en-tete";
+import { Notification } from "@/components/notification";
 
 /**
  * Écrans de l'application (avec en-tête). Réservés aux personnes connectées ET membres d'une organisation :
@@ -30,6 +31,7 @@ async function Cadre({ children }: { children: React.ReactNode }) {
         }}
       />
       {children}
+      <Notification />
     </>
   );
 }

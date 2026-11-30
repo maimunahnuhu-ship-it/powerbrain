@@ -1,0 +1,110 @@
+/**
+ * Règles des fiches, sans accès à la base : utilisables côté serveur comme dans le navigateur.
+ * Sources : docs/modele.md (règle 8), docs/ecrans.md (E6 à E8), docs/design-system.md (§ 7.4, § 8.6).
+ */
+
+/** Valeurs enregistrées en base (colonne fiches.source). */
+export type Source = "main" | "dictée" | "collé" | "vidéo";
+export const SOURCES: Source[] = ["main", "dictée", "collé", "vidéo"];
+
+/** Libellé affiché et nom de la classe CSS du badge (design-system § 8.6). */
+export const SOURCE_INFO: Record<Source, { libelle: string; classe: string; couleur: string }> = {
+  main: { libelle: "Écrite", classe: "main", couleur: "var(--lobe-0)" },
+  dictée: { libelle: "Dictée", classe: "dictee", couleur: "var(--lobe-1)" },
+  collé: { libelle: "Collée", classe: "colle", couleur: "var(--lobe-2)" },
+  vidéo: { libelle: "Vidéo", classe: "video", couleur: "var(--lobe-3)" },
+};
+
+/** Les 3 façons de créer une fiche. La source en découle (voir sourceDepuisMode). */
+export type Mode = "ecrire" | "dicter" | "coller";
+
+/** Adresse YouTube (youtube.com, m.youtube.com, youtu.be). */
+export function estYoutube(url: string): boolean {
+  try {
+    const h = new URL(url).hostname.toLowerCase().replace(/^www\.|^m\./, "");
+    return h === "youtube.com" || h === "youtu.be" || h.endsWith(".youtube.com");
+  } catch {
+    return false;
+  }
+}
+
+/** Source enregistrée automatiquement : écrire = main, dicter = dictée, coller = collé (vidéo si l'url_source est YouTube). */
+export function sourceDepuisMode(mode: Mode, urlSource: string): Source {
+  if (mode === "dicter") return "dictée";
+  if (mode === "coller") return estYoutube(urlSource) ? "vidéo" : "collé";
+  return "main";
+}
+
+/** Mode de départ quand on modifie une fiche existante. */
+export function modeDepuisSource(source: Source): Mode {
+  if (source === "dictée") return "dicter";
+  if (source === "collé" || source === "vidéo") return "coller";
+  return "ecrire";
+}
+
+/** Couleur d'un tag : somme des codes des lettres du nom, modulo 8 (ecrans.md § 0). Sans tag : gris neutre. */
+export function couleurTag(nom: string | null | undefined): string {
+  if (!nom) return "var(--no-tag)";
+  let s = 0;
+  for (let i = 0; i < nom.length; i++) s += nom.charCodeAt(i);
+  return `var(--lobe-${s % 8})`;
+}
+
+/** Couleur d'une équipe : la couleur de son lobe, zone = Id_Equipe modulo 8. */
+export function couleurEquipe(idEquipe: number): string {
+  return `var(--lobe-${((idEquipe % 8) + 8) % 8})`;
+}
+
+/** Halo d'un point de couleur, plus doux en mode clair (token --glow). */
+export function halo(couleur: string, flou = 8): string {
+  return `0 0 ${flou}px color-mix(in srgb, ${couleur} var(--glow), transparent)`;
+}
+
+/** Comparaison de titres sans tenir compte des majuscules ni des espaces autour. */
+export function memeTitre(a: string, b: string): boolean {
+  return a.trim().toLocaleLowerCase("fr") === b.trim().toLocaleLowerCase("fr");
+}
+
+/**
+ * Titre d'une copie dans une équipe (ecrans.md E8, A6) : le titre d'origine s'il est libre,
+ * sinon « Titre (copie) », puis « Titre (copie 2) », « Titre (copie 3) »…
+ */
+export function titreDeCopie(titre: string, titresPris: string[]): string {
+  const pris = (t: string) => titresPris.some((x) => memeTitre(x, t));
+  if (!pris(titre)) return titre;
+  if (!pris(`${titre} (copie)`)) return `${titre} (copie)`;
+  for (let n = 2; n < 1000; n++) {
+    const t = `${titre} (copie ${n})`;
+    if (!pris(t)) return t;
+  }
+  return `${titre} (copie ${Date.now()})`;
+}
+
+/** Nettoie une liste de tags : sans « # », en minuscules, sans doublon ni vide. */
+export function nettoyerTags(tags: string[]): string[] {
+  const out: string[] = [];
+  for (const t of tags) {
+    const v = t.trim().replace(/^#+/, "").trim().toLocaleLowerCase("fr");
+    if (v && !out.includes(v)) out.push(v);
+  }
+  return out;
+}
+
+/** « aujourd'hui », « hier », « il y a 3 j » — calculé à l'heure de Paris. À appeler côté serveur. */
+export function quand(iso: string, maintenant: Date): string {
+  const jour = (d: Date) => {
+    const [a, m, j] = d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }).split("-").map(Number);
+    return Date.UTC(a, m - 1, j) / 86400000;
+  };
+  const n = jour(maintenant) - jour(new Date(iso));
+  return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : `il y a ${n} j`;
+}
+
+/** Nombre de mots d'un texte. */
+export function nombreMots(texte: string | null | undefined): number {
+  const m = String(texte ?? "").trim().match(/[\p{L}\p{N}'’-]+/gu);
+  return m ? m.length : 0;
+}
+
+/** Limites de saisie. */
+export const LIMITES = { titre: 140, contenu: 100_000, tag: 40, tags: 20, url: 2000 };
