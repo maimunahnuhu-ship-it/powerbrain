@@ -4,13 +4,14 @@ import { cookies } from "next/headers";
 /**
  * Client Supabase pour le serveur (composants serveur, actions serveur, route handlers).
  * La session de la personne connectée est lue dans les cookies.
+ * Un nouveau client par requête (ne jamais le partager entre deux requêtes).
  */
 export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
         getAll() {
@@ -23,7 +24,7 @@ export async function createClient() {
             );
           } catch {
             // Appelé depuis un composant serveur : on ne peut pas écrire de cookie ici.
-            // Le rafraîchissement de session sera géré plus tard (étape Connexion).
+            // Pas grave : le proxy (proxy.ts) rafraîchit la session à chaque requête.
           }
         },
       },
