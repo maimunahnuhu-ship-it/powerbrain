@@ -160,29 +160,51 @@
       return true;
     }
     function decorZone(z) { return admin ? !teamZones[z] : z !== ownZone; }
+    /* Couleurs du cerveau : lues dans les tokens CSS (style.css), relues quand on passe en clair ou en sombre */
+    var T = {};
+    function loadTheme() {
+      T.pal = PB.PAL.map(PB.css);
+      T.noTag = PB.css('--no-tag'); T.stem = PB.css('--brain-stem'); T.tagSyn = PB.css('--brain-tag-syn');
+      T.core = PB.css('--brain-core'); T.halo = PB.css('--brain-halo'); T.tip = PB.css('--brain-tip');
+      T.text = PB.css('--text'); T.text2 = PB.css('--text-2'); T.shadow = PB.css('--brain-shadow');
+      T.blend = PB.css('--brain-blend') || 'lighter';
+      T.glow = parseFloat(PB.css('--brain-glow')) || 1;      /* force des halos (plus doux en clair) */
+      T.shellSize = parseFloat(PB.css('--brain-shell-size')) || 1;   /* coque : plus fine en clair… */
+      T.shellAlpha = parseFloat(PB.css('--brain-shell-alpha')) || 1; /* …et plus foncée */
+      T.light = T.blend !== 'lighter';
+    }
+    function tagHex(name) { return name ? T.pal[PB.tagIndex(name)] : T.noTag; }
     function colorOf(n) {
       var m = st().mode;
-      if (m === 'unie') return '#22E6FF';
-      if (m === 'tag') return PB.tagColor((n.f.tags || [])[0]);
-      return PB.PAL[n.zone];
+      if (m === 'unie') return T.pal[0];
+      if (m === 'tag') return tagHex((n.f.tags || [])[0]);
+      return T.pal[n.zone];
     }
     function synOf(n) {
       var m = st().mode;
-      if (m === 'unie') return '#B26BFF';
-      if (m === 'tag') return '#CFE9FF';
-      return PB.PAL[n.zone ^ 1];
+      if (m === 'unie') return T.pal[1];
+      if (m === 'tag') return T.tagSyn;
+      return T.pal[n.zone ^ 1];
     }
 
     var self = {}, ctx = canvas.getContext('2d');
     var rotY = 1.35, rotX = -0.28, last = performance.now(), nextFire = 0, nextDecor = 0, pulses = [], hover = -1, idleUntil = 0, sel = null, raf = 0, ring = null;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var sprites = {};
-    PB.PAL.concat(['#FFFFFF', '#9FB8CC', '#CFE9FF', PB.NO_TAG]).forEach(function (c) {
-      var s = document.createElement('canvas'); s.width = s.height = 64;
-      var g = s.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gr.addColorStop(0, hex(c, 0.95)); gr.addColorStop(0.2, hex(c, 0.5)); gr.addColorStop(0.5, hex(c, 0.14)); gr.addColorStop(1, hex(c, 0));
-      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); sprites[c] = s;
-    });
+    /* Halos pré-dessinés, un par couleur. En mode clair, ils sont plus doux (token --brain-glow). */
+    function buildSprites() {
+      sprites = {};
+      T.pal.concat([T.core, T.stem, T.tagSyn, T.noTag]).forEach(function (c) {
+        if (sprites[c]) return;
+        var s = document.createElement('canvas'); s.width = s.height = 64;
+        var g = s.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32), k = T.glow;
+        gr.addColorStop(0, hex(c, 0.95 * k)); gr.addColorStop(0.2, hex(c, 0.5 * k)); gr.addColorStop(0.5, hex(c, 0.14 * k)); gr.addColorStop(1, hex(c, 0));
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 64); sprites[c] = s;
+      });
+    }
+    loadTheme(); buildSprites();
+    function onTheme() { loadTheme(); buildSprites(); }
+    document.addEventListener('pb-theme', onTheme);
     var W = 0, H = 0, dpr = 1;
     function resize() {
       var r = canvas.getBoundingClientRect();
@@ -252,7 +274,7 @@
       var vis = nodes.filter(passes);
       return { neurones: vis.length };
     };
-    self.destroy = function () { cancelAnimationFrame(raf); if (ro) ro.disconnect(); };
+    self.destroy = function () { cancelAnimationFrame(raf); if (ro) ro.disconnect(); document.removeEventListener('pb-theme', onTheme); };
 
     function frame(now) {
       if (!W || !H) { raf = requestAnimationFrame(frame); return; }
@@ -278,21 +300,29 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       var halo = ctx.createRadialGradient(cx, cy, S * 0.1, cx, cy, S * 1.25);
-      halo.addColorStop(0, 'rgba(120,90,255,0.10)'); halo.addColorStop(0.5, 'rgba(34,230,255,0.05)'); halo.addColorStop(1, 'rgba(34,230,255,0)');
+      halo.addColorStop(0, hex(T.halo, 0.10 * T.glow)); halo.addColorStop(0.5, hex(T.pal[0], 0.05 * T.glow)); halo.addColorStop(1, hex(T.pal[0], 0));
       ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter';
-      function zoneCol(z) { return z < 0 ? '#9FB8CC' : unie ? '#22E6FF' : PB.PAL[z]; }
+      /* Mode clair : une ombre légère sous le cerveau, posé sur la page */
+      if (T.light) {
+        ctx.save(); ctx.translate(cx, cy + S * 0.92); ctx.scale(1, 0.16);
+        var sh = ctx.createRadialGradient(0, 0, 0, 0, 0, S * 0.95);
+        sh.addColorStop(0, T.shadow); sh.addColorStop(1, 'transparent');
+        ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(0, 0, S * 0.95, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      /* Mode sombre : effet additif (la lumière s'ajoute). Mode clair : peinture normale, couleurs profondes. */
+      ctx.globalCompositeOperation = T.blend;
+      function zoneCol(z) { return z < 0 ? T.stem : unie ? T.pal[0] : T.pal[z]; }
       function zoneAlpha(z) { return admin ? 1 : (z === ownZone ? 1.25 : 0.55); }
       S0.shell.forEach(function (d) {
         var depth = Math.max(0.25, Math.min(1, 1.05 - d.sz * 0.45));
         var a = (0.05 + 0.55 * d.rim * d.rim * d.rim) * depth * zoneAlpha(d.zone);
-        ctx.fillStyle = hex(zoneCol(d.zone), Math.min(0.85, a));
-        var rr = (1 + d.rim * 0.9) * d.sp;
+        ctx.fillStyle = hex(zoneCol(d.zone), Math.min(0.85, a * T.shellAlpha));
+        var rr = (1 + d.rim * 0.9) * d.sp * T.shellSize;
         ctx.fillRect(d.sx - rr / 2, d.sy - rr / 2, rr, rr);
       });
       ctx.lineWidth = 0.8;
       S0.sulci.forEach(function (q) {
-        ctx.strokeStyle = hex(zoneCol(q.zone), 0.16 * zoneAlpha(q.zone));
+        ctx.strokeStyle = hex(zoneCol(q.zone), 0.16 * T.shellAlpha * zoneAlpha(q.zone));
         ctx.beginPath();
         q.pts.forEach(function (p, k) { if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
         ctx.stroke();
@@ -301,7 +331,7 @@
       S0.dedges.forEach(function (e) {
         var a = S0.decor[e.a], b = S0.decor[e.b];
         if (!decorZone(a.zone)) return;
-        var syn = unie ? '#B26BFF' : PB.PAL[a.zone ^ 1];
+        var syn = unie ? T.pal[1] : T.pal[a.zone ^ 1];
         ctx.strokeStyle = hex(syn, 0.16);
         ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
         if (!reduced) {
@@ -322,7 +352,7 @@
         ctx.globalAlpha = 0.42;
         ctx.drawImage(sprites[col], n.sx - g / 2, n.sy - g / 2, g, g);
         ctx.globalAlpha = 1;
-        ctx.fillStyle = hex('#FFFFFF', 0.25 + n.flash * 0.4);
+        ctx.fillStyle = hex(T.core, 0.25 + n.flash * 0.4);
         ctx.beginPath(); ctx.arc(n.sx, n.sy, rr * 0.45, 0, Math.PI * 2); ctx.fill();
         n.flash *= Math.pow(0.93, dt / 16);
       });
@@ -336,7 +366,7 @@
         if (!reduced) {
           var u = (t * 0.35 * e.speed + e.phase) % 1, px = a.sx + (b.sx - a.sx) * u, py = a.sy + (b.sy - a.sy) * u, sz = 8 * ((a.sp + b.sp) / 2);
           ctx.globalAlpha = 0.95 * depth;
-          ctx.drawImage(sprites[syn] || sprites['#FFFFFF'], px - sz / 2, py - sz / 2, sz, sz);
+          ctx.drawImage(sprites[syn] || sprites[T.core], px - sz / 2, py - sz / 2, sz, sz);
           ctx.globalAlpha = 1;
         }
       });
@@ -353,8 +383,8 @@
         if (!passes(a) || !passes(b)) return;
         if (p.t >= 1) { fire(p.to, p.depth); return; }
         var px = a.sx + (b.sx - a.sx) * p.t, py = a.sy + (b.sy - a.sy) * p.t, sz = 18 * a.sp;
-        ctx.drawImage(sprites['#FFFFFF'], px - sz / 2, py - sz / 2, sz, sz);
-        ctx.drawImage(sprites[synOf(a)] || sprites['#FFFFFF'], px - sz, py - sz, sz * 2, sz * 2);
+        ctx.drawImage(sprites[T.core], px - sz / 2, py - sz / 2, sz, sz);
+        ctx.drawImage(sprites[synOf(a)] || sprites[T.core], px - sz, py - sz, sz * 2, sz * 2);
         keep.push(p);
       });
       pulses = keep;
@@ -364,8 +394,11 @@
         var depth = Math.max(0.35, Math.min(1, 1.15 - n.sz * 0.5));
         var breathe = reduced ? 1 : 1 + 0.08 * Math.sin(t * 1.6 + i);
         var rr = (2.8 + Math.sqrt(n.deg) * 1.7) * n.sp * breathe, g = rr * (7 + n.flash * 9);
+        if (T.light) { /* ombre légère sous chaque neurone */
+          ctx.fillStyle = T.shadow; ctx.beginPath(); ctx.arc(n.sx + rr * 0.35, n.sy + rr * 0.6, rr * 1.35, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.globalAlpha = depth;
-        ctx.drawImage(sprites[col] || sprites['#FFFFFF'], n.sx - g / 2, n.sy - g / 2, g, g);
+        ctx.drawImage(sprites[col] || sprites[T.core], n.sx - g / 2, n.sy - g / 2, g, g);
         ctx.globalAlpha = 1;
         if (n.flash > 0.12) {
           ctx.strokeStyle = hex(col, n.flash * 0.8); ctx.lineWidth = 1;
@@ -380,7 +413,7 @@
         }
         ctx.strokeStyle = hex(col, 0.8 * depth); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(n.sx, n.sy, rr * 1.25, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = hex('#FFFFFF', (0.6 + n.flash * 0.4) * depth);
+        ctx.fillStyle = hex(T.core, (0.6 + n.flash * 0.4) * depth);
         ctx.beginPath(); ctx.arc(n.sx, n.sy, rr * 0.5, 0, Math.PI * 2); ctx.fill();
         n.flash *= Math.pow(0.93, dt / 16);
       });
@@ -406,10 +439,10 @@
           var w = Math.max(ctx.measureText(l1).width, 130) + 24, bx = n.sx + 16, by = n.sy - 52;
           if (bx + w > W - 8) bx = n.sx - 16 - w;
           if (by < 8) by = n.sy + 16;
-          ctx.fillStyle = 'rgba(5,13,25,0.9)'; ctx.strokeStyle = hex(PB.PAL[n.zone], 0.75); ctx.lineWidth = 1;
+          ctx.fillStyle = hex(T.tip, 0.92); ctx.strokeStyle = hex(T.pal[n.zone], 0.75); ctx.lineWidth = 1;
           ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, w, 44, 10); else ctx.rect(bx, by, w, 44); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#E8F6FF'; ctx.fillText(l1, bx + 12, by + 19);
-          ctx.font = '500 12px Inter, sans-serif'; ctx.fillStyle = '#A9C0D1'; ctx.fillText(l2, bx + 12, by + 36);
+          ctx.fillStyle = T.text; ctx.fillText(l1, bx + 12, by + 19);
+          ctx.font = '500 12px Inter, sans-serif'; ctx.fillStyle = T.text2; ctx.fillText(l2, bx + 12, by + 36);
         }
       }
       raf = requestAnimationFrame(frame);

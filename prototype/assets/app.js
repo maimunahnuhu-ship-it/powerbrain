@@ -4,12 +4,53 @@
   var VIEW_KEY = 'pb-proto-view';
   var PB = window.PB = {};
 
-  PB.PAL = ['#22E6FF', '#B26BFF', '#3DFFB5', '#F06BFF', '#5B8CFF', '#FF6BC1', '#9C8BFF', '#7CFFE4'];
-  PB.NO_TAG = '#C3CDD6';
+  /* Couleurs : toujours des tokens CSS (style.css), jamais de valeur en dur. Ils changent avec le mode clair ou sombre. */
+  PB.PAL = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return 'var(--lobe-' + i + ')'; });
+  PB.NO_TAG = 'var(--no-tag)';
+  PB.HEAT = [0, 1, 2, 3, 4].map(function (i) { return 'var(--heat-' + i + ')'; });
   PB.ZONES = ['Frontal gauche', 'Frontal droit', 'Pariétal gauche', 'Pariétal droit', 'Temporal gauche', 'Temporal droit', 'Occipital gauche', 'Occipital droit'];
   PB.SRC = { main: 'Écrite', dictee: 'Dictée', colle: 'Collée', video: 'Vidéo' };
   PB.SRC_DB = { main: 'main', dictee: 'dictée', colle: 'collé', video: 'vidéo' };
-  PB.SRC_COLOR = { main: '#22E6FF', dictee: '#B26BFF', colle: '#3DFFB5', video: '#F06BFF' };
+  PB.SRC_COLOR = { main: 'var(--lobe-0)', dictee: 'var(--lobe-1)', colle: 'var(--lobe-2)', video: 'var(--lobe-3)' };
+  /* Valeur actuelle d'un token (« var(--lobe-2) » ou « --lobe-2 ») : utile pour le canvas du cerveau */
+  PB.css = function (v) { var n = String(v).replace(/^var\((--[\w-]+)\)$/, '$1'); return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
+  /* Une couleur avec de la transparence, et un halo moins fort en mode clair (token --glow) */
+  PB.mix = function (c, pct) { return 'color-mix(in srgb, ' + c + ' ' + pct + '%, transparent)'; };
+  PB.glow = function (c, blur) { return '0 0 ' + (blur || 8) + 'px color-mix(in srgb, ' + c + ' var(--glow), transparent)'; };
+
+  /* ---------- Mode clair / sombre ---------- */
+  var THEME_KEY = 'pb-theme';
+  PB.theme = function () { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
+  PB.applyTheme = function (t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('[data-theme-toggle]').forEach(PB.paintThemeButton);
+    document.dispatchEvent(new CustomEvent('pb-theme', { detail: t }));
+  };
+  PB.setTheme = function (t) { try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ } PB.applyTheme(t); };
+  var SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>';
+  var MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>';
+  /* En mode sombre, le bouton montre le soleil (« passer en clair ») ; en mode clair, la lune. */
+  PB.paintThemeButton = function (b) {
+    var light = PB.theme() === 'light';
+    b.innerHTML = light ? MOON : SUN;
+    b.setAttribute('aria-label', light ? 'Passer en mode sombre' : 'Passer en mode clair');
+    b.setAttribute('title', light ? 'Mode sombre' : 'Mode clair');
+  };
+  PB.themeButton = function () { return '<button type="button" class="theme-toggle" data-theme-toggle></button>'; };
+  PB.bindThemeButtons = function (root) {
+    (root || document).querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+      if (b.dataset.bound) return;
+      b.dataset.bound = '1';
+      PB.paintThemeButton(b);
+      b.addEventListener('click', function () { PB.setTheme(PB.theme() === 'light' ? 'dark' : 'light'); });
+    });
+  };
+  /* Tant que la personne n'a pas choisi, on suit le réglage de l'appareil, même s'il change pendant la visite */
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: light)');
+    var follow = function () { var saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* rien */ } if (saved !== 'light' && saved !== 'dark') PB.applyTheme(mq.matches ? 'light' : 'dark'); };
+    if (mq.addEventListener) mq.addEventListener('change', follow); else if (mq.addListener) mq.addListener(follow);
+  }
 
   /* ---------- Données ---------- */
   PB.db = null;
@@ -155,21 +196,21 @@
 
   /* ---------- Petits morceaux d'interface ---------- */
   PB.tagChip = function (name, removable) {
-    return '<span class="tag"><span class="dot" style="background:' + PB.tagColor(name) + ';box-shadow:0 0 8px ' + PB.tagColor(name) + '"></span>' + PB.esc(name) +
+    return '<span class="tag"><span class="dot" style="background:' + PB.tagColor(name) + ';box-shadow:' + PB.glow(PB.tagColor(name)) + '"></span>' + PB.esc(name) +
       (removable ? '<button type="button" data-remove-tag="' + PB.esc(name) + '" aria-label="Retirer le tag ' + PB.esc(name) + '">×</button>' : '') + '</span>';
   };
   PB.badgeSrc = function (s) { return '<span class="badge badge-src-' + s + '">' + PB.SRC[s] + '</span>'; };
   PB.badgeRole = function (r) { return '<span class="badge badge-' + r + '">' + (r === 'admin' ? 'Admin' : 'Membre') + '</span>'; };
-  PB.teamDot = function (teamId) { var c = PB.teamColor(teamId); return '<span class="dot" style="background:' + c + ';box-shadow:0 0 8px ' + c + '"></span>'; };
+  PB.teamDot = function (teamId) { var c = PB.teamColor(teamId); return '<span class="dot" style="background:' + c + ';box-shadow:' + PB.glow(c) + '"></span>'; };
 
   PB.logo = function (size) {
     size = size || 46;
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
-      '<path d="M23 9C20 5 14 5 12 9C8 9 5 13 6 17C3 19 3 24 6 26C5 30 8 34 12 34C13 38 18 40 22 38C22.7 37.6 23 37 23 36Z" fill="rgba(178,107,255,0.14)" stroke="#C48DFF" stroke-width="1.6" stroke-linejoin="round"/>' +
-      '<path d="M25 9C28 5 34 5 36 9C40 9 43 13 42 17C45 19 45 24 42 26C43 30 40 34 36 34C35 38 30 40 26 38C25.3 37.6 25 37 25 36Z" fill="rgba(34,230,255,0.12)" stroke="#22E6FF" stroke-width="1.6" stroke-linejoin="round"/>' +
-      '<path d="M13 10C14 13 17 14 20 13M7 18C10 18 12 20 12 23M8 27C11 26 14 27 15 30M13 34C14 31 17 30 20 31M17 18C19 19 20 21 19 24" fill="none" stroke="#C48DFF" stroke-width="1.3" stroke-linecap="round"/>' +
-      '<path d="M25 15H31L34 18M25 22H36M25 30H30L33 27M29 36V33" fill="none" stroke="#22E6FF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle cx="35" cy="18.8" r="1.9" fill="#3DFFB5"/><circle cx="37.5" cy="22" r="1.9" fill="#22E6FF"/><circle cx="34" cy="26" r="1.9" fill="#3DFFB5"/><circle cx="29" cy="32" r="1.6" fill="#22E6FF"/></svg>';
+      '<path d="M23 9C20 5 14 5 12 9C8 9 5 13 6 17C3 19 3 24 6 26C5 30 8 34 12 34C13 38 18 40 22 38C22.7 37.6 23 37 23 36Z" style="fill:color-mix(in srgb, var(--violet-deep) 14%, transparent);stroke:var(--violet)" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M25 9C28 5 34 5 36 9C40 9 43 13 42 17C45 19 45 24 42 26C43 30 40 34 36 34C35 38 30 40 26 38C25.3 37.6 25 37 25 36Z" style="fill:color-mix(in srgb, var(--cyan) 12%, transparent);stroke:var(--cyan)" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M13 10C14 13 17 14 20 13M7 18C10 18 12 20 12 23M8 27C11 26 14 27 15 30M13 34C14 31 17 30 20 31M17 18C19 19 20 21 19 24" fill="none" style="stroke:var(--violet)" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<path d="M25 15H31L34 18M25 22H36M25 30H30L33 27M29 36V33" fill="none" style="stroke:var(--cyan)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="35" cy="18.8" r="1.9" style="fill:var(--green)"/><circle cx="37.5" cy="22" r="1.9" style="fill:var(--cyan)"/><circle cx="34" cy="26" r="1.9" style="fill:var(--green)"/><circle cx="29" cy="32" r="1.6" style="fill:var(--cyan)"/></svg>';
   };
   PB.brandHTML = function (size) {
     return PB.logo(size) + '<span class="brand-text"><span class="brand-name">POWER<b>BRAIN</b></span><span class="brand-sub">SYSTÈME NEURONAL DE SAVOIR</span></span>';
@@ -190,7 +231,7 @@
       (admin ? link('equipes.html', 'Équipes', 'equipes', 'nav-admin') + link('membres.html', 'Membres', 'membres', 'nav-admin') : '') +
       '</nav>' +
       '<form class="header-search" role="search" action="fiches.html">' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0FF" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--link)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>' +
       '<label class="sr-only" for="pb-search">Rechercher dans le cerveau</label>' +
       '<input id="pb-search" name="q" type="search" placeholder="Rechercher une fiche, un tag, un contenu…" value="' + PB.esc(active === 'fiches' ? (PB.qs('q') || '') : '') + '">' +
       '<span class="kbd">Ctrl K</span></form>' +
@@ -198,11 +239,13 @@
       '<a class="btn btn-violet" href="fiche-nouvelle.html?dicter=1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Dicter</a>' +
       '<a class="btn btn-primary" href="fiche-nouvelle.html">+ Nouvelle fiche</a>' +
       '</div></div>' +
+      PB.themeButton() +
       '<div class="avatar-wrap"><button type="button" class="avatar" aria-haspopup="true" aria-expanded="false" aria-label="Menu de ' + PB.esc(PB.displayName(me)) + '">' + PB.esc(PB.initials(me)) + '</button>' +
       '<div class="menu" role="menu"><div class="menu-head"><div style="font-weight:600">' + PB.esc(PB.displayName(me)) + '</div><div class="help">' + PB.esc(me.email) + '</div><div style="margin-top:6px">' + PB.badgeRole(me.role) + '</div></div>' +
       '<a role="menuitem" href="profil.html">Mon profil</a><a role="menuitem" href="connexion.html">Se déconnecter</a></div></div>' +
       '<button type="button" class="burger" aria-expanded="false" aria-controls="pb-header-menu" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>';
     document.body.insertBefore(h, document.body.firstChild);
+    PB.bindThemeButtons(h);
     var burger = h.querySelector('.burger');
     burger.addEventListener('click', function () {
       var o = h.classList.toggle('open');
@@ -233,6 +276,11 @@
       '<span class="more"><a href="index.html">Sommaire</a><a href="design-system.html">Design system</a>' +
       '<button type="button" class="linklike" data-reset>Réinitialiser les données</button></span>';
     document.body.appendChild(bar);
+    /* Écrans sans en-tête (connexion, inscription, sommaire…) : le bouton soleil/lune flotte en haut à droite */
+    if (!document.querySelector('[data-theme-toggle]')) {
+      var tf = document.createElement('div'); tf.className = 'theme-float'; tf.innerHTML = PB.themeButton(); document.body.appendChild(tf);
+    }
+    PB.bindThemeButtons();
     bar.querySelectorAll('[data-v]').forEach(function (b) {
       b.addEventListener('click', function () {
         PB.setView(b.getAttribute('data-v'));

@@ -2,7 +2,7 @@
 
 > Étape 4 de la méthode. Ce document propose 3 directions visuelles (A, B, C), puis 3 mélanges (D, E, F).
 >
-> **Direction retenue : D — « Bioluminescence holographique », version finale au § 7**, fixée par la maquette validée [maquette-dashboard.html](maquette-dashboard.html). **En cas de différence, le § 7 et la maquette l'emportent sur tout le reste de ce fichier.** Les §§ 0 à 6 restent ici comme archive du choix.
+> **Direction retenue : D — « Bioluminescence holographique », version finale au § 7**, fixée par la maquette validée [maquette-dashboard.html](maquette-dashboard.html). **En cas de différence, le § 7 et la maquette l'emportent sur tout le reste de ce fichier.** Les §§ 0 à 6 restent ici comme archive du choix. Le **mode clair**, ajouté après le test du prototype, est au **§ 10**.
 > Il s'appuie sur [brief.md](brief.md), [ecrans.md](ecrans.md) et [modele.md](modele.md). Aucun code de l'application n'est écrit à cette étape.
 
 ## 0. Ce qui est commun aux 3 directions
@@ -492,6 +492,8 @@ Mêmes calculs qu'au § 4. Le pire cas teste ici le halo le plus défavorable pa
 
 ### 7.3 Couleurs de l'interface
 
+> Valeurs du **mode sombre**. Chaque couleur est un token, avec sa valeur en mode clair : voir le **§ 10**.
+
 | Nom | Valeur | Rôle |
 |---|---|---|
 | Fond | `#02060D` | fond de l'écran |
@@ -738,7 +740,7 @@ L'application fonctionne sur les trois tailles. On la vérifie à **375 px** (mo
 - **Pas de défilement horizontal de la page :** les tableaux et les listes larges (tableaux Équipes et Membres, arborescence de l'export) défilent **dans leur boîte**, jamais la page entière en largeur. Les textes longs (titres, URL) passent à la ligne ou sont coupés avec « … ».
 - **Fenêtres** (confirmation, duplication, refus) : sur mobile, elles prennent **toute la largeur** de l'écran (avec 12 px de marge), et leurs boutons passent l'un sous l'autre si besoin.
 - **Formulaires :** sur mobile, les champs sont empilés (un par ligne) et occupent toute la largeur. Les boutons d'action principale prennent toute la largeur.
-- **Textes :** pas plus petits que 12 px. Les contrastes du § 7.8 restent valables.
+- **Textes :** pas plus petits que 12 px. Les contrastes du § 7.8 (et du § 10.5 en mode clair) restent valables.
 - **Barre « PROTOTYPE »** (prototype seulement) : plus compacte sur mobile.
 
 ### 9.3 Points de rupture (CSS)
@@ -750,3 +752,194 @@ L'application fonctionne sur les trois tailles. On la vérifie à **375 px** (mo
 | Ordinateur | `@media (min-width: 1200px)` |
 
 Avec Tailwind, on écrit d'abord pour le mobile, puis on ajoute `md:` (768 px) et `xl:` (1200 px, à régler dans le thème, car Tailwind met `xl` à 1280 px par défaut).
+
+---
+
+## 10. Mode clair
+
+Le mode sombre (§ 7) reste la direction principale. Le **mode clair** est ajouté après le test du prototype (voir [ecrans.md](ecrans.md), § 6) : même mise en page, mêmes composants, mêmes animations ; seules les couleurs changent.
+
+### 10.1 Les tokens : une couleur = une variable
+
+- **Toutes les couleurs de l'interface sont des variables CSS (tokens)**, définies **une seule fois**, dans `prototype/assets/style.css` (et plus tard dans le CSS global de l'application) :
+  - `:root { … }` : valeurs du **mode sombre** (par défaut) ;
+  - `:root[data-theme="light"] { … }` : valeurs du **mode clair**.
+- **Aucune couleur n'est écrite en dur dans un composant** : ni dans le CSS, ni dans le HTML, ni dans le JavaScript. Un composant écrit `var(--text)`, `var(--lobe-3)`… jamais `#E8F6FF`.
+- Pour une couleur avec de la transparence, on mélange un token avec du transparent : `color-mix(in srgb, var(--cyan) 45%, transparent)`. La transparence suit donc le mode tout seul.
+- Les halos colorés (points de tag, barres de répartition, carte d'un neurone) passent par le token `--glow` : 100 % en sombre, 30 % en clair.
+- Le cerveau (Canvas 2D) ne lit pas le CSS directement : le code lit la valeur des tokens au démarrage (`getComputedStyle`), et les relit quand on change de mode.
+- La carte d'activité utilise `--heat-0` à `--heat-4`, calculés à partir des tokens (`--line-base`, `--violet-deep`, `--lobe-6`, `--cyan`) : elle suit le mode sans valeur à part.
+
+### 10.2 Choisir le mode
+
+- **Par défaut**, l'application suit le **réglage de l'ordinateur ou du téléphone** (`prefers-color-scheme`). Si ce réglage change pendant la visite, l'écran suit.
+- Un **bouton soleil/lune** dans l'en-tête, à gauche de l'avatar, permet de choisir. En mode sombre, il montre un **soleil** (« Passer en mode clair ») ; en mode clair, une **lune** (« Passer en mode sombre »). Il fait 40 px (44 px sur mobile) et reste visible sur mobile, hors du menu burger.
+- Sur les écrans sans en-tête (Connexion, Inscription, Bienvenue), le bouton flotte en haut à droite. Sur le cerveau plein écran, il est à côté de « Réduire ».
+- **Le choix est gardé dans le navigateur** (`localStorage`, clé `pb-theme`). Il n'est pas enregistré en base : rien ne change dans le modèle.
+- Pour éviter un éclair de la mauvaise couleur au chargement, un petit script placé dans le `<head>` pose `data-theme` sur `<html>` **avant** l'affichage (`prototype/assets/theme.js`). Dans l'application Next.js, on fera pareil : un script dans le `<head>` du layout racine, et `suppressHydrationWarning` sur `<html>`.
+
+### 10.3 Palette claire
+
+Fond clair légèrement bleuté (`#EEF3FA`), panneaux en verre blanc, et une **version plus foncée de chaque couleur néon** pour rester lisible sur fond clair. Les 8 couleurs de lobes gardent leur teinte ; seule leur luminosité baisse, jusqu'à dépasser 4,5:1 sur le fond.
+
+**Surfaces**
+
+| Token | Rôle | Sombre | Clair |
+|---|---|---|---|
+| `--bg` | fond de l'écran | `#02060D` | `#EEF3FA` |
+| `--bg-glow` | lueur derrière le cerveau | `rgba(120, 90, 255, 0.10)` | `rgba(120, 90, 255, 0.07)` |
+| `--grid-line` | grille de 48 px | `rgba(120, 200, 255, 0.035)` | `rgba(20, 60, 110, 0.05)` |
+| `--header` | en-tête (verre, flou 12 px) | `rgba(3, 9, 18, 0.72)` | `rgba(255, 255, 255, 0.8)` |
+| `--header-border` | bordure basse de l'en-tête | `rgba(110, 220, 255, 0.12)` | `rgba(20, 60, 110, 0.12)` |
+| `--panel` | panneau de verre (flou 16 px) | `rgba(5, 13, 25, 0.74)` | `rgba(255, 255, 255, 0.74)` |
+| `--panel-border` | bord de panneau | `rgba(110, 220, 255, 0.16)` | `rgba(20, 60, 110, 0.12)` |
+| `--panel-top` | bord haut cyan | `rgba(34, 230, 255, 0.45)` | `rgba(0, 112, 126, 0.5)` |
+| `--panel-top-violet` | bord haut violet | `rgba(196, 141, 255, 0.45)` | `rgba(136, 25, 255, 0.4)` |
+| `--panel-inset` | reflet en haut du panneau | `rgba(255, 255, 255, 0.05)` | `rgba(255, 255, 255, 0.9)` |
+| `--shadow` | ombre des panneaux | `0 24px 60px rgba(0, 0, 0, 0.5)` | `0 16px 40px rgba(30, 60, 110, 0.10)` |
+| `--shadow-pop` | ombre des menus, fenêtres, notifications | `0 30px 80px rgba(0, 0, 0, 0.6)` | `0 24px 60px rgba(30, 60, 110, 0.20)` |
+| `--tile` | tuile (cases de chiffres, lignes de liste) | `rgba(12, 28, 48, 0.6)` | `rgba(232, 239, 248, 0.8)` |
+| `--tile-border` | bord de tuile | `rgba(110, 220, 255, 0.12)` | `rgba(20, 60, 110, 0.10)` |
+| `--tile-hover` | tuile au survol | `rgba(12, 28, 48, 0.85)` | `rgba(222, 232, 246, 1)` |
+| `--glass` | pastille de verre | `rgba(5, 13, 25, 0.7)` | `rgba(255, 255, 255, 0.78)` |
+| `--glass-border` | bord de pastille | `rgba(110, 220, 255, 0.18)` | `rgba(20, 60, 110, 0.14)` |
+| `--card` | carte d'un neurone, menu, fenêtre | `rgba(5, 13, 25, 0.84)` | `rgba(255, 255, 255, 0.94)` |
+| `--field` | champ de saisie | `rgba(8, 20, 36, 0.7)` | `rgba(255, 255, 255, 0.92)` |
+| `--field-border` | bord de champ | `rgba(110, 220, 255, 0.2)` | `rgba(20, 60, 110, 0.24)` |
+| `--field-readonly` | champ en lecture seule | `rgba(8, 20, 36, 0.35)` | `rgba(226, 234, 244, 0.8)` |
+| `--code-bg` | arborescence de l'export | `rgba(2, 6, 13, 0.6)` | `rgba(232, 239, 248, 0.9)` |
+| `--option-bg` | options des menus déroulants | `#06101C` | `#FFFFFF` |
+| `--line-base` | couleur de base des traits fins (mélangée avec de la transparence) | `#6EDCFF` | `#143C6E` |
+| `--line` | bordure des boutons fantômes et du bouton soleil/lune | `rgba(110, 220, 255, 0.22)` | `rgba(20, 60, 110, 0.24)` |
+| `--hover` | fond au survol | `rgba(110, 220, 255, 0.08)` | `rgba(0, 112, 126, 0.07)` |
+| `--backdrop` | voile derrière une fenêtre | `rgba(1, 4, 9, 0.72)` | `rgba(20, 35, 60, 0.35)` |
+| `--demo-bg` | barre PROTOTYPE | `rgba(5, 13, 25, 0.9)` | `rgba(255, 255, 255, 0.94)` |
+| `--avatar-bg` | fond de l'avatar | `#1A0F33` | `#F1E6FF` |
+
+**Textes**
+
+| Token | Rôle | Sombre | Clair |
+|---|---|---|---|
+| `--text` | texte principal, chiffres | `#E8F6FF` | `#0A1828` |
+| `--text-2` | libellés, dates | `#A9C0D1` | `#3B5167` |
+| `--text-3` | légendes, étiquettes de tags, navigation | `#CFE0EC` | `#1E3449` |
+| `--label` | sous-titre du logo | `#9DB6C9` | `#425B73` |
+| `--help` | aides, nom de zone, raccourcis | `#8FA9BC` | `#465D74` |
+| `--placeholder` | texte d'exemple dans les champs | `#7E97AB` | `#566C82` |
+| `--link` | liens, loupe, « Agrandir » | `#7FF0FF` | `#00677A` |
+| `--org-text` | nom de l'organisation | `#B9CEDD` | `#2E4760` |
+
+**Accents et messages**
+
+| Token | Rôle | Sombre | Clair |
+|---|---|---|---|
+| `--cyan` | bouton principal, focus, chiffre du jour, BRAIN | `#22E6FF` | `#00707E` |
+| `--on-cyan` | texte sur le bouton principal | `#021018` | `#FFFFFF` |
+| `--cyan-soft` | fond du lien de navigation actif | `rgba(34, 230, 255, 0.10)` | `rgba(0, 112, 126, 0.10)` |
+| `--cyan-line` | bordure cyan (survol) | `rgba(34, 230, 255, 0.45)` | `rgba(0, 112, 126, 0.45)` |
+| `--focus-ring` | halo de focus des champs | `rgba(34, 230, 255, 0.18)` | `rgba(0, 112, 126, 0.22)` |
+| `--glow-primary` | halo du bouton principal | `0 0 24px rgba(34, 230, 255, 0.45)` | `0 4px 14px rgba(0, 112, 126, 0.25)` |
+| `--glow-primary-hover` | halo du bouton principal au survol | `0 0 32px rgba(34, 230, 255, 0.7)` | `0 6px 20px rgba(0, 112, 126, 0.35)` |
+| `--violet` | chiffres « Jours », « Ce mois-ci », survol des liens | `#C48DFF` | `#7A22E6` |
+| `--violet-light` | texte des boutons violets, liens admin | `#E3CCFF` | `#6A1FC9` |
+| `--violet-deep` | bordure de l'avatar | `#B26BFF` | `#8819FF` |
+| `--violet-soft` | fond violet léger | `rgba(178, 107, 255, 0.12)` | `rgba(136, 25, 255, 0.08)` |
+| `--violet-line` | bordure violette | `rgba(196, 141, 255, 0.5)` | `rgba(136, 25, 255, 0.45)` |
+| `--green` | santé du cerveau, série, pastille « Actif » | `#3DFFB5` | `#007548` |
+| `--green-text` | texte « n fiches isolées » | `#8FE8C4` | `#00663F` |
+| `--green-soft` | fond du bloc Santé | `rgba(61, 255, 181, 0.07)` | `rgba(0, 117, 72, 0.07)` |
+| `--green-line` | bordure verte | `rgba(61, 255, 181, 0.4)` | `rgba(0, 117, 72, 0.4)` |
+| `--success-text` | texte d'un message de succès | `#C9FFEA` | `#005C38` |
+| `--danger` | alerte, bouton Supprimer | `#FF6A8E` | `#C0003E` |
+| `--danger-text` | texte d'un message d'erreur | `#FFD0DC` | `#8A002C` |
+| `--on-danger` | texte sur le bouton rouge plein | `#1A0309` | `#FFFFFF` |
+| `--danger-bg` | fond d'un message d'erreur | `rgba(255, 106, 142, 0.10)` | `rgba(192, 0, 62, 0.07)` |
+| `--danger-line` | bordure rouge | `rgba(255, 106, 142, 0.55)` | `rgba(192, 0, 62, 0.5)` |
+
+**Lobes et sources**
+
+| Token | Rôle | Sombre | Clair |
+|---|---|---|---|
+| `--lobe-0` | Frontal gauche · source Écrite | `#22E6FF` | `#00707E` |
+| `--lobe-1` | Frontal droit · source Dictée | `#B26BFF` | `#8819FF` |
+| `--lobe-2` | Pariétal gauche · source Collée | `#3DFFB5` | `#007548` |
+| `--lobe-3` | Pariétal droit · source Vidéo | `#F06BFF` | `#AE00C2` |
+| `--lobe-4` | Temporal gauche | `#5B8CFF` | `#0751FF` |
+| `--lobe-5` | Temporal droit | `#FF6BC1` | `#C40072` |
+| `--lobe-6` | Occipital gauche | `#9C8BFF` | `#5B3EFF` |
+| `--lobe-7` | Occipital droit | `#7CFFE4` | `#00725A` |
+| `--lobe-text-0` | texte du badge source Écrite | `#9FF4FF` | `#00616D` |
+| `--lobe-text-1` | texte du badge source Dictée | `#DCC0FF` | `#7414E0` |
+| `--lobe-text-2` | texte du badge source Collée | `#A6FFDC` | `#00663F` |
+| `--lobe-text-3` | texte du badge source Vidéo | `#F8C2FF` | `#9A00AC` |
+| `--no-tag` | fiches sans tag | `#C3CDD6` | `#66778A` |
+| `--off-zone` | point « 7 autres lobes » (vue membre) | `#6F86A0` | `#8A9BAE` |
+
+**Cerveau 3D**
+
+| Token | Rôle | Sombre | Clair |
+|---|---|---|---|
+| `--brain-stem` | tronc cérébral | `#9FB8CC` | `#6E8396` |
+| `--brain-tag-syn` | synapses en mode « Par tag » | `#CFE9FF` | `#4A6580` |
+| `--brain-core` | cœur des neurones, décharges | `#FFFFFF` | `#FFFFFF` |
+| `--brain-halo` | lueur violette derrière le cerveau | `#785AFF` | `#785AFF` |
+| `--brain-tip` | fond de la bulle de survol | `#050D19` | `#FFFFFF` |
+| `--brain-blend` | mélange des couleurs : additif en sombre, normal en clair | `lighter` | `source-over` |
+| `--brain-glow` | force des halos | `1` | `0.5` |
+| `--brain-shell-size` | taille des points de la coque | `1` | `0.7` |
+| `--brain-shell-alpha` | opacité de la coque et des plis | `1` | `1.7` |
+| `--brain-shadow` | ombre sous le cerveau et sous chaque neurone | `transparent` | `rgba(20, 40, 80, 0.12)` |
+| `--glow` | force des halos autour des points de couleur (CSS) | `100%` | `30%` |
+| `--text-glow` | lueur de « BRAIN » | `0 0 14px rgba(34, 230, 255, 0.7)` | `none` |
+| `--logo-glow` | lueur du logo | `drop-shadow(0 0 7px rgba(34, 230, 255, 0.55))` | `none` |
+
+### 10.4 Le cerveau 3D en mode clair
+
+Même forme, mêmes neurones, mêmes animations (rotation, neurotransmetteurs, décharges, respiration, mouvement réduit). Ce qui change :
+
+| | Mode sombre | Mode clair |
+|---|---|---|
+| Mélange des couleurs | **additif** (`lighter`) : la lumière s'ajoute | **normal** (`source-over`) : pas d'effet additif |
+| Couleurs | néons (§ 7.4) | **couleurs profondes** (`--lobe-0` à `--lobe-7` en clair) |
+| Halos des neurones et des particules | pleine force | **plus doux** (`--brain-glow` : 50 %) |
+| Coque et plis | points lumineux | **coque fine et foncée** : points 30 % plus petits, plus opaques (`--brain-shell-size`, `--brain-shell-alpha`) |
+| Ombres | aucune | **ombres légères** : une ombre au sol sous le cerveau et une petite ombre sous chaque neurone (`--brain-shadow`) |
+| Bulle de survol | fond sombre, texte clair | fond blanc, texte `--text` |
+
+### 10.5 Lisibilité calculée
+
+Ratios WCAG, recalculés à partir des tokens. « Fond » : sur `--bg`. « Pire » : la surface la plus défavorable parmi le fond, le panneau et la tuile (pour l'indication de champ : sur le champ). **Seuil : 4,5:1. Tous les textes le dépassent dans les deux modes** (le plus faible : 5,1:1 en clair, 5,6:1 en sombre).
+
+| Rôle | Token | Sombre | Contraste (fond / pire) | Clair | Contraste (fond / pire) |
+|---|---|---|---|---|---|
+| Texte | `--text` | `#E8F6FF` | 18,4 / 16,6 | `#0A1828` | 16,0 / 15,8 |
+| Texte 2 | `--text-2` | `#A9C0D1` | 10,8 / 9,7 | `#3B5167` | 7,4 / 7,3 |
+| Texte 3 | `--text-3` | `#CFE0EC` | 15,0 / 13,5 | `#1E3449` | 11,5 / 11,3 |
+| Libellé | `--label` | `#9DB6C9` | 9,6 / 8,7 | `#425B73` | 6,3 / 6,2 |
+| Aide | `--help` | `#8FA9BC` | 8,3 / 7,5 | `#465D74` | 6,1 / 6,0 |
+| Indication de champ | `--placeholder` | `#7E97AB` | 6,7 / 6,2 | `#566C82` | 4,9 / 5,4 |
+| Lien | `--link` | `#7FF0FF` | 15,3 / 13,8 | `#00677A` | 5,8 / 5,8 |
+| Cyan (texte accent) | `--cyan` | `#22E6FF` | 13,4 / 12,0 | `#00707E` | 5,2 / 5,1 |
+| Violet | `--violet` | `#C48DFF` | 8,3 / 7,5 | `#7A22E6` | 5,9 / 5,8 |
+| Violet clair | `--violet-light` | `#E3CCFF` | 13,9 / 12,5 | `#6A1FC9` | 7,1 / 7,0 |
+| Vert texte | `--green-text` | `#8FE8C4` | 14,0 / 12,6 | `#00663F` | 6,3 / 6,2 |
+| Alerte | `--danger` | `#FF6A8E` | 7,4 / 6,7 | `#C0003E` | 5,7 / 5,6 |
+| Texte d'erreur | `--danger-text` | `#FFD0DC` | 14,8 / 13,3 | `#8A002C` | 8,9 / 8,8 |
+| Texte de succès | `--success-text` | `#C9FFEA` | 18,3 / 16,5 | `#005C38` | 7,3 / 7,2 |
+| Nom de l'organisation | `--org-text` | `#B9CEDD` | 12,5 / 11,3 | `#2E4760` | 8,6 / 8,5 |
+| Lobe 0 | `--lobe-0` | `#22E6FF` | 13,4 / 12,0 | `#00707E` | 5,2 / 5,1 |
+| Lobe 1 | `--lobe-1` | `#B26BFF` | 6,2 / 5,6 | `#8819FF` | 5,2 / 5,1 |
+| Lobe 2 | `--lobe-2` | `#3DFFB5` | 15,6 / 14,1 | `#007548` | 5,2 / 5,1 |
+| Lobe 3 | `--lobe-3` | `#F06BFF` | 8,0 / 7,2 | `#AE00C2` | 5,3 / 5,2 |
+| Lobe 4 | `--lobe-4` | `#5B8CFF` | 6,4 / 5,8 | `#0751FF` | 5,2 / 5,1 |
+| Lobe 5 | `--lobe-5` | `#FF6BC1` | 7,9 / 7,1 | `#C40072` | 5,2 / 5,2 |
+| Lobe 6 | `--lobe-6` | `#9C8BFF` | 7,3 / 6,6 | `#5B3EFF` | 5,3 / 5,2 |
+| Lobe 7 | `--lobe-7` | `#7CFFE4` | 16,7 / 15,1 | `#00725A` | 5,3 / 5,2 |
+| Badge source 0 | `--lobe-text-0` | `#9FF4FF` | 16,3 / 14,7 | `#00616D` | 6,4 / 6,3 |
+| Badge source 1 | `--lobe-text-1` | `#DCC0FF` | 12,6 / 11,3 | `#7414E0` | 6,5 / 6,4 |
+| Badge source 2 | `--lobe-text-2` | `#A6FFDC` | 17,4 / 15,6 | `#00663F` | 6,3 / 6,2 |
+| Badge source 3 | `--lobe-text-3` | `#F8C2FF` | 13,7 / 12,3 | `#9A00AC` | 6,3 / 6,3 |
+
+- Bouton principal : 12,7:1 en sombre (`#021018` sur `#22E6FF`), 5,8:1 en clair (`#FFFFFF` sur `#00707E`).
+- Bouton rouge plein : 7,3:1 en sombre, 6,3:1 en clair.
+- **Vérifié aussi dans le prototype :** un script a mesuré le contraste de **chaque texte affiché** sur son vrai fond, sur les 15 écrans, dans les deux modes : aucun sous 4,5:1.

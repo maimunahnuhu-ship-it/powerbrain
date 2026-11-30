@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design system — PowerBrain</title>
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
 <style>
   .ds { max-width: 1240px; margin: 0 auto; padding: 32px 24px 100px; display: flex; flex-direction: column; gap: 48px; }
   .ds h2 { font-family: var(--font-title); font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
@@ -28,8 +29,18 @@
   .static-modal { position: static; width: 100%; }
   .previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
   .preview { position: relative; display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--tile-border); background: var(--tile); text-decoration: none; color: var(--text); }
-  .preview:hover { border-color: rgba(34,230,255,0.6); color: var(--text); }
-  .preview .frame { position: relative; height: 198px; overflow: hidden; background: #02060D; }
+  .preview:hover { border-color: var(--cyan-line); color: var(--text); }
+  @media (max-width: 767px) {
+    .ds { padding: 20px 12px 100px; gap: 36px; }
+    .font-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .font-row > div { overflow-wrap: anywhere; min-width: 0; }
+    #logo-big { flex-wrap: wrap; }
+    #logo-big svg { width: 72px; height: 72px; }
+    #logo-big .brand-name { font-size: 24px !important; }
+  }
+  .sw .info .ratio { font-family: var(--font-mono); font-size: 11px; color: var(--green-text); }
+  .mode-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-tile); background: var(--tile); border: 1px solid var(--tile-border); }
+  .preview .frame { position: relative; height: 198px; overflow: hidden; background: var(--bg); }
   .preview iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform: scale(0.222); transform-origin: 0 0; pointer-events: none; }
   .preview .cap { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
   .preview .cap .mono { font-size: 11px; color: var(--link); }
@@ -41,12 +52,15 @@
     <div class="row" style="gap:18px" id="identite-top"></div>
     <div class="stack-sm" style="gap:4px"><span class="eyebrow">Direction D · Bioluminescence holographique</span><h1 class="page-title" id="titre">Design system</h1>
       <p class="muted" style="margin:0;max-width:760px">La version visuelle de <code>docs/design-system.md</code> (§ 7 et § 8). Tous les composants ci-dessous sont les vrais composants du prototype.</p></div>
+    <div class="mode-switch"><b style="font-family:var(--font-head)">Mode</b>
+      <div class="segmented" role="group" aria-label="Mode clair ou sombre" id="mode-switch"><button type="button" data-set-theme="dark">☾ Sombre</button><button type="button" data-set-theme="light">☀ Clair</button></div>
+      <span class="help">Même réglage que le bouton soleil/lune de l'en-tête : il est gardé dans le navigateur. Par défaut, le prototype suit le réglage de l'appareil.</span></div>
     <nav class="toc" aria-label="Sections"><a class="glass-pill" href="#palette">Palette</a><a class="glass-pill" href="#polices">Polices</a><a class="glass-pill" href="#identite">Logo</a><a class="glass-pill" href="#composants">Composants</a><a class="glass-pill" href="#ecrans">Écrans</a><a class="glass-pill" href="index.html">Sommaire du prototype</a></nav>
   </header>
 
   <section id="palette" aria-labelledby="h-pal">
     <h2 id="h-pal">Palette</h2>
-    <p class="lead">Fond très sombre, verre bleuté, accents cyan et violet. Tous les textes dépassent 4,5:1 de contraste, même sur un halo lumineux.</p>
+    <p class="lead">Chaque couleur est un token défini une fois dans <code>assets/style.css</code>, avec une valeur pour le mode sombre et une pour le mode clair. Les valeurs et les contrastes ci-dessous sont lus en direct : bascule le mode pour voir l'autre palette. Tous les textes dépassent 4,5:1.</p>
     <h3>Interface</h3><div class="swatches" id="ui"></div>
     <h3>Les 8 lobes (neurones) et la couleur de leurs synapses</h3><div class="lobes" id="lobes"></div>
     <h3>Sources, sans tag, carte d'activité</h3><div class="swatches" id="misc"></div>
@@ -97,10 +111,10 @@
 
     <h3>Pastilles, sélecteurs et filtres</h3>
     <div class="row">
-      <span class="glass-pill" style="border-color:rgba(61,255,181,0.35);color:#CFF7E8"><span class="dot" style="background:#3DFFB5;box-shadow:0 0 10px #3DFFB5"></span>Actif · 72 neurones · 6 lobes</span>
+      <span class="glass-pill" style="border-color:var(--green-line);color:var(--green-text)"><span class="dot" style="background:var(--green);box-shadow:0 0 10px color-mix(in srgb, var(--green) var(--glow), transparent)"></span>Actif · 72 neurones · 6 lobes</span>
       <div class="segmented" role="group" aria-label="Exemple de sélecteur"><button type="button" aria-pressed="true">Par équipe</button><button type="button" aria-pressed="false">Par tag</button><button type="button" aria-pressed="false">Unie</button></div>
       <select class="select-pill" aria-label="Exemple de filtre"><option>Tous les tags</option></select>
-      <span class="glass-pill" style="color:#7FF0FF">⤢ Agrandir</span>
+      <span class="glass-pill" style="color:var(--link)">⤢ Agrandir</span>
       <span class="avatar" style="cursor:default">MC</span>
     </div>
 
@@ -120,12 +134,12 @@
         <span class="eyebrow">Vue admin · toute l'organisation</span>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
           <div class="tile"><span class="val">72</span><span class="lab">Fiches</span></div>
-          <div class="tile"><span class="val" style="color:#7FF0FF">84</span><span class="lab">Liens</span></div>
+          <div class="tile"><span class="val" style="color:var(--link)">84</span><span class="lab">Liens</span></div>
           <div class="tile"><span class="val">1 528</span><span class="lab">Mots</span></div>
-          <div class="tile"><span class="val" style="color:#C48DFF">128</span><span class="lab">Jours</span></div>
+          <div class="tile"><span class="val" style="color:var(--violet)">128</span><span class="lab">Jours</span></div>
         </div>
-        <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:rgba(61,255,181,0.06);border:1px solid rgba(61,255,181,0.22)">
-          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(61,255,181,0.15)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="#3DFFB5" stroke-width="6" stroke-linecap="round" stroke-dasharray="150 200" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#E8F6FF" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">92%</text></svg>
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--green-soft);border:1px solid color-mix(in srgb, var(--green) 22%, transparent)">
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" style="stroke:color-mix(in srgb, var(--green) 15%, transparent)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="150 200" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" style="fill:var(--text)" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">92%</text></svg>
           <div><div class="help" style="color:var(--text-2)">Santé du cerveau</div><div style="font-weight:600">92 % des fiches sont reliées</div><div style="font-size:12px;color:var(--green-text)">6 fiches isolées</div></div>
         </div>
       </div>
@@ -169,24 +183,37 @@
   document.getElementById('logo-big').innerHTML = PB.logo(120) + '<span class="brand-text"><span class="brand-name" style="font-size:34px">POWER<b>BRAIN</b></span><span class="brand-sub" style="font-size:12px">SYSTÈME NEURONAL DE SAVOIR</span></span>';
   document.getElementById('logo-small').innerHTML = '<span class="brand">' + PB.brandHTML(40) + '</span><span class="help">Taille de l\'en-tête</span>';
 
-  function sw(c, name, role, isText) {
-    var chip = isText ? '<div class="chip" style="background:#040B16;display:grid;place-items:center;font-weight:700;font-size:20px;color:' + c + '">Aa</div>' : '<div class="chip" style="background:' + c + '"></div>';
-    return '<div class="sw">' + chip + '<div class="info"><b>' + name + '</b><code>' + c + '</code><span>' + role + '</span></div></div>';
+  /* Contraste WCAG entre deux couleurs hex (#RRGGBB) */
+  function lum(h) { var v = parseInt(h.slice(1), 16); return [16, 8, 0].map(function (b) { var c = ((v >> b) & 255) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }).reduce(function (s, c, i) { return s + c * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function sw(token, name, role, isText) {
+    var v = PB.css(token), bg = PB.css('--bg');
+    var chip = isText ? '<div class="chip" style="background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:20px;color:var(' + token + ')">Aa</div>' : '<div class="chip" style="background:var(' + token + ')"></div>';
+    var r = isText && /^#[0-9a-f]{6}$/i.test(v) ? '<span class="ratio">' + ratio(v, bg).toFixed(1).replace('.', ',') + ':1 sur le fond</span>' : '';
+    return '<div class="sw">' + chip + '<div class="info"><b>' + name + '</b><code>' + token + ' · ' + PB.esc(v) + '</code><span>' + role + '</span>' + r + '</div></div>';
   }
-  document.getElementById('ui').innerHTML = [
-    ['#02060D', 'Fond', 'fond de l\'écran'], ['rgba(5,13,25,0.74)', 'Panneau', 'verre, flou 16 px'], ['rgba(12,28,48,0.6)', 'Tuile', 'cases de chiffres'],
-    ['#22E6FF', 'Cyan (accent)', 'bouton principal, focus'], ['#C48DFF', 'Violet', 'bouton secondaire'], ['#3DFFB5', 'Vert', 'santé, série, succès'], ['#FF6A8E', 'Alerte', 'erreurs, suppression']
-  ].map(function (x) { return sw(x[0], x[1], x[2]); }).join('') + [
-    ['#E8F6FF', 'Texte', 'texte principal'], ['#A9C0D1', 'Texte 2', 'libellés, dates'], ['#8FA9BC', 'Aide', 'aides, raccourcis'], ['#7FF0FF', 'Lien', 'liens'], ['#E3CCFF', 'Violet clair', 'texte des boutons violets']
-  ].map(function (x) { return sw(x[0], x[1], x[2], true); }).join('');
-  document.getElementById('lobes').innerHTML = PB.PAL.map(function (c, z) {
-    var s = PB.PAL[z ^ 1];
-    return '<div class="lobe"><div class="pair"><span class="n" style="background:radial-gradient(circle,#fff 0 18%,' + c + ' 40%,transparent 72%);box-shadow:0 0 14px ' + c + '"></span><span class="s" style="background:' + s + ';box-shadow:0 0 8px ' + s + '"></span></div>' +
-      '<div><div style="font-weight:600">' + z + ' · ' + PB.ZONES[z] + '</div><div class="mono help">neurones <span style="color:' + c + '">' + c + '</span> · synapses <span style="color:' + s + '">' + s + '</span></div></div></div>';
-  }).join('');
-  document.getElementById('misc').innerHTML = Object.keys(PB.SRC).map(function (k) { return sw(PB.SRC_COLOR[k], 'Source : ' + PB.SRC[k], 'panneau Sources'); }).join('') +
-    sw(PB.NO_TAG, 'Sans tag', 'mode « Par tag »') + sw('#9FB8CC', 'Tronc cérébral', 'hors zone') +
-    ['rgba(120,180,220,0.08)', 'rgba(178,107,255,0.35)', 'rgba(140,140,255,0.55)', 'rgba(34,230,255,0.75)', '#22E6FF'].map(function (c, i) { return sw(c, 'Activité niveau ' + i, i === 4 ? '4 fiches ou plus' : i + (i > 1 ? ' fiches' : ' fiche') + ' ce jour'); }).join('');
+  function renderPalette() {
+    document.getElementById('ui').innerHTML = [
+      ['--bg', 'Fond', 'fond de l\'écran'], ['--panel', 'Panneau', 'verre, flou 16 px'], ['--tile', 'Tuile', 'cases de chiffres'],
+      ['--cyan', 'Cyan (accent)', 'bouton principal, focus'], ['--violet', 'Violet', 'bouton secondaire'], ['--green', 'Vert', 'santé, série, succès'], ['--danger', 'Alerte', 'erreurs, suppression']
+    ].map(function (x) { return sw(x[0], x[1], x[2]); }).join('') + [
+      ['--text', 'Texte', 'texte principal'], ['--text-2', 'Texte 2', 'libellés, dates'], ['--help', 'Aide', 'aides, raccourcis'], ['--link', 'Lien', 'liens'], ['--violet-light', 'Violet clair', 'texte des boutons violets'], ['--danger', 'Alerte', 'texte d\'erreur'], ['--green-text', 'Vert texte', 'fiches isolées']
+    ].map(function (x) { return sw(x[0], x[1], x[2], true); }).join('');
+    var bg = PB.css('--bg');
+    document.getElementById('lobes').innerHTML = PB.PAL.map(function (c, z) {
+      var s = PB.PAL[z ^ 1], hc = PB.css(c), hs = PB.css(s);
+      return '<div class="lobe"><div class="pair"><span class="n" style="background:radial-gradient(circle,var(--brain-core) 0 18%,' + c + ' 40%,transparent 72%);box-shadow:' + PB.glow(c, 14) + '"></span><span class="s" style="background:' + s + ';box-shadow:' + PB.glow(s) + '"></span></div>' +
+        '<div><div style="font-weight:600">' + z + ' · ' + PB.ZONES[z] + '</div><div class="mono help">--lobe-' + z + ' <span style="color:' + c + '">' + hc + '</span> · synapses <span style="color:' + s + '">' + hs + '</span></div>' +
+        '<div class="mono" style="font-size:11px;color:var(--green-text)">' + ratio(hc, bg).toFixed(1).replace('.', ',') + ':1 sur le fond</div></div></div>';
+    }).join('');
+    document.getElementById('misc').innerHTML = Object.keys(PB.SRC).map(function (k) { return sw(PB.SRC_COLOR[k].slice(4, -1), 'Source : ' + PB.SRC[k], 'panneau Sources'); }).join('') +
+      sw('--no-tag', 'Sans tag', 'mode « Par tag »') + sw('--brain-stem', 'Tronc cérébral', 'hors zone') +
+      [0, 1, 2, 3, 4].map(function (i) { return sw('--heat-' + i, 'Activité niveau ' + i, i === 4 ? '4 fiches ou plus' : i + (i > 1 ? ' fiches' : ' fiche') + ' ce jour'); }).join('');
+    document.querySelectorAll('[data-set-theme]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-set-theme') === PB.theme() ? 'true' : 'false'); });
+  }
+  renderPalette();
+  document.addEventListener('pb-theme', renderPalette);
+  document.querySelectorAll('[data-set-theme]').forEach(function (b) { b.addEventListener('click', function () { PB.setTheme(b.getAttribute('data-set-theme')); }); });
 
   document.getElementById('d5').innerHTML = PB.tagChip('clients', true) + PB.tagChip('stratégie', true) + '<input placeholder="Ajoute un tag puis Entrée" aria-label="Ajouter un tag">';
   document.getElementById('d6').innerHTML = ['main', 'dictee', 'colle', 'video'].map(function (s, i) { return '<label><input type="radio" name="dsrc"' + (i === 1 ? ' checked' : '') + '><span class="dot" style="background:' + PB.SRC_COLOR[s] + '"></span><span>' + { main: 'À la main', dictee: 'Dictée', colle: 'Collé', video: 'Vidéo' }[s] + '</span></label>'; }).join('');
@@ -195,10 +222,10 @@
 
   var f = PB.fiche(13) || PB.db.fiches[0], col = PB.teamColor(f.teamId), syn = PB.synColor(f.teamId);
   var neigh = PB.linksOf(f.id).map(PB.fiche).filter(Boolean);
-  document.getElementById('card').innerHTML = '<div style="padding:18px;border-radius:18px;background:var(--card);border:1px solid ' + col + ';box-shadow:0 0 40px ' + col + '47;display:flex;flex-direction:column;gap:10px">' +
+  document.getElementById('card').innerHTML = '<div style="padding:18px;border-radius:18px;background:var(--card);border:1px solid ' + col + ';box-shadow:' + PB.glow(col, 40) + ';display:flex;flex-direction:column;gap:10px">' +
     '<span class="eyebrow" style="color:' + col + '">Neurone · ' + PB.esc(PB.team(f.teamId).nom) + '</span><span style="font-family:var(--font-head);font-size:20px;font-weight:700">' + PB.esc(f.titre) + '</span>' +
     '<div class="row" style="gap:6px">' + f.tags.map(function (t) { return PB.tagChip(t); }).join('') + PB.badgeSrc(f.source) + '</div>' +
-    '<span style="font-size:12px;color:var(--text-2)">' + neigh.length + ' synapses vers :</span>' + neigh.slice(0, 3).map(function (n) { return '<span class="row" style="gap:8px"><span style="width:14px;height:2px;background:' + syn + ';box-shadow:0 0 6px ' + syn + '"></span>' + PB.esc(n.titre) + '</span>'; }).join('') +
+    '<span style="font-size:12px;color:var(--text-2)">' + neigh.length + ' synapses vers :</span>' + neigh.slice(0, 3).map(function (n) { return '<span class="row" style="gap:8px"><span style="width:14px;height:2px;background:' + syn + ';box-shadow:' + PB.glow(syn, 6) + '"></span>' + PB.esc(n.titre) + '</span>'; }).join('') +
     '<div class="row"><span class="btn btn-primary btn-sm">Ouvrir la fiche</span><span class="btn btn-violet btn-sm">Relier à…</span></div></div>';
 
   PB.sidebar(document.getElementById('side'), 13);

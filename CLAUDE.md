@@ -25,6 +25,7 @@ Lis **docs/brief.md**, **docs/modele.md**, **docs/ecrans.md** et **docs/design-s
 - **Pas d'invention :** pas de fonctionnalité, de champ ou de chiffre qui ne soit pas dans le brief, le modèle ou les écrans. Si une idée en plus semble utile, la proposer et laisser décider.
 - **Sécurité :** la RLS sera posée à l'étape « Sécuriser ». Le rôle se lit en base (`profiles.role`), jamais dans le front ni dans le JWT. Cacher un bouton dans l'interface n'est pas une sécurité.
 - **Responsive :** chaque écran doit fonctionner sur **mobile (375 px), tablette (768 px) et ordinateur (1440 px)**. Vérifie les 3 tailles avant de me dire qu'un écran est fini (règles : `docs/design-system.md`, § 9).
+- **Mode clair / sombre :** Chaque écran doit être vérifié en mode clair et en mode sombre. Les couleurs passent toujours par les tokens, jamais en dur (`docs/design-system.md`, § 10).
 - **Langue :** interface et messages en français.
 - **Explications :** une phrase simple pour dire ce qu'on fait et pourquoi, à chaque étape.
 

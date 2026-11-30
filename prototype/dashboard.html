@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard — PowerBrain</title>
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
 <style>
   .dash { position: relative; min-height: calc(100vh - 70px); }
   .dash canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
@@ -15,26 +16,26 @@
   .stage-top { pointer-events: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .stage-top .left { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .stage-top .right { display: flex; gap: 8px; flex-shrink: 0; }
-  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #3DFFB5; box-shadow: 0 0 10px #3DFFB5; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px color-mix(in srgb, var(--green) var(--glow), transparent); }
   .selcard { pointer-events: auto; width: min(420px, 100%); padding: 18px; border-radius: 18px; background: var(--card); backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px; }
-  .selcard .close { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid rgba(110,220,255,0.2); background: transparent; color: var(--text-3); cursor: pointer; font-size: 18px; }
+  .selcard .close { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text-3); cursor: pointer; font-size: 18px; }
   .stage-bottom { pointer-events: auto; margin-bottom: 64px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .legend .glass-pill { padding: 6px 12px; font-size: 12px; }
-  .ring-block { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(61,255,181,0.06); border: 1px solid rgba(61,255,181,0.22); }
+  .ring-block { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--green-soft); border: 1px solid color-mix(in srgb, var(--green) 22%, transparent); }
   .rep-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }
   .rep-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 12px; }
   .rep-list span.item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); }
   .rep-list .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .today { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(34,230,255,0.06); border: 1px solid rgba(34,230,255,0.25); }
+  .today { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--cyan) 6%, transparent); border: 1px solid color-mix(in srgb, var(--cyan) 25%, transparent); }
   .spark { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
   .spark span { width: 7px; border-radius: 3px; }
   .heat { display: grid; grid-template-rows: repeat(7, 11px); grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 3px; }
   .heat span { border-radius: 3px; }
   .src-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-  .src-row .track { flex: 1; height: 6px; border-radius: 99px; background: rgba(120,200,255,0.1); overflow: hidden; display: flex; }
-  .recent { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(110,220,255,0.1); background: rgba(12,28,48,0.5); color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; width: 100%; }
-  .recent:hover { border-color: rgba(34,230,255,0.4); }
+  .src-row .track { flex: 1; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--line-base) 10%, transparent); overflow: hidden; display: flex; }
+  .recent { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--tile-border); background: var(--tile); color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; width: 100%; }
+  .recent:hover { border-color: var(--cyan-line); }
   .recent .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .block-title { font-family: var(--font-head); font-weight: 600; font-size: 15px; }
   .empty-brain { pointer-events: auto; text-align: center; padding: 22px; border-radius: 18px; background: var(--card); border: 1px solid var(--panel-border); max-width: 380px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
@@ -81,7 +82,7 @@
     <section class="stage" id="stage" aria-label="Cerveau">
       <div class="stage-top">
         <div class="left">
-          <span class="glass-pill" style="border-color:rgba(61,255,181,0.35);color:#CFF7E8"><span class="live-dot"></span><span id="live"></span></span>
+          <span class="glass-pill" style="border-color:var(--green-line);color:var(--green-text)"><span class="live-dot"></span><span id="live"></span></span>
           <div class="segmented" role="group" aria-label="Couleurs du cerveau" id="modes">
             <button type="button" data-mode="equipe">Par équipe</button><button type="button" data-mode="tag">Par tag</button><button type="button" data-mode="unie">Unie</button>
           </div>
@@ -92,7 +93,7 @@
         </div>
         <div class="right">
           <a class="glass-pill" href="export.html" style="text-decoration:none">⇩ Exporter</a>
-          <a class="glass-pill" href="cerveau.html" style="text-decoration:none;color:#7FF0FF" id="agrandir">⤢ Agrandir</a>
+          <a class="glass-pill" href="cerveau.html" style="text-decoration:none;color:var(--link)" id="agrandir">⤢ Agrandir</a>
         </div>
       </div>
       <div id="center"></div>
@@ -149,14 +150,14 @@
     if (!f) { center.innerHTML = ''; return; }
     var team = PB.team(f.teamId), col = PB.teamColor(f.teamId), syn = PB.synColor(f.teamId);
     var neigh = PB.linksOf(f.id).map(PB.fiche).filter(Boolean);
-    center.innerHTML = '<div class="selcard" style="border:1px solid ' + col + ';box-shadow:0 0 40px ' + col + '47" role="dialog" aria-label="Fiche ' + PB.esc(f.titre) + '">' +
+    center.innerHTML = '<div class="selcard" style="border:1px solid ' + col + ';box-shadow:' + PB.glow(col, 40) + '" role="dialog" aria-label="Fiche ' + PB.esc(f.titre) + '">' +
       '<div class="row-between" style="align-items:flex-start"><div class="stack-sm" style="gap:4px"><span class="eyebrow" style="color:' + col + '">Neurone · ' + PB.esc(team.nom) + '</span>' +
       '<span style="font-family:var(--font-head);font-size:20px;font-weight:700">' + PB.esc(f.titre) + '</span></div>' +
       '<button type="button" class="close" aria-label="Fermer la fiche">×</button></div>' +
       '<div class="row" style="gap:6px">' + (f.tags || []).map(function (t) { return PB.tagChip(t); }).join('') + PB.badgeSrc(f.source) +
       '<span class="tag">' + PB.fmt(PB.words(f.contenu)) + ' mots</span><span class="tag">' + PB.when(f.created) + '</span></div>' +
       '<span class="help" style="font-size:12px;color:var(--text-2)">' + (neigh.length ? neigh.length + (neigh.length > 1 ? ' synapses' : ' synapse') + ' vers :' : 'Neurone isolé : aucune synapse pour l\'instant') + '</span>' +
-      '<div class="stack-sm" style="gap:6px">' + neigh.slice(0, 5).map(function (n) { return '<span class="row" style="gap:8px;font-size:14px"><span style="width:14px;height:2px;border-radius:2px;background:' + syn + ';box-shadow:0 0 6px ' + syn + '"></span>' + PB.esc(n.titre) + '</span>'; }).join('') + '</div>' +
+      '<div class="stack-sm" style="gap:6px">' + neigh.slice(0, 5).map(function (n) { return '<span class="row" style="gap:8px;font-size:14px"><span style="width:14px;height:2px;border-radius:2px;background:' + syn + ';box-shadow:' + PB.glow(syn, 6) + '"></span>' + PB.esc(n.titre) + '</span>'; }).join('') + '</div>' +
       '<div class="row"><a class="btn btn-primary btn-sm" href="fiche.html?id=' + f.id + '">Ouvrir la fiche</a><a class="btn btn-violet btn-sm" href="fiche.html?id=' + f.id + '#relier">Relier à…</a></div></div>';
     center.querySelector('.close').addEventListener('click', function () { brain.select(null); });
   }
@@ -175,17 +176,17 @@
       var c = {}; list.forEach(function (f) { (f.tags || []).forEach(function (t) { c[t] = (c[t] || 0) + 1; }); });
       rep = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).map(function (t) { return { name: t, color: PB.tagColor(t), count: c[t] }; });
     }
-    var kpis = [['Fiches', PB.fmt(list.length), '#E8F6FF'], ['Liens', PB.fmt(links.length), '#7FF0FF'], ['Mots', PB.fmt(words), '#E8F6FF'], ['Jours', PB.fmt(days), '#C48DFF']];
+    var kpis = [['Fiches', PB.fmt(list.length), 'var(--text)'], ['Liens', PB.fmt(links.length), 'var(--link)'], ['Mots', PB.fmt(words), 'var(--text)'], ['Jours', PB.fmt(days), 'var(--violet)']];
     document.getElementById('left').innerHTML =
       '<div class="stack-sm" style="gap:6px"><span class="eyebrow">' + (admin ? 'Vue admin · toute l\'organisation' : 'Vue membre · équipe ' + PB.esc(PB.team(me.teamId).nom)) + '</span>' +
       '<span style="font-family:var(--font-title);font-size:17px;font-weight:700;letter-spacing:0.06em">CERVEAU DE ' + PB.esc(PB.db.org.nom.toUpperCase()) + '</span>' +
       '<span style="font-size:13px;color:var(--text-2)">Créé le ' + PB.fmtDate(PB.db.org.created) + '</span></div>' +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">' + kpis.map(function (k) { return '<div class="tile"><span class="val" style="color:' + k[2] + '">' + k[1] + '</span><span class="lab">' + k[0] + '</span></div>'; }).join('') + '</div>' +
-      '<div class="ring-block"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(61,255,181,0.15)" stroke-width="6"></circle><circle cx="32" cy="32" r="26" fill="none" stroke="#3DFFB5" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (health / 100 * 163.4) + ' 200" transform="rotate(-90 32 32)"></circle><text x="32" y="37" text-anchor="middle" fill="#E8F6FF" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">' + health + '%</text></svg>' +
+      '<div class="ring-block"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" style="stroke:color-mix(in srgb, var(--green) 15%, transparent)" stroke-width="6"></circle><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (health / 100 * 163.4) + ' 200" transform="rotate(-90 32 32)"></circle><text x="32" y="37" text-anchor="middle" style="fill:var(--text)" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">' + health + '%</text></svg>' +
       '<div class="stack-sm" style="gap:2px"><span style="font-size:12px;color:var(--text-2)">Santé du cerveau</span><span style="font-size:15px;font-weight:600">' + health + ' % des fiches sont reliées</span><span style="font-size:12px;color:var(--green-text)">' + iso.length + (iso.length > 1 ? ' fiches isolées' : ' fiche isolée') + '</span></div></div>' +
       '<div class="stack-sm" style="gap:10px"><div class="row-between"><span class="block-title">' + (admin ? 'Répartition par équipe' : 'Répartition par tag') + '</span><span class="mono" style="font-size:12px;color:var(--text-2)">' + rep.length + (admin ? (rep.length > 1 ? ' équipes' : ' équipe') : (rep.length > 1 ? ' tags' : ' tag')) + '</span></div>' +
-      '<div class="rep-bar">' + rep.map(function (r) { return '<span style="flex:' + r.count + ';background:' + r.color + ';box-shadow:0 0 10px ' + r.color + '"></span>'; }).join('') + '</div>' +
-      '<div class="rep-list">' + rep.map(function (r) { return '<span class="item"><span class="dot" style="width:9px;height:9px;background:' + r.color + ';box-shadow:0 0 8px ' + r.color + '"></span><span class="name">' + PB.esc(r.name) + '</span><span class="mono" style="color:var(--text-2)">' + r.count + '</span></span>'; }).join('') + '</div></div>';
+      '<div class="rep-bar">' + rep.map(function (r) { return '<span style="flex:' + r.count + ';background:' + r.color + ';box-shadow:' + PB.glow(r.color, 10) + '"></span>'; }).join('') + '</div>' +
+      '<div class="rep-list">' + rep.map(function (r) { return '<span class="item"><span class="dot" style="width:9px;height:9px;background:' + r.color + ';box-shadow:' + PB.glow(r.color, 8) + '"></span><span class="name">' + PB.esc(r.name) + '</span><span class="mono" style="color:var(--text-2)">' + r.count + '</span></span>'; }).join('') + '</div></div>';
     document.getElementById('live').textContent = 'Actif · ' + list.length + ' neurones · ' + (admin ? PB.orgTeams().length + ' lobes' : 'ta zone');
     return iso.length;
   }
@@ -196,18 +197,18 @@
     var perDay = {}; list.forEach(function (f) { var d = PB.dayIndex(f.created); perDay[d] = (perDay[d] || 0) + 1; });
     var series = 0; while (perDay[series]) series++;
     var max14 = 1; for (var k = 0; k < 14; k++) max14 = Math.max(max14, perDay[k] || 0);
-    var spark = ''; for (var d = 13; d >= 0; d--) { var c = perDay[d] || 0; spark += '<span style="height:' + (4 + c / max14 * 40) + 'px;background:' + (d === 0 ? '#22E6FF' : 'rgba(34,230,255,' + (0.22 + c / max14 * 0.45) + ')') + '"></span>'; }
-    var levels = ['rgba(120,180,220,0.08)', 'rgba(178,107,255,0.35)', 'rgba(140,140,255,0.55)', 'rgba(34,230,255,0.75)', '#22E6FF'];
+    var spark = ''; for (var d = 13; d >= 0; d--) { var c = perDay[d] || 0; spark += '<span style="height:' + (4 + c / max14 * 40) + 'px;background:' + (d === 0 ? 'var(--cyan)' : PB.mix('var(--cyan)', Math.round((0.22 + c / max14 * 0.45) * 100))) + '"></span>'; }
+    var levels = PB.HEAT;
     var heat = ''; for (var h = 125; h >= 0; h--) heat += '<span style="background:' + levels[Math.min(4, perDay[h] || 0)] + '" title="' + (perDay[h] || 0) + ' fiche(s)"></span>';
     var month = list.filter(function (f) { return PB.dayIndex(f.created) < 30; }).length;
     var src = ['main', 'dictee', 'colle', 'video'].map(function (s) { var c = list.filter(function (f) { return f.source === s; }).length; return { s: s, c: c, pct: list.length ? Math.round(c / list.length * 100) : 0 }; });
     var recent = list.slice().sort(function (a, b) { return b.created - a.created; }).slice(0, 4);
     document.getElementById('right').innerHTML =
-      '<div class="today"><div class="stack-sm" style="gap:2px"><span style="font-size:12px;color:var(--text-2)">Aujourd\'hui</span><span class="mono" style="font-size:34px;font-weight:700;color:#22E6FF">' + (perDay[0] || 0) + '</span><span style="font-size:12px;color:var(--text-2)">neurones créés</span></div><div class="spark" aria-label="Fiches créées sur 14 jours">' + spark + '</div></div>' +
-      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="tile"><span class="lab">Série</span><span class="mono" style="font-size:18px;font-weight:700;color:#3DFFB5">' + series + (series > 1 ? ' jours' : ' jour') + '</span></div><div class="tile"><span class="lab">Ce mois-ci</span><span class="mono" style="font-size:18px;font-weight:700;color:#C48DFF">' + month + (month > 1 ? ' fiches' : ' fiche') + '</span></div></div>' +
+      '<div class="today"><div class="stack-sm" style="gap:2px"><span style="font-size:12px;color:var(--text-2)">Aujourd\'hui</span><span class="mono" style="font-size:34px;font-weight:700;color:var(--cyan)">' + (perDay[0] || 0) + '</span><span style="font-size:12px;color:var(--text-2)">neurones créés</span></div><div class="spark" aria-label="Fiches créées sur 14 jours">' + spark + '</div></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="tile"><span class="lab">Série</span><span class="mono" style="font-size:18px;font-weight:700;color:var(--green)">' + series + (series > 1 ? ' jours' : ' jour') + '</span></div><div class="tile"><span class="lab">Ce mois-ci</span><span class="mono" style="font-size:18px;font-weight:700;color:var(--violet)">' + month + (month > 1 ? ' fiches' : ' fiche') + '</span></div></div>' +
       '<div class="stack-sm"><div class="row-between"><span class="block-title">Activité</span><span style="font-size:12px;color:var(--text-2)">18 semaines</span></div><div class="heat" aria-label="Carte d\'activité sur 18 semaines">' + heat + '</div></div>' +
-      '<div class="stack-sm"><span class="block-title">Sources</span>' + src.map(function (o) { return '<div class="src-row"><span style="width:62px;color:var(--text-3)">' + PB.SRC[o.s] + '</span><span class="track"><span style="width:' + o.pct + '%;background:' + PB.SRC_COLOR[o.s] + ';box-shadow:0 0 8px ' + PB.SRC_COLOR[o.s] + '"></span></span><span class="mono" style="width:26px;text-align:right;color:var(--text-2)">' + o.c + '</span></div>'; }).join('') + '</div>' +
-      '<div class="stack-sm"><span class="block-title">Derniers neurones</span>' + (recent.length ? recent.map(function (f) { return '<button type="button" class="recent" data-id="' + f.id + '"><span class="dot" style="background:' + PB.teamColor(f.teamId) + ';box-shadow:0 0 8px ' + PB.teamColor(f.teamId) + '"></span><span class="t">' + PB.esc(f.titre) + '</span><span style="font-size:11px;color:var(--help)">' + PB.when(f.created) + '</span></button>'; }).join('') : '<span class="help">Aucune fiche pour l\'instant.</span>') + '</div>' +
+      '<div class="stack-sm"><span class="block-title">Sources</span>' + src.map(function (o) { return '<div class="src-row"><span style="width:62px;color:var(--text-3)">' + PB.SRC[o.s] + '</span><span class="track"><span style="width:' + o.pct + '%;background:' + PB.SRC_COLOR[o.s] + ';box-shadow:' + PB.glow(PB.SRC_COLOR[o.s], 8) + '"></span></span><span class="mono" style="width:26px;text-align:right;color:var(--text-2)">' + o.c + '</span></div>'; }).join('') + '</div>' +
+      '<div class="stack-sm"><span class="block-title">Derniers neurones</span>' + (recent.length ? recent.map(function (f) { return '<button type="button" class="recent" data-id="' + f.id + '"><span class="dot" style="background:' + PB.teamColor(f.teamId) + ';box-shadow:' + PB.glow(PB.teamColor(f.teamId), 8) + '"></span><span class="t">' + PB.esc(f.titre) + '</span><span style="font-size:11px;color:var(--help)">' + PB.when(f.created) + '</span></button>'; }).join('') : '<span class="help">Aucune fiche pour l\'instant.</span>') + '</div>' +
       '<a class="btn btn-dashed" href="fiches.html?isolees=1">Relier ' + isoCount + (isoCount > 1 ? ' neurones isolés' : ' neurone isolé') + '<span aria-hidden="true">→</span></a>';
     document.querySelectorAll('.recent').forEach(function (b) { b.addEventListener('click', function () { var id = +b.getAttribute('data-id'); brain.face(id); brain.select(id); }); });
   }
@@ -216,16 +217,16 @@
   function renderLegend() {
     var el = document.getElementById('legend');
     if (state.mode === 'tag') {
-      el.innerHTML = tagNames.slice(0, 8).map(function (t) { return '<span class="glass-pill"><span class="dot" style="background:' + PB.tagColor(t) + ';box-shadow:0 0 8px ' + PB.tagColor(t) + '"></span>#' + PB.esc(t) + '</span>'; }).join('') +
+      el.innerHTML = tagNames.slice(0, 8).map(function (t) { return '<span class="glass-pill"><span class="dot" style="background:' + PB.tagColor(t) + ';box-shadow:' + PB.glow(PB.tagColor(t), 8) + '"></span>#' + PB.esc(t) + '</span>'; }).join('') +
         '<span class="glass-pill"><span class="dot" style="background:' + PB.NO_TAG + '"></span>sans tag</span>';
       return;
     }
     if (admin) {
-      el.innerHTML = PB.orgTeams().map(function (t) { var c = PB.teamColor(t.id); return '<span class="glass-pill"><span class="dot" style="background:' + c + ';box-shadow:0 0 8px ' + c + '"></span>' + PB.esc(t.nom) + '<span style="color:var(--help)">' + PB.ZONES[PB.zone(t.id)] + '</span></span>'; }).join('');
+      el.innerHTML = PB.orgTeams().map(function (t) { var c = PB.teamColor(t.id); return '<span class="glass-pill"><span class="dot" style="background:' + c + ';box-shadow:' + PB.glow(c, 8) + '"></span>' + PB.esc(t.nom) + '<span style="color:var(--help)">' + PB.ZONES[PB.zone(t.id)] + '</span></span>'; }).join('');
     } else {
       var t = PB.team(me.teamId), c = PB.teamColor(t.id);
-      el.innerHTML = '<span class="glass-pill" style="border-color:' + c + '"><span class="dot" style="background:' + c + ';box-shadow:0 0 8px ' + c + '"></span>' + PB.esc(t.nom) + ' · ta zone<span style="color:var(--help)">' + PB.ZONES[PB.zone(t.id)] + '</span></span>' +
-        '<span class="glass-pill"><span class="dot" style="background:#6F86A0"></span>7 autres lobes<span style="color:var(--help)">non accessibles</span></span>';
+      el.innerHTML = '<span class="glass-pill" style="border-color:' + c + '"><span class="dot" style="background:' + c + ';box-shadow:' + PB.glow(c, 8) + '"></span>' + PB.esc(t.nom) + ' · ta zone<span style="color:var(--help)">' + PB.ZONES[PB.zone(t.id)] + '</span></span>' +
+        '<span class="glass-pill"><span class="dot" style="background:var(--off-zone)"></span>7 autres lobes<span style="color:var(--help)">non accessibles</span></span>';
     }
   }
 

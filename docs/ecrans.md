@@ -3,6 +3,7 @@
 > Écrit à partir de [brief.md](brief.md) et [modele.md](modele.md). Les noms de tables et de champs sont ceux du modèle.
 > Prototype cliquable de tous ces écrans : [prototype/index.html](../prototype/index.html).
 > Chaque écran fonctionne sur mobile (375 px), tablette (768 px) et ordinateur (1440 px) : voir [design-system.md](design-system.md), § 9, et la ligne « Sur mobile » de chaque écran.
+> Chaque écran existe en **mode sombre** et en **mode clair** : voir [design-system.md](design-system.md), § 10, et le bouton soleil/lune de l'en-tête.
 > Les numéros entre crochets renvoient aux user stories du brief (V = visiteur, M = membre, A = admin).
 
 ## 0. Règles communes
@@ -35,6 +36,7 @@ Le style suit la maquette validée : logo, POWERBRAIN et sous-titre, puis le nom
 - **Recherche** (raccourci Ctrl K) → `/fiches` avec la recherche saisie.
 - **Dicter** → `/fiches/nouvelle` avec la dictée lancée.
 - **+ Nouvelle fiche** (bouton principal) → `/fiches/nouvelle`.
+- **Bouton soleil/lune**, à gauche de l'avatar : passe du mode sombre au mode clair, et inversement. Par défaut, l'application suit le réglage de l'ordinateur ou du téléphone ; le choix fait avec ce bouton est gardé dans le navigateur. Sur les écrans sans en-tête (Connexion, Inscription, Bienvenue), le bouton est en haut à droite ; sur le cerveau plein écran, à côté de « Réduire ».
 - **Avatar** (initiales) : il ouvre un menu avec **Mon profil** → `/profil` et **Se déconnecter** → `/connexion` [V2].
 
 Le cerveau n'a pas d'entrée à lui dans la navigation : il est au centre du Dashboard, et le bouton **Agrandir**, en haut à droite du cerveau, l'ouvre en plein écran (`/cerveau`).
@@ -504,3 +506,14 @@ Aucun pour l'instant. Les 7 écarts entre la maquette et les écrans ont été t
 7. Deux équipes dans le même lobe : partage avant / arrière (vue admin).
 
 Zoom et simulation physique retirés du cerveau : les neurones sont placés dans leur zone, et on tourne le cerveau à la souris.
+
+## 6. Test du prototype
+
+**Test :** une personne a fait le **parcours client** dans le prototype. **Elle a tout compris.**
+
+| Retour | Ce qu'on en fait |
+|---|---|
+| **Ajouter un mode clair.** | Ajouté, en plus du mode sombre : [design-system.md](design-system.md), § 10. Toutes les couleurs passent par des tokens (une valeur pour le sombre, une pour le clair). Par défaut, l'application suit le réglage de l'ordinateur ou du téléphone ; un bouton soleil/lune dans l'en-tête permet de choisir, et le choix est gardé dans le navigateur. Le cerveau 3D a sa version claire (couleurs profondes, halos plus doux, coque fine et foncée, ombres légères), avec la même forme et les mêmes animations. |
+| **Faire attention au contraste.** | Contrastes recalculés dans les deux modes ([design-system.md](design-system.md), § 10.5) : **tous les textes dépassent 4,5:1** (le plus faible : 5,1:1 en clair, 5,6:1 en sombre). Les couleurs néon ont une version plus foncée en mode clair. Le contraste de chaque texte affiché a aussi été mesuré sur les 15 écrans du prototype, dans les deux modes. Nouvelle règle dans `CLAUDE.md` : chaque écran est vérifié en mode clair et en mode sombre. |
+
+Aucun autre changement d'écran ou de parcours : la personne a compris le parcours tel qu'il est.

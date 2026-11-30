@@ -81,7 +81,7 @@
 
     /* ---- Dictée du navigateur ---- */
     var rec = null, simTimer = null, btn = $('#dicter'), msg = $('#dictee-msg');
-    function setListening(on) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.querySelector('span').textContent = on ? 'Arrêter la dictée' : 'Dicter'; btn.style.boxShadow = on ? '0 0 24px rgba(178,107,255,0.6)' : ''; }
+    function setListening(on) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.querySelector('span').textContent = on ? 'Arrêter la dictée' : 'Dicter'; btn.style.boxShadow = on ? PB.glow('var(--violet-deep)', 24) : ''; }
     function simulate() {
       msg.innerHTML = '<div class="alert alert-info" style="margin-bottom:8px"><span class="ico">i</span><span>Démo : dictée simulée. Dans l\'application, c\'est ta voix qui écrit ici.</span></div>';
       setSource('dictee'); setListening(true);
