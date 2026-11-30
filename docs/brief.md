@@ -135,13 +135,17 @@ C'est réussi si…
 **M7. Recevoir des suggestions de liens**
 En tant que membre, je veux que PowerBrain me propose des liens, pour découvrir des rapprochements sans tout chercher moi-même.
 C'est réussi si…
-- en ouvrant une fiche, je vois des suggestions de fiches de la même équipe, avec la raison :
-  - elles ont au moins un tag en commun ;
-  - le titre de l'une est cité dans le contenu de l'autre ;
-  - elles ont la même source ;
-- ces suggestions sont calculées à l'affichage, par des règles simples, sans IA ;
-- rien n'est enregistré tant que je ne valide pas : un clic sur « Relier » crée le lien ;
-- une fiche déjà reliée n'est plus suggérée.
+- en ouvrant une fiche A, je vois des suggestions de fiches B. Une fiche B est suggérée pour A si au moins une de ces règles est vraie :
+  - **même tag** : A et B ont au moins un tag en commun ;
+  - **titre cité** : le titre de B apparaît dans le contenu de A (ou l'inverse), en mots entiers, sans tenir compte des majuscules ;
+  - **même url_source** : A et B ont la même `url_source`, et elle n'est pas vide (= même vidéo ou même page). Ce n'est **pas** le champ source (main / dictée / collé / vidéo) ;
+- et dans tous les cas :
+  - B est dans la même équipe que A ;
+  - B n'est pas déjà reliée à A ;
+  - B n'est pas A ;
+- chaque suggestion affiche sa raison (ex. : « même tag : marketing », « citée dans le contenu », « même vidéo ») ;
+- ces suggestions sont calculées à l'affichage, par ces règles simples, sans IA ;
+- rien n'est enregistré tant que je ne valide pas : un clic sur « Relier » crée le lien, et la fiche n'est plus suggérée.
 
 **M8. Rechercher dans les fiches**
 En tant que membre, je veux rechercher dans mes fiches, pour retrouver vite ce que je sais.
@@ -278,7 +282,7 @@ C'est réussi si…
 
 1. **Connexion** avec un compte (e-mail + mot de passe). À l'inscription, création de l'organisation et d'une première équipe (renommable), et passage du rôle à « admin ».
 2. **Création de fiches** à la main, à l'oral (dictée du navigateur) ou en collant un texte. Chaque fiche a un titre, un contenu, un ou plusieurs tags, une source (main / dictée / collé / vidéo) et une `url_source` éventuelle.
-3. **Liens entre fiches** posés à la main, sans limite de nombre, sans sens, uniquement à l'intérieur d'une même équipe. Plus des **suggestions de liens** par des règles simples, sans IA : tag en commun, titre d'une fiche cité dans une autre, même source. Les suggestions sont calculées à l'affichage, et un lien n'est enregistré que si je le valide.
+3. **Liens entre fiches** posés à la main, sans limite de nombre, sans sens, uniquement à l'intérieur d'une même équipe. Plus des **suggestions de liens** par des règles simples, sans IA : même tag, titre cité (en mots entiers, sans tenir compte des majuscules), même `url_source` non vide ; toujours dans la même équipe, jamais une fiche déjà reliée ni la fiche elle-même. Chaque suggestion affiche sa raison. Les suggestions sont calculées à l'affichage, et un lien n'est enregistré que si je le valide.
 4. **Recherche** dans le titre, le contenu et les tags, avec un filtre par tag (et par équipe pour l'admin).
 5. **Cerveau 3D** : un point par fiche, un trait par lien, une simulation physique, une taille selon le nombre de liens, des effets néon, un clic sur un point pour ouvrir la fiche, et les mêmes filtres que la recherche.
 6. **Export** du cerveau en .zip de fichiers Markdown (un dossier par équipe), avec les liens au format `[[NomÉquipe/Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles ; l'admin peut le limiter à une équipe.

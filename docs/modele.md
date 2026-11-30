@@ -33,7 +33,7 @@
 | Mail | | Texte | x | x |
 | Role | | Texte | | x |
 | Avatar | | texte | | |
-| created_at | | date | | x |
+| created_at | | timestamptz (date du jour par défaut) | | x |
 | ID_Equipe | FK → Equipes | Number | | |
 | ID_Organisations | FK → Organisations | Number | | |
 
@@ -53,7 +53,7 @@
 | Id_auteurs | FK → Utilisateurs / Profil | UUID | | x |
 | Source | | texte | | x |
 | url_source | | texte | | |
-| created_at | | date | | x |
+| created_at | | timestamptz (date du jour par défaut) | | x |
 
 ### Liens
 
@@ -62,7 +62,7 @@
 | ID_Lien | PK | number | x | x |
 | Fiche 1 | FK → Fiches | number | | x |
 | Fiche 2 | FK → Fiches | number | | x |
-| created_at | | date | | x |
+| created_at | | timestamptz (date du jour par défaut) | | x |
 
 ## Relations
 

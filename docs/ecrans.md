@@ -259,12 +259,17 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 - la **barre latérale des fiches**, avec la fiche ouverte mise en évidence ;
 - la fiche : `Titre`, `Contenu`, `Tags`, `Source`, `url_source` (lien cliquable, qui s'ouvre dans un nouvel onglet), `created_at`, l'auteur (nom affiché, via `Fiches.Id_auteurs`) et l'équipe (`Equipes.Nom`) ;
 - **Fiches reliées** : les fiches liées à celle-ci, depuis `Liens` (là où elle est en `Fiche 1` ou en `Fiche 2`) [M6] ;
-- **Suggestions de liens** : des fiches de la même équipe qui ne sont pas encore reliées, chacune avec sa raison [M7] :
-  - « Tag en commun : *x* » (au moins une valeur commune dans `Tags`) ;
-  - « Son titre est cité dans cette fiche » ou « Cite le titre de cette fiche » (`Titre` présent dans `Contenu`) ;
-  - « Même source : *x* » (`Source` identique) ;
+- **Suggestions de liens** [M7]. Une fiche B est suggérée pour la fiche ouverte A si au moins une de ces règles est vraie :
+  - **même tag** : A et B ont au moins un tag en commun (`Fiches.Tags`) ;
+  - **titre cité** : le titre de B apparaît dans le contenu de A (ou l'inverse), en mots entiers, sans tenir compte des majuscules (`Titre`, `Contenu`) ;
+  - **même url_source** : A et B ont la même `url_source`, et elle n'est pas vide (= même vidéo ou même page). Ce n'est **pas** le champ `Source` (main / dictée / collé / vidéo).
   
-  Les suggestions sont calculées à l'affichage, rien n'est enregistré.
+  Et dans tous les cas :
+  - B est dans la même équipe que A (`Fiches.ID_Equipe`) ;
+  - B n'est pas déjà reliée à A (absente de `Liens` avec A) ;
+  - B n'est pas A.
+  
+  Chaque suggestion affiche sa raison, par exemple « même tag : marketing », « citée dans le contenu », « même vidéo ». Les suggestions sont calculées à l'affichage, rien n'est enregistré.
 
 **On peut :**
 - **Relier** une suggestion : crée la ligne `Liens` (la fiche avec le plus petit id en `Fiche 1`) ; la fiche passe dans « Fiches reliées » et disparaît des suggestions [M7] ;
@@ -383,7 +388,7 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 1. Sur le **Dashboard**, il clique sur **+ Nouvelle fiche** : **E7**.
 2. Il saisit le titre, puis clique sur **Dicter** et parle. Le texte s'écrit dans le contenu, et la source passe à `dictée`.
 3. Il corrige deux mots, ajoute le tag « prospection » et clique sur **Enregistrer**.
-4. **E8 Fiche** : la fiche s'affiche. Dans **Suggestions de liens**, il voit « Relances clients — Tag en commun : prospection ».
+4. **E8 Fiche** : la fiche s'affiche. Dans **Suggestions de liens**, il voit « Relances clients — même tag : prospection ».
 5. Il clique sur **Relier**. La fiche « Relances clients » passe dans **Fiches reliées** et disparaît des suggestions.
 
 ### Parcours 4 — Un membre explore le cerveau 3D et ouvre une fiche
