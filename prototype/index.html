@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: var(--tile); border: 1px solid var(--tile-border); text-decoration: none; color: var(--text); }
+  .card:hover { border-color: rgba(34,230,255,0.5); color: var(--text); }
+  .card b { font-family: var(--font-head); font-size: 16px; }
+  .card .mono { font-size: 12px; color: var(--link); }
+  h2.sec { font-family: var(--font-head); font-size: 18px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main class="page stack" aria-labelledby="titre">
+  <div class="row" style="gap:16px"><span id="logo"></span><div class="stack-sm" style="gap:4px"><span class="eyebrow">Prototype cliquable · données d'exemple Studio Nova</span><h1 class="page-title" id="titre">Sommaire du prototype</h1></div></div>
+  <div class="alert alert-info"><span class="ico">i</span><span>Tout fonctionne dans le navigateur, sans serveur. Les changements (fiches, liens, équipes…) sont gardés dans ce navigateur. La barre « PROTOTYPE », en bas à gauche, passe de la vue admin (Maimunah) à la vue membre (Léa, équipe Marketing) et remet les exemples à zéro.</span></div>
+  <div class="row"><a class="btn btn-primary" href="dashboard.html">Ouvrir le Dashboard</a><a class="btn btn-violet" href="design-system.html">Voir le design system</a><a class="btn btn-ghost" href="connexion.html">Commencer par la connexion</a></div>
+  <h2 class="sec">Écrans</h2>
+  <div class="cards" id="screens"></div>
+  <h2 class="sec">États à tester</h2>
+  <div class="cards" id="states"></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/screens.js"></script>
+<script>
+  document.getElementById('logo').innerHTML = PB.logo(56);
+  PB.demoBar();
+  function card(s) { return '<a class="card" href="' + s.href + '"><span class="mono">' + s.code + ' · ' + s.url + '</span><b>' + s.name + '</b><span class="muted">' + s.desc + '</span></a>'; }
+  document.getElementById('screens').innerHTML = PB.SCREENS.map(card).join('');
+  document.getElementById('states').innerHTML = PB.STATES.map(card).join('');
+</script>
+</body>
+</html>

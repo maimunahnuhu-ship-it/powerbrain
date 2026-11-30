@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouvelle fiche — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout-sidebar">
+  <aside id="sidebar"></aside>
+  <main class="stack" aria-labelledby="titre-page">
+    <div class="stack-sm" style="gap:4px"><span class="eyebrow">Nouveau neurone</span><h1 class="page-title" id="titre-page">Nouvelle fiche</h1>
+      <p class="muted" style="margin:0">Une idée par fiche. Écris-la, dicte-la ou colle un texte (conversation avec l'IA, transcription de vidéo).</p></div>
+    <div id="form"></div>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/form.js"></script>
+<script>
+  PB.header('');
+  PB.demoBar();
+  PB.sidebar(document.getElementById('sidebar'));
+  PB.ficheForm(document.getElementById('form'), { autoDictate: PB.qs('dicter') === '1', cancelHref: 'dashboard.html', prefillTitle: PB.qs('titre') || '' });
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="auth">
+  <div style="width:min(440px,100%)">
+    <div class="auth-brand" id="brand"></div>
+    <form class="panel stack" id="form" novalidate aria-labelledby="titre">
+      <h1 id="titre" style="font-family:var(--font-head);font-size:22px">Se connecter</h1>
+      <div id="err" role="alert"></div>
+      <div class="field"><label for="mail">E-mail</label><input class="input" id="mail" type="email" autocomplete="email" placeholder="prenom@exemple.fr"></div>
+      <div class="field"><label for="mdp">Mot de passe</label><input class="input" id="mdp" type="password" autocomplete="current-password"></div>
+      <button class="btn btn-primary" type="submit">Se connecter</button>
+      <p class="help" style="margin:0">Prototype : <code>maimunah@studionova.fr</code> ouvre la vue admin, <code>lea@studionova.fr</code> la vue membre. N'importe quel mot de passe fonctionne, sauf <code>faux</code>, qui montre l'erreur.</p>
+      <p style="margin:0;text-align:center" class="muted">Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
+    </form>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('brand').innerHTML = PB.logo(64) + '<span class="brand-name">POWER<b>BRAIN</b></span><span class="brand-sub">SYSTÈME NEURONAL DE SAVOIR</span>';
+  PB.demoBar();
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var mail = PB.norm(document.getElementById('mail').value), mdp = document.getElementById('mdp').value;
+    var u = PB.db.users.find(function (x) { return PB.norm(x.email) === mail; });
+    if (!mail || !mdp || mdp === 'faux' || !u) {
+      document.getElementById('err').innerHTML = '<div class="alert alert-error"><span class="ico">!</span><span>E-mail ou mot de passe incorrect.</span></div>';
+      document.getElementById('mdp').value = ''; document.getElementById('mail').focus();
+      return;
+    }
+    if (!u.orgId) { location.href = 'bienvenue.html'; return; }
+    if (u.id === 'u-lea') PB.setView('membre'); else PB.setView('admin');
+    location.href = 'dashboard.html';
+  });
+</script>
+</body>
+</html>

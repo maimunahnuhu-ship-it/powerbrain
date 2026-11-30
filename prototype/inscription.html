@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer un compte — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="auth">
+  <div style="width:min(460px,100%)">
+    <div class="auth-brand" id="brand"></div>
+    <form class="panel stack" id="form" novalidate aria-labelledby="titre">
+      <h1 id="titre" style="font-family:var(--font-head);font-size:22px">Créer mon compte</h1>
+      <div id="err" role="alert"></div>
+      <div class="field" id="f-mail"><label for="mail">E-mail <span class="req">*</span></label><input class="input" id="mail" type="email" autocomplete="email"><span class="field-error" id="mail-err"></span></div>
+      <div class="field" id="f-mdp"><label for="mdp">Mot de passe <span class="req">*</span></label><input class="input" id="mdp" type="password" autocomplete="new-password"><span class="help">8 caractères au minimum.</span><span class="field-error" id="mdp-err"></span></div>
+      <div class="row" style="align-items:flex-start">
+        <div class="field" style="flex:1 1 150px"><label for="prenom">Prénom <span class="help">— facultatif</span></label><input class="input" id="prenom" autocomplete="given-name"></div>
+        <div class="field" style="flex:1 1 150px"><label for="nom">Nom <span class="help">— facultatif</span></label><input class="input" id="nom" autocomplete="family-name"></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Créer mon compte</button>
+      <p class="help" style="margin:0">Prototype : essaie <code>lea@studionova.fr</code> pour voir l'erreur « e-mail déjà utilisé ».</p>
+      <p style="margin:0;text-align:center" class="muted">Déjà un compte ? <a href="connexion.html">Se connecter</a></p>
+    </form>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('brand').innerHTML = PB.logo(56) + '<span class="brand-name">POWER<b>BRAIN</b></span><span class="brand-sub">SYSTÈME NEURONAL DE SAVOIR</span>';
+  PB.demoBar();
+  function setErr(id, msg) { document.getElementById('f-' + id).classList.toggle('has-error', !!msg); document.getElementById(id + '-err').textContent = msg ? '! ' + msg : ''; }
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var mail = PB.norm(document.getElementById('mail').value), mdp = document.getElementById('mdp').value, ok = true;
+    setErr('mail', ''); setErr('mdp', ''); document.getElementById('err').innerHTML = '';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { setErr('mail', 'Saisis une adresse e-mail valide.'); ok = false; }
+    if (mdp.length < 8) { setErr('mdp', 'Le mot de passe doit faire au moins 8 caractères.'); ok = false; }
+    if (!ok) return;
+    if (PB.db.users.some(function (u) { return PB.norm(u.email) === mail; })) {
+      document.getElementById('err').innerHTML = '<div class="alert alert-error"><span class="ico">!</span><span>Un compte existe déjà avec cet e-mail. <a href="connexion.html">Se connecter</a></span></div>';
+      return;
+    }
+    sessionStorage.setItem('pb-signup', JSON.stringify({ mail: mail, prenom: document.getElementById('prenom').value.trim(), nom: document.getElementById('nom').value.trim() }));
+    location.href = 'bienvenue.html';
+  });
+</script>
+</body>
+</html>

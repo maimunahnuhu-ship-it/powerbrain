@@ -579,6 +579,7 @@ Chaque lobe a **sa couleur fixe**, qu'une équipe y soit ou non. La zone d'une �
 - **Cervelet :** deux petits ellipsoïdes à l'arrière et en bas, rattachés aux zones 6 et 7.
 - **Tronc cérébral :** un cylindre sous le cerveau, en `#9FB8CC`, hors zone.
 - **8 lobes :** chaque hémisphère est découpé en frontal, pariétal, temporal et occipital ; zone = lobe × 2 + côté (0 = gauche, 1 = droit).
+- **Lobe partagé (vue admin) :** si deux équipes tombent dans la même zone, l'équipe au plus petit id occupe la moitié **avant** du lobe, et l'autre la moitié **arrière**. Un membre voit toujours son lobe entier.
 
 **Neurones :**
 - **Vraies fiches :** un halo de la couleur du lobe, un anneau fin et un cœur blanc. Taille : `2,8 + √(nombre de liens) × 1,7` (× la perspective). Ils **respirent** (±8 %).
@@ -591,7 +592,7 @@ Chaque lobe a **sa couleur fixe**, qu'une équipe y soit ou non. La zone d'une �
 | Mode | Neurones | Synapses | Coque et plis |
 |---|---|---|---|
 | Par équipe | couleur du lobe | couleur associée (paire) | couleur du lobe |
-| Par tag | couleur du tag (8 couleurs de la palette) | `#CFE9FF` | couleur du lobe (les zones restent visibles) |
+| Par tag | couleur du premier tag : palette[(somme des codes des lettres du nom du tag) modulo 8] ; sans tag : `#C3CDD6` | `#CFE9FF` | couleur du lobe (les zones restent visibles) |
 | Unie | `#22E6FF` | `#B26BFF` | `#22E6FF` |
 
 **Animations :**
@@ -603,6 +604,11 @@ Chaque lobe a **sa couleur fixe**, qu'une équipe y soit ou non. La zone d'une �
 - **Survol :** anneau pulsant autour du neurone, et bulle avec le titre.
 - **Clic :** le neurone s'allume, son influx part sur 3 sauts, et la carte de la fiche s'ouvre.
 - **Mouvement réduit** (`prefers-reduced-motion`) : pas de rotation automatique, pas de particules, pas de respiration ni de décharges. Le cerveau reste affiché et on peut toujours le tourner à la main.
+
+**Commandes autour du cerveau** (ajoutées après la maquette) :
+- à côté du sélecteur de couleurs : un filtre **Tag** et, pour l'admin, un filtre **Équipe** (menus déroulants en pastille de verre). Une fiche filtrée disparaît avec ses synapses ; les neurones décoratifs restent ;
+- en haut à droite du cerveau : les boutons **Exporter** (accès rapide) et **Agrandir** (plein écran), en pastilles de verre ;
+- la phrase d'aide est posée dans une pastille de verre (voir § 7.8).
 
 ### 7.8 Lisibilité calculée (valeurs de la maquette)
 
@@ -629,3 +635,79 @@ Ratios WCAG. Le pire cas place le verre sur un halo lumineux (couleur de lobe à
 - Les polices deviennent Orbitron, Space Grotesk, Inter et JetBrains Mono (Sora et Space Mono sont abandonnées).
 - Les décharges sont plus fréquentes et en étoile à 6 branches.
 - Vue membre : tout le cerveau est coloré, et les 7 autres lobes sont décoratifs (il n'y a plus de silhouette éteinte).
+
+---
+
+## 8. Composants des autres écrans (prototype)
+
+> Ajoutés avec le prototype ([prototype/](../prototype/)). Ils suivent les valeurs du § 7. Source : `prototype/assets/style.css`. Page visuelle : [prototype/design-system.html](../prototype/design-system.html).
+
+### 8.1 Formulaires
+
+| Élément | Style |
+|---|---|
+| Libellé | Inter 600, 13 px, `#CFE0EC` ; astérisque d'obligation en cyan `#22E6FF` ; « — facultatif » en texte d'aide |
+| Champ texte, zone de texte, liste | fond `rgba(8,20,36,0.7)`, bordure `rgba(110,220,255,0.2)`, arrondi 12 px, marge intérieure 11 × 14 px, texte `#E8F6FF`, placeholder `#7E97AB` |
+| Focus | bordure `#22E6FF` et halo `0 0 0 3px rgba(34,230,255,0.18)` |
+| Erreur | bordure `#FF6A8E`, halo rouge léger ; message sous le champ en `#FF6A8E` 13 px, précédé de « ! » ; `aria-invalid="true"` |
+| Lecture seule | texte `#A9C0D1`, fond plus transparent `rgba(8,20,36,0.35)` |
+| Aide | `#8FA9BC`, 12 px, sous le champ |
+| Saisie de tags | une boîte comme un champ ; chaque tag est une pastille (point de la couleur du tag + nom + ×) ; Entrée ou virgule ajoute, Retour arrière retire le dernier |
+| Choix de la source | pastilles radio (« À la main », « Dictée », « Collé », « Vidéo »), chacune avec un point de la couleur de la source ; choisie = bordure cyan et fond `rgba(34,230,255,0.12)` |
+| Bouton « Dicter » | bouton violet ; pendant la dictée, il devient « Arrêter la dictée » avec un halo violet |
+
+### 8.2 Liste de fiches
+
+- **Ligne de fiche :** une tuile (`rgba(12,28,48,0.6)`, arrondi 14 px) avec, à gauche, une barre verticale de 4 px de la couleur du lobe de l'équipe (avec lueur).
+- Au centre : le titre (Space Grotesk 600, 16 px), le début du contenu (2 lignes au maximum, `#A9C0D1`) et les tags.
+- À droite : le badge de source, l'équipe (vue admin), la date relative, puis le nombre de liens ou le badge « Isolée ».
+- **Survol :** bordure cyan à 45 %.
+- **Liste vide** et **aucun résultat :** un bloc centré à bordure pointillée `rgba(110,220,255,0.25)`, avec un titre, une phrase d'aide et une action (« Créer ma première fiche » ou « Effacer les filtres »).
+
+### 8.3 Barre latérale des fiches
+
+- Un panneau de verre (bord haut violet), collé en haut à l'écran (`position: sticky`), qui défile tout seul si la liste est longue.
+- Chaque tag est un menu dépliable : flèche ▸, point de la couleur du tag, nom, et nombre de fiches en JetBrains Mono `#8FA9BC`.
+- Vue admin : un premier niveau par équipe (point de la couleur du lobe, nom en Space Grotesk 14 px).
+- La fiche ouverte est mise en évidence : fond `rgba(34,230,255,0.12)` et trait cyan à gauche. Son menu est ouvert automatiquement.
+
+### 8.4 Fenêtres de confirmation
+
+- **Fond :** `rgba(1,4,9,0.72)` avec un flou de 6 px.
+- **Fenêtre :** 460 px au maximum, fond `rgba(5,13,25,0.84)`, arrondi 18 px. Bord haut violet, ou **rouge `#FF6A8E` pour une action destructive**.
+- **Contenu :** un titre en Space Grotesk 20 px qui est une question (« Supprimer cette fiche ? »), une explication des conséquences (liens supprimés, action définitive), puis les boutons à droite : **Annuler** (fantôme) et l'action (plein cyan, ou plein rouge si elle est destructive).
+- **Comportement :** Échap ou un clic sur le fond ferme la fenêtre. Le focus va au premier champ ou au bouton d'action, puis revient au bouton d'origine à la fermeture.
+- **Refus** (« Suppression impossible », « Action impossible ») : la même fenêtre, avec un message d'erreur et un seul bouton, « Compris ».
+
+### 8.5 Messages
+
+| Type | Couleurs | Usage |
+|---|---|---|
+| Erreur | texte `#FFD0DC`, fond `rgba(255,106,142,0.10)`, bordure `rgba(255,106,142,0.5)`, icône « ! » `#FF6A8E` | e-mail inconnu, titre déjà pris, refus |
+| Succès | texte `#C9FFEA`, fond `rgba(61,255,181,0.08)`, bordure `rgba(61,255,181,0.45)`, icône « ✓ » `#3DFFB5` | fiche créée, lien créé |
+| Info | texte `#CFE0EC`, fond `rgba(34,230,255,0.06)`, bordure `rgba(34,230,255,0.35)`, icône « i » `#22E6FF` | neurone isolé, dictée simulée |
+
+- **Notification (toast) :** le même message, en bas à droite, disparaît après environ 4 s. Il est annoncé aux lecteurs d'écran (`aria-live="polite"`).
+- Les messages ne reposent jamais sur la couleur seule : il y a toujours une icône et un texte.
+
+### 8.6 Badges
+
+Police JetBrains Mono 700, 11 px, en capitales, espacée, en pastille avec bordure.
+
+| Badge | Texte | Bordure / fond |
+|---|---|---|
+| Rôle admin | `#E3CCFF` | `rgba(196,141,255,0.6)` / `rgba(178,107,255,0.14)` |
+| Rôle membre | `#CFE0EC` | `rgba(110,220,255,0.3)` / `rgba(110,220,255,0.06)` |
+| Source Écrite (main) | `#9FF4FF` | cyan à 50 % / 8 % |
+| Source Dictée | `#DCC0FF` | violet `#B26BFF` à 60 % / 10 % |
+| Source Collée | `#A6FFDC` | vert `#3DFFB5` à 50 % / 8 % |
+| Source Vidéo | `#F8C2FF` | rose `#F06BFF` à 55 % / 8 % |
+| Isolée | `#8FE8C4` | vert à 40 % / 6 % |
+
+**Tag :** pastille Inter 12 px, fond `rgba(120,200,255,0.08)`, avec un point de la couleur du tag (calculée depuis son nom, § 7.4).
+
+### 8.7 En-tête, menu de l'avatar, barre de démonstration
+
+- **Navigation :** liens Inter 500 en `#CFE0EC`. Le lien actif est en cyan, avec un fond `rgba(34,230,255,0.10)` et un trait cyan en bas. Les liens admin (Équipes, Membres) sont en violet clair.
+- **Menu de l'avatar :** une carte de verre sous l'avatar (nom, e-mail, badge de rôle), puis « Mon profil » et « Se déconnecter ».
+- **Barre « PROTOTYPE »** (prototype seulement, pas dans l'application) : une pastille à bordure violette pointillée, en bas à gauche, pour passer de la vue admin à la vue membre et réinitialiser les données.

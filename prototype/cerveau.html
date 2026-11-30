@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cerveau plein écran — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { overflow: hidden; }
+  .full { position: fixed; inset: 0; }
+  .full canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .top { position: absolute; top: 16px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; z-index: 2; }
+  .top .left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .brand-mini { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  #center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(420px, 92vw); }
+  .bottom { position: absolute; bottom: 80px; left: 0; right: 0; display: flex; justify-content: center; z-index: 2; }
+  .selcard { padding: 18px; border-radius: 18px; background: var(--card); backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px; }
+  .selcard .close { width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(110,220,255,0.2); background: transparent; color: var(--text-3); cursor: pointer; font-size: 18px; }
+</style>
+</head>
+<body>
+<main class="full" aria-label="Cerveau en plein écran">
+  <canvas id="brain" role="img" aria-label="Cerveau 3D en plein écran"></canvas>
+  <div class="top">
+    <div class="left">
+      <a class="glass-pill brand-mini" href="dashboard.html">PowerBrain</a>
+      <div class="segmented" role="group" aria-label="Couleurs du cerveau">
+        <button type="button" data-mode="equipe">Par équipe</button><button type="button" data-mode="tag">Par tag</button><button type="button" data-mode="unie">Unie</button>
+      </div>
+      <label class="sr-only" for="f-tag">Filtrer par tag</label><select class="select-pill" id="f-tag"></select>
+      <label class="sr-only" for="f-team">Filtrer par équipe</label><select class="select-pill" id="f-team" hidden></select>
+    </div>
+    <a class="glass-pill" href="dashboard.html" style="text-decoration:none;color:#7FF0FF">⤡ Réduire</a>
+  </div>
+  <div id="center"></div>
+  <div class="bottom"><span class="glass-pill" style="font-size:12px;color:var(--help)">Glisse pour tourner autour du cerveau · survole ou clique un neurone</span></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/brain.js"></script>
+<script>
+(function () {
+  PB.demoBar();
+  var admin = PB.isAdmin(), fiches = PB.visibleFiches();
+  var state = { mode: localStorage.getItem('pb-brain-mode') || 'equipe', tag: '', team: '' };
+  var tags = {}; fiches.forEach(function (f) { (f.tags || []).forEach(function (t) { tags[t] = 1; }); });
+  var fTag = document.getElementById('f-tag'), fTeam = document.getElementById('f-team');
+  fTag.innerHTML = '<option value="">Tous les tags</option>' + Object.keys(tags).sort().map(function (t) { return '<option value="' + PB.esc(t) + '">#' + PB.esc(t) + '</option>'; }).join('');
+  if (admin) { fTeam.hidden = false; fTeam.innerHTML = '<option value="">Toutes les équipes</option>' + PB.orgTeams().map(function (t) { return '<option value="' + t.id + '">' + PB.esc(t.nom) + '</option>'; }).join(''); }
+  fTag.addEventListener('change', function () { state.tag = fTag.value; });
+  fTeam.addEventListener('change', function () { state.team = fTeam.value; });
+  function paint() { document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false'); }); }
+  document.querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { state.mode = b.getAttribute('data-mode'); localStorage.setItem('pb-brain-mode', state.mode); paint(); }); });
+  paint();
+  var center = document.getElementById('center');
+  var brain = PB_Brain(document.getElementById('brain'), {
+    maxScale: 520,
+    getState: function () { return state; },
+    onSelect: function (f) {
+      if (!f) { center.innerHTML = ''; return; }
+      var team = PB.team(f.teamId), col = PB.teamColor(f.teamId), syn = PB.synColor(f.teamId);
+      var neigh = PB.linksOf(f.id).map(PB.fiche).filter(Boolean);
+      center.innerHTML = '<div class="selcard" style="border:1px solid ' + col + ';box-shadow:0 0 40px ' + col + '47">' +
+        '<div class="row-between" style="align-items:flex-start"><div class="stack-sm" style="gap:4px"><span class="eyebrow" style="color:' + col + '">Neurone · ' + PB.esc(team.nom) + '</span><span style="font-family:var(--font-head);font-size:20px;font-weight:700">' + PB.esc(f.titre) + '</span></div><button type="button" class="close" aria-label="Fermer la fiche">×</button></div>' +
+        '<div class="row" style="gap:6px">' + (f.tags || []).map(function (t) { return PB.tagChip(t); }).join('') + PB.badgeSrc(f.source) + '</div>' +
+        '<span style="font-size:12px;color:var(--text-2)">' + (neigh.length ? neigh.length + (neigh.length > 1 ? ' synapses' : ' synapse') + ' vers :' : 'Neurone isolé : aucune synapse pour l\'instant') + '</span>' +
+        '<div class="stack-sm" style="gap:6px">' + neigh.slice(0, 5).map(function (n) { return '<span class="row" style="gap:8px"><span style="width:14px;height:2px;background:' + syn + '"></span>' + PB.esc(n.titre) + '</span>'; }).join('') + '</div>' +
+        '<div class="row"><a class="btn btn-primary btn-sm" href="fiche.html?id=' + f.id + '">Ouvrir la fiche</a><a class="btn btn-violet btn-sm" href="fiche.html?id=' + f.id + '#relier">Relier à…</a></div></div>';
+      center.querySelector('.close').addEventListener('click', function () { brain.select(null); });
+    }
+  });
+  var focus = +PB.qs('focus');
+  if (focus && PB.canSee(PB.fiche(focus))) { brain.face(focus); setTimeout(function () { brain.select(focus); }, 300); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .dash { position: relative; min-height: calc(100vh - 70px); }
+  .dash canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .dash-grid { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px; padding: 20px 24px 90px; min-height: 820px; pointer-events: none; }
+  .dash aside { flex: 0 1 300px; min-width: 260px; pointer-events: auto; display: flex; flex-direction: column; gap: 16px; align-self: flex-start; }
+  .dash aside.right { flex-basis: 320px; }
+  .stage { flex: 999 1 420px; min-width: 0; min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 12px; }
+  .stage-top { pointer-events: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .stage-top .left { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stage-top .right { display: flex; gap: 8px; flex-shrink: 0; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #3DFFB5; box-shadow: 0 0 10px #3DFFB5; }
+  .selcard { pointer-events: auto; width: min(420px, 100%); padding: 18px; border-radius: 18px; background: var(--card); backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px; }
+  .selcard .close { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid rgba(110,220,255,0.2); background: transparent; color: var(--text-3); cursor: pointer; font-size: 18px; }
+  .stage-bottom { pointer-events: auto; margin-bottom: 64px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .legend .glass-pill { padding: 6px 12px; font-size: 12px; }
+  .ring-block { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(61,255,181,0.06); border: 1px solid rgba(61,255,181,0.22); }
+  .rep-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .rep-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 12px; }
+  .rep-list span.item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); }
+  .rep-list .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .today { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(34,230,255,0.06); border: 1px solid rgba(34,230,255,0.25); }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
+  .spark span { width: 7px; border-radius: 3px; }
+  .heat { display: grid; grid-template-rows: repeat(7, 11px); grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 3px; }
+  .heat span { border-radius: 3px; }
+  .src-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .src-row .track { flex: 1; height: 6px; border-radius: 99px; background: rgba(120,200,255,0.1); overflow: hidden; display: flex; }
+  .recent { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(110,220,255,0.1); background: rgba(12,28,48,0.5); color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; width: 100%; }
+  .recent:hover { border-color: rgba(34,230,255,0.4); }
+  .recent .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .block-title { font-family: var(--font-head); font-weight: 600; font-size: 15px; }
+  .empty-brain { pointer-events: auto; text-align: center; padding: 22px; border-radius: 18px; background: var(--card); border: 1px solid var(--panel-border); max-width: 380px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+<main class="dash" aria-label="Dashboard">
+  <canvas id="brain" role="img" aria-label="Cerveau 3D de l'organisation : chaque lobe a sa couleur, chaque point lumineux est une fiche, chaque filament un lien"></canvas>
+  <div class="dash-grid">
+    <aside class="panel violet" id="left" aria-label="Chiffres du cerveau"></aside>
+    <section class="stage" id="stage" aria-label="Cerveau">
+      <div class="stage-top">
+        <div class="left">
+          <span class="glass-pill" style="border-color:rgba(61,255,181,0.35);color:#CFF7E8"><span class="live-dot"></span><span id="live"></span></span>
+          <div class="segmented" role="group" aria-label="Couleurs du cerveau" id="modes">
+            <button type="button" data-mode="equipe">Par équipe</button><button type="button" data-mode="tag">Par tag</button><button type="button" data-mode="unie">Unie</button>
+          </div>
+          <label class="sr-only" for="f-tag">Filtrer par tag</label>
+          <select class="select-pill" id="f-tag"></select>
+          <label class="sr-only" for="f-team">Filtrer par équipe</label>
+          <select class="select-pill" id="f-team" hidden></select>
+        </div>
+        <div class="right">
+          <a class="glass-pill" href="export.html" style="text-decoration:none">⇩ Exporter</a>
+          <a class="glass-pill" href="cerveau.html" style="text-decoration:none;color:#7FF0FF" id="agrandir">⤢ Agrandir</a>
+        </div>
+      </div>
+      <div id="center"></div>
+      <div class="stage-bottom">
+        <div class="legend" id="legend"></div>
+        <span class="glass-pill" style="font-size:12px;color:var(--help)">Glisse pour tourner autour du cerveau · survole ou clique un neurone</span>
+      </div>
+    </section>
+    <aside class="panel right" id="right" aria-label="Activité"></aside>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/brain.js"></script>
+<script>
+(function () {
+  PB.header('dashboard');
+  PB.demoBar();
+  PB.showFlash();
+  var me = PB.me(), admin = PB.isAdmin();
+  var fiches = PB.visibleFiches();
+  var state = { mode: localStorage.getItem('pb-brain-mode') || 'equipe', tag: '', team: '' };
+
+  /* ---- Filtres et modes ---- */
+  var tags = {}; fiches.forEach(function (f) { (f.tags || []).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
+  var tagNames = Object.keys(tags).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+  var fTag = document.getElementById('f-tag');
+  fTag.innerHTML = '<option value="">Tous les tags</option>' + tagNames.map(function (t) { return '<option value="' + PB.esc(t) + '">#' + PB.esc(t) + '</option>'; }).join('');
+  var fTeam = document.getElementById('f-team');
+  if (admin) {
+    fTeam.hidden = false;
+    fTeam.innerHTML = '<option value="">Toutes les équipes</option>' + PB.orgTeams().map(function (t) { return '<option value="' + t.id + '">' + PB.esc(t.nom) + '</option>'; }).join('');
+  }
+  function paintModes() { document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false'); }); }
+  document.querySelectorAll('[data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () { state.mode = b.getAttribute('data-mode'); localStorage.setItem('pb-brain-mode', state.mode); paintModes(); renderLegend(); });
+  });
+  fTag.addEventListener('change', function () { state.tag = fTag.value; renderAll(); });
+  fTeam.addEventListener('change', function () { state.team = fTeam.value; renderAll(); });
+  paintModes();
+
+  function filtered() {
+    return fiches.filter(function (f) {
+      if (state.tag && (f.tags || []).indexOf(state.tag) < 0) return false;
+      if (state.team && String(f.teamId) !== state.team) return false;
+      return true;
+    });
+  }
+
+  /* ---- Carte d'un neurone ---- */
+  var center = document.getElementById('center');
+  function renderCard(f, deg) {
+    if (!f) { center.innerHTML = ''; return; }
+    var team = PB.team(f.teamId), col = PB.teamColor(f.teamId), syn = PB.synColor(f.teamId);
+    var neigh = PB.linksOf(f.id).map(PB.fiche).filter(Boolean);
+    center.innerHTML = '<div class="selcard" style="border:1px solid ' + col + ';box-shadow:0 0 40px ' + col + '47" role="dialog" aria-label="Fiche ' + PB.esc(f.titre) + '">' +
+      '<div class="row-between" style="align-items:flex-start"><div class="stack-sm" style="gap:4px"><span class="eyebrow" style="color:' + col + '">Neurone · ' + PB.esc(team.nom) + '</span>' +
+      '<span style="font-family:var(--font-head);font-size:20px;font-weight:700">' + PB.esc(f.titre) + '</span></div>' +
+      '<button type="button" class="close" aria-label="Fermer la fiche">×</button></div>' +
+      '<div class="row" style="gap:6px">' + (f.tags || []).map(function (t) { return PB.tagChip(t); }).join('') + PB.badgeSrc(f.source) +
+      '<span class="tag">' + PB.fmt(PB.words(f.contenu)) + ' mots</span><span class="tag">' + PB.when(f.created) + '</span></div>' +
+      '<span class="help" style="font-size:12px;color:var(--text-2)">' + (neigh.length ? neigh.length + (neigh.length > 1 ? ' synapses' : ' synapse') + ' vers :' : 'Neurone isolé : aucune synapse pour l\'instant') + '</span>' +
+      '<div class="stack-sm" style="gap:6px">' + neigh.slice(0, 5).map(function (n) { return '<span class="row" style="gap:8px;font-size:14px"><span style="width:14px;height:2px;border-radius:2px;background:' + syn + ';box-shadow:0 0 6px ' + syn + '"></span>' + PB.esc(n.titre) + '</span>'; }).join('') + '</div>' +
+      '<div class="row"><a class="btn btn-primary btn-sm" href="fiche.html?id=' + f.id + '">Ouvrir la fiche</a><a class="btn btn-violet btn-sm" href="fiche.html?id=' + f.id + '#relier">Relier à…</a></div></div>';
+    center.querySelector('.close').addEventListener('click', function () { brain.select(null); });
+  }
+
+  /* ---- Panneau gauche ---- */
+  function renderLeft() {
+    var list = filtered();
+    var links = PB.linksBetween(list);
+    var iso = PB.isolatedIds(list).filter(function (id) { return list.some(function (f) { return f.id === id; }); });
+    var words = list.reduce(function (s, f) { return s + PB.words(f.contenu); }, 0);
+    var days = PB.dayIndex(PB.db.org.created);
+    var health = list.length ? Math.round(((list.length - iso.length) / list.length) * 100) : 0;
+    var rep;
+    if (admin) rep = PB.orgTeams().map(function (t) { return { name: t.nom, color: PB.teamColor(t.id), count: list.filter(function (f) { return f.teamId === t.id; }).length }; }).filter(function (r) { return r.count > 0; });
+    else {
+      var c = {}; list.forEach(function (f) { (f.tags || []).forEach(function (t) { c[t] = (c[t] || 0) + 1; }); });
+      rep = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).map(function (t) { return { name: t, color: PB.tagColor(t), count: c[t] }; });
+    }
+    var kpis = [['Fiches', PB.fmt(list.length), '#E8F6FF'], ['Liens', PB.fmt(links.length), '#7FF0FF'], ['Mots', PB.fmt(words), '#E8F6FF'], ['Jours', PB.fmt(days), '#C48DFF']];
+    document.getElementById('left').innerHTML =
+      '<div class="stack-sm" style="gap:6px"><span class="eyebrow">' + (admin ? 'Vue admin · toute l\'organisation' : 'Vue membre · équipe ' + PB.esc(PB.team(me.teamId).nom)) + '</span>' +
+      '<span style="font-family:var(--font-title);font-size:17px;font-weight:700;letter-spacing:0.06em">CERVEAU DE ' + PB.esc(PB.db.org.nom.toUpperCase()) + '</span>' +
+      '<span style="font-size:13px;color:var(--text-2)">Créé le ' + PB.fmtDate(PB.db.org.created) + '</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">' + kpis.map(function (k) { return '<div class="tile"><span class="val" style="color:' + k[2] + '">' + k[1] + '</span><span class="lab">' + k[0] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="ring-block"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(61,255,181,0.15)" stroke-width="6"></circle><circle cx="32" cy="32" r="26" fill="none" stroke="#3DFFB5" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (health / 100 * 163.4) + ' 200" transform="rotate(-90 32 32)"></circle><text x="32" y="37" text-anchor="middle" fill="#E8F6FF" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">' + health + '%</text></svg>' +
+      '<div class="stack-sm" style="gap:2px"><span style="font-size:12px;color:var(--text-2)">Santé du cerveau</span><span style="font-size:15px;font-weight:600">' + health + ' % des fiches sont reliées</span><span style="font-size:12px;color:var(--green-text)">' + iso.length + (iso.length > 1 ? ' fiches isolées' : ' fiche isolée') + '</span></div></div>' +
+      '<div class="stack-sm" style="gap:10px"><div class="row-between"><span class="block-title">' + (admin ? 'Répartition par équipe' : 'Répartition par tag') + '</span><span class="mono" style="font-size:12px;color:var(--text-2)">' + rep.length + (admin ? (rep.length > 1 ? ' équipes' : ' équipe') : (rep.length > 1 ? ' tags' : ' tag')) + '</span></div>' +
+      '<div class="rep-bar">' + rep.map(function (r) { return '<span style="flex:' + r.count + ';background:' + r.color + ';box-shadow:0 0 10px ' + r.color + '"></span>'; }).join('') + '</div>' +
+      '<div class="rep-list">' + rep.map(function (r) { return '<span class="item"><span class="dot" style="width:9px;height:9px;background:' + r.color + ';box-shadow:0 0 8px ' + r.color + '"></span><span class="name">' + PB.esc(r.name) + '</span><span class="mono" style="color:var(--text-2)">' + r.count + '</span></span>'; }).join('') + '</div></div>';
+    document.getElementById('live').textContent = 'Actif · ' + list.length + ' neurones · ' + (admin ? PB.orgTeams().length + ' lobes' : 'ta zone');
+    return iso.length;
+  }
+
+  /* ---- Panneau droit ---- */
+  function renderRight(isoCount) {
+    var list = filtered();
+    var perDay = {}; list.forEach(function (f) { var d = PB.dayIndex(f.created); perDay[d] = (perDay[d] || 0) + 1; });
+    var series = 0; while (perDay[series]) series++;
+    var max14 = 1; for (var k = 0; k < 14; k++) max14 = Math.max(max14, perDay[k] || 0);
+    var spark = ''; for (var d = 13; d >= 0; d--) { var c = perDay[d] || 0; spark += '<span style="height:' + (4 + c / max14 * 40) + 'px;background:' + (d === 0 ? '#22E6FF' : 'rgba(34,230,255,' + (0.22 + c / max14 * 0.45) + ')') + '"></span>'; }
+    var levels = ['rgba(120,180,220,0.08)', 'rgba(178,107,255,0.35)', 'rgba(140,140,255,0.55)', 'rgba(34,230,255,0.75)', '#22E6FF'];
+    var heat = ''; for (var h = 125; h >= 0; h--) heat += '<span style="background:' + levels[Math.min(4, perDay[h] || 0)] + '" title="' + (perDay[h] || 0) + ' fiche(s)"></span>';
+    var month = list.filter(function (f) { return PB.dayIndex(f.created) < 30; }).length;
+    var src = ['main', 'dictee', 'colle', 'video'].map(function (s) { var c = list.filter(function (f) { return f.source === s; }).length; return { s: s, c: c, pct: list.length ? Math.round(c / list.length * 100) : 0 }; });
+    var recent = list.slice().sort(function (a, b) { return b.created - a.created; }).slice(0, 4);
+    document.getElementById('right').innerHTML =
+      '<div class="today"><div class="stack-sm" style="gap:2px"><span style="font-size:12px;color:var(--text-2)">Aujourd\'hui</span><span class="mono" style="font-size:34px;font-weight:700;color:#22E6FF">' + (perDay[0] || 0) + '</span><span style="font-size:12px;color:var(--text-2)">neurones créés</span></div><div class="spark" aria-label="Fiches créées sur 14 jours">' + spark + '</div></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="tile"><span class="lab">Série</span><span class="mono" style="font-size:18px;font-weight:700;color:#3DFFB5">' + series + (series > 1 ? ' jours' : ' jour') + '</span></div><div class="tile"><span class="lab">Ce mois-ci</span><span class="mono" style="font-size:18px;font-weight:700;color:#C48DFF">' + month + (month > 1 ? ' fiches' : ' fiche') + '</span></div></div>' +
+      '<div class="stack-sm"><div class="row-between"><span class="block-title">Activité</span><span style="font-size:12px;color:var(--text-2)">18 semaines</span></div><div class="heat" aria-label="Carte d\'activité sur 18 semaines">' + heat + '</div></div>' +
+      '<div class="stack-sm"><span class="block-title">Sources</span>' + src.map(function (o) { return '<div class="src-row"><span style="width:62px;color:var(--text-3)">' + PB.SRC[o.s] + '</span><span class="track"><span style="width:' + o.pct + '%;background:' + PB.SRC_COLOR[o.s] + ';box-shadow:0 0 8px ' + PB.SRC_COLOR[o.s] + '"></span></span><span class="mono" style="width:26px;text-align:right;color:var(--text-2)">' + o.c + '</span></div>'; }).join('') + '</div>' +
+      '<div class="stack-sm"><span class="block-title">Derniers neurones</span>' + (recent.length ? recent.map(function (f) { return '<button type="button" class="recent" data-id="' + f.id + '"><span class="dot" style="background:' + PB.teamColor(f.teamId) + ';box-shadow:0 0 8px ' + PB.teamColor(f.teamId) + '"></span><span class="t">' + PB.esc(f.titre) + '</span><span style="font-size:11px;color:var(--help)">' + PB.when(f.created) + '</span></button>'; }).join('') : '<span class="help">Aucune fiche pour l\'instant.</span>') + '</div>' +
+      '<a class="btn btn-dashed" href="fiches.html?isolees=1">Relier ' + isoCount + (isoCount > 1 ? ' neurones isolés' : ' neurone isolé') + '<span aria-hidden="true">→</span></a>';
+    document.querySelectorAll('.recent').forEach(function (b) { b.addEventListener('click', function () { var id = +b.getAttribute('data-id'); brain.face(id); brain.select(id); }); });
+  }
+
+  /* ---- Légende ---- */
+  function renderLegend() {
+    var el = document.getElementById('legend');
+    if (state.mode === 'tag') {
+      el.innerHTML = tagNames.slice(0, 8).map(function (t) { return '<span class="glass-pill"><span class="dot" style="background:' + PB.tagColor(t) + ';box-shadow:0 0 8px ' + PB.tagColor(t) + '"></span>#' + PB.esc(t) + '</span>'; }).join('') +
+        '<span class="glass-pill"><span class="dot" style="background:' + PB.NO_TAG + '"></span>sans tag</span>';
+      return;
+    }
+    if (admin) {
+      el.innerHTML = PB.orgTeams().map(function (t) { var c = PB.teamColor(t.id); return '<span class="glass-pill"><span class="dot" style="background:' + c + ';box-shadow:0 0 8px ' + c + '"></span>' + PB.esc(t.nom) + '<span style="color:var(--help)">' + PB.ZONES[PB.zone(t.id)] + '</span></span>'; }).join('');
+    } else {
+      var t = PB.team(me.teamId), c = PB.teamColor(t.id);
+      el.innerHTML = '<span class="glass-pill" style="border-color:' + c + '"><span class="dot" style="background:' + c + ';box-shadow:0 0 8px ' + c + '"></span>' + PB.esc(t.nom) + ' · ta zone<span style="color:var(--help)">' + PB.ZONES[PB.zone(t.id)] + '</span></span>' +
+        '<span class="glass-pill"><span class="dot" style="background:#6F86A0"></span>7 autres lobes<span style="color:var(--help)">non accessibles</span></span>';
+    }
+  }
+
+  function renderEmpty() {
+    if (fiches.length) return;
+    center.innerHTML = '<div class="empty-brain"><span style="font-family:var(--font-head);font-size:18px;font-weight:700">Ton cerveau attend sa première idée</span><span class="muted">Crée une fiche : elle apparaîtra ici comme un neurone.</span><a class="btn btn-primary" href="fiche-nouvelle.html">Créer ma première fiche</a></div>';
+  }
+
+  function renderAll() { var iso = renderLeft(); renderRight(iso); renderLegend(); }
+
+  var brain = PB_Brain(document.getElementById('brain'), {
+    stage: document.getElementById('stage'),
+    getState: function () { return state; },
+    onSelect: function (f, deg) { renderCard(f, deg); }
+  });
+  renderAll();
+  renderEmpty();
+  var born = sessionStorage.getItem('pb-born');
+  if (born) { sessionStorage.removeItem('pb-born'); setTimeout(function () { brain.birth(+born); }, 400); }
+})();
+</script>
+</body>
+</html>

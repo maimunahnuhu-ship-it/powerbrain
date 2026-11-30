@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .content { white-space: pre-wrap; font-size: 15px; line-height: 1.65; color: var(--text); margin: 0; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 1100px) { .two { grid-template-columns: 1fr; } }
+  .item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--tile); border: 1px solid var(--tile-border); }
+  .item a.t { flex: 1; min-width: 0; color: var(--text); text-decoration: none; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item a.t:hover { color: var(--link); }
+  .syn { width: 16px; height: 2px; border-radius: 2px; flex-shrink: 0; }
+  .reason { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--green-text); }
+  .sugg { flex-direction: column; align-items: stretch; gap: 6px; }
+  .results { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<div class="layout-sidebar">
+  <aside id="sidebar"></aside>
+  <main class="stack" id="main"></main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  PB.header('fiches');
+  PB.demoBar();
+  PB.showFlash();
+  var id = +PB.qs('id'), f = PB.fiche(id), main = document.getElementById('main');
+  PB.sidebar(document.getElementById('sidebar'), id);
+  var admin = PB.isAdmin(), me = PB.me();
+  if (!f || !PB.canSee(f)) {
+    main.innerHTML = '<div class="empty"><span class="big">Fiche introuvable</span><span>Cette fiche n\'existe pas, ou elle appartient à une équipe que tu ne vois pas.</span><a class="btn btn-ghost" href="fiches.html">Retour aux fiches</a></div>';
+    return;
+  }
+  var team = PB.team(f.teamId), col = PB.teamColor(f.teamId), syn = PB.synColor(f.teamId);
+
+  function render() {
+    var author = PB.user(f.auteurId);
+    var linked = PB.linksOf(f.id).map(PB.fiche).filter(Boolean).sort(function (a, b) { return a.titre.localeCompare(b.titre, 'fr'); });
+    var sugg = PB.suggestions(f);
+    main.innerHTML =
+      '<article class="panel stack" style="border-top-color:' + col + '" aria-labelledby="titre">' +
+      '<div class="row-between" style="align-items:flex-start">' +
+      '<div class="stack-sm" style="gap:6px"><span class="eyebrow" style="color:' + col + '">Neurone · ' + PB.esc(team.nom) + ' · ' + PB.ZONES[PB.zone(team.id)] + '</span>' +
+      '<h1 id="titre" style="font-family:var(--font-head);font-size:28px;font-weight:700">' + PB.esc(f.titre) + '</h1></div>' +
+      '<div class="row">' +
+      (PB.canEdit(f) ? '<a class="btn btn-ghost btn-sm" href="fiche-modifier.html?id=' + f.id + '">Modifier</a>' : '') +
+      '<a class="btn btn-ghost btn-sm" href="cerveau.html?focus=' + f.id + '">Voir dans le cerveau</a>' +
+      (admin ? '<button type="button" class="btn btn-violet btn-sm" id="dup">Dupliquer vers une autre équipe</button>' : '') +
+      (PB.canDelete(f) ? '<button type="button" class="btn btn-danger btn-sm" id="del">Supprimer</button>' : '') +
+      '</div></div>' +
+      '<div class="row" style="gap:6px">' + (f.tags || []).map(function (t) { return PB.tagChip(t); }).join('') + (f.tags && f.tags.length ? '' : '<span class="tag">Sans tag</span>') + PB.badgeSrc(f.source) + '</div>' +
+      '<p class="content">' + (f.contenu ? PB.esc(f.contenu) : '<span class="muted">Pas de contenu.</span>') + '</p>' +
+      (f.url ? '<div class="row" style="gap:8px"><span class="help">url_source</span><a href="' + PB.esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + PB.esc(f.url) + ' ↗</a></div>' : '') +
+      '<div class="row help" style="gap:16px"><span>Par ' + PB.esc(PB.displayName(author)) + '</span><span>Créée le ' + PB.fmtDate(f.created) + '</span><span>' + PB.fmt(PB.words(f.contenu)) + ' mots</span></div>' +
+      (!PB.canDelete(f) ? '<p class="help" style="margin:0">Seule l\'autrice ou l\'auteur de la fiche (' + PB.esc(PB.displayName(author)) + ') ou un admin peut la supprimer.</p>' : '') +
+      '</article>' +
+      '<div class="two">' +
+      '<section class="panel stack" aria-labelledby="h-liens"><div class="row-between"><h2 id="h-liens" class="block-title" style="font-family:var(--font-head);font-size:17px">Fiches reliées</h2><span class="mono help">' + linked.length + '</span></div>' +
+      (linked.length ? '<div class="stack-sm">' + linked.map(function (n) { return '<div class="item"><span class="syn" style="background:' + syn + ';box-shadow:0 0 6px ' + syn + '"></span><a class="t" href="fiche.html?id=' + n.id + '">' + PB.esc(n.titre) + '</a><button type="button" class="btn btn-ghost btn-sm" data-unlink="' + n.id + '">Retirer le lien</button></div>'; }).join('') + '</div>'
+        : '<div class="alert alert-info"><span class="ico">i</span><span>Neurone isolé : cette fiche n\'est reliée à aucune autre. Relie-la avec une suggestion ou une recherche.</span></div>') +
+      '<div class="stack-sm" id="relier" tabindex="-1"><label class="label" for="search-link" style="font-size:13px;font-weight:600;color:var(--text-3)">Relier une fiche…</label>' +
+      '<input class="input" id="search-link" type="search" placeholder="Cherche un titre dans l\'équipe ' + PB.esc(team.nom) + '" autocomplete="off"><div class="results" id="results"></div>' +
+      '<span class="help">Seules les fiches de la même équipe peuvent être reliées.</span></div></section>' +
+      '<section class="panel violet stack" aria-labelledby="h-sugg"><div class="row-between"><h2 id="h-sugg" style="font-family:var(--font-head);font-size:17px">Suggestions de liens</h2><span class="mono help">' + sugg.length + '</span></div>' +
+      '<p class="help" style="margin:0">Calculées à l\'affichage, sans IA : même tag, titre cité, ou même url_source. Rien n\'est enregistré tant que tu ne cliques pas sur « Relier ».</p>' +
+      (sugg.length ? '<div class="stack-sm">' + sugg.map(function (s) {
+        return '<div class="item sugg"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="dot" style="background:' + col + '"></span><a class="t" href="fiche.html?id=' + s.fiche.id + '">' + PB.esc(s.fiche.titre) + '</a><button type="button" class="btn btn-primary btn-sm" data-link="' + s.fiche.id + '">Relier</button></div>' +
+          '<div class="row" style="gap:12px;padding-left:18px">' + s.reasons.map(function (r) { return '<span class="reason">' + (r.color ? '<span class="dot" style="background:' + r.color + '"></span>' : '<span aria-hidden="true">↳</span>') + PB.esc(r.label) + '</span>'; }).join('') + '</div></div>';
+      }).join('') + '</div>' : '<div class="empty" style="padding:24px"><span>Aucune suggestion pour l\'instant.</span><span class="help">Ajoute des tags, cite le titre d\'une autre fiche, ou renseigne une url_source.</span></div>') +
+      '</section></div>';
+    bind();
+  }
+
+  function bind() {
+    main.querySelectorAll('[data-link]').forEach(function (b) {
+      b.addEventListener('click', function () { var o = PB.fiche(+b.getAttribute('data-link')); PB.addLink(f.id, o.id); render(); PB.toast('Lien créé avec « ' + PB.esc(o.titre) + ' ».'); });
+    });
+    main.querySelectorAll('[data-unlink]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var o = PB.fiche(+b.getAttribute('data-unlink'));
+        PB.modal({ title: 'Retirer ce lien ?', body: '<p class="muted" style="margin:0">« ' + PB.esc(f.titre) + ' » et « ' + PB.esc(o.titre) + ' » ne seront plus reliées. Les deux fiches restent.</p>', confirmLabel: 'Retirer le lien', danger: true,
+          onConfirm: function () { PB.removeLink(f.id, o.id); render(); PB.toast('Lien retiré.'); } });
+      });
+    });
+    var input = main.querySelector('#search-link'), res = main.querySelector('#results');
+    input.addEventListener('input', function () {
+      var t = PB.norm(input.value);
+      if (!t) { res.innerHTML = ''; return; }
+      var cands = PB.db.fiches.filter(function (x) { return x.teamId === f.teamId && x.id !== f.id && !PB.isLinked(f.id, x.id) && PB.norm(x.titre).indexOf(t) >= 0; }).slice(0, 8);
+      res.innerHTML = cands.length ? cands.map(function (x) { return '<div class="item"><span class="t" style="flex:1">' + PB.esc(x.titre) + '</span><button type="button" class="btn btn-violet btn-sm" data-link="' + x.id + '">Relier</button></div>'; }).join('') : '<span class="help">Aucune fiche non reliée ne correspond dans l\'équipe ' + PB.esc(team.nom) + '.</span>';
+      res.querySelectorAll('[data-link]').forEach(function (b) { b.addEventListener('click', function () { var o = PB.fiche(+b.getAttribute('data-link')); PB.addLink(f.id, o.id); render(); PB.toast('Lien créé avec « ' + PB.esc(o.titre) + ' ».'); main.querySelector('#search-link').focus(); }); });
+    });
+    var del = main.querySelector('#del');
+    if (del) del.addEventListener('click', function () {
+      var n = PB.linksOf(f.id).length;
+      PB.modal({ title: 'Supprimer cette fiche ?', danger: true, confirmLabel: 'Supprimer définitivement',
+        body: '<p style="margin:0 0 8px">« <strong>' + PB.esc(f.titre) + '</strong> » sera supprimée' + (n ? ', avec ses <strong>' + n + (n > 1 ? ' liens' : ' lien') + '</strong>' : '') + '.</p><div class="alert alert-error"><span class="ico">!</span><span>Cette action est définitive.</span></div>',
+        onConfirm: function () {
+          PB.db.fiches = PB.db.fiches.filter(function (x) { return x.id !== f.id; });
+          PB.db.liens = PB.db.liens.filter(function (l) { return l.a !== f.id && l.b !== f.id; });
+          PB.save(); PB.flash('Fiche « ' + PB.esc(f.titre) + ' » supprimée.'); location.href = 'fiches.html';
+        } });
+    });
+    var dup = main.querySelector('#dup');
+    if (dup) dup.addEventListener('click', function () {
+      var others = PB.orgTeams().filter(function (t) { return t.id !== f.teamId; });
+      var m = PB.modal({ title: 'Dupliquer vers une autre équipe', confirmLabel: 'Dupliquer',
+        body: '<div class="stack-sm"><p class="muted" style="margin:0">Une nouvelle fiche indépendante est créée dans l\'équipe choisie, avec le même titre, contenu, tags, source et url_source. <strong>Ses liens ne sont pas copiés.</strong></p>' +
+          '<div class="field"><label for="dup-team">Équipe de destination</label><select class="select" id="dup-team">' + others.map(function (t) { return '<option value="' + t.id + '">' + PB.esc(t.nom) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="alert alert-info" id="dup-preview"></div></div>',
+        onConfirm: function (bd) {
+          var tid = +bd.querySelector('#dup-team').value, title = PB.copyTitle(f.titre, tid);
+          var nf = { id: PB.db.nextFiche++, titre: title, contenu: f.contenu, tags: (f.tags || []).slice(), teamId: tid, auteurId: me.id, source: f.source, url: f.url, created: Date.now() };
+          PB.db.fiches.push(nf); PB.save();
+          PB.toast('Fiche dupliquée dans l\'équipe ' + PB.esc(PB.team(tid).nom) + ' : « ' + PB.esc(title) + ' ». <a href="fiche.html?id=' + nf.id + '">Ouvrir</a>');
+          PB.sidebar(document.getElementById('sidebar'), f.id);
+        } });
+      var sel = m.el.querySelector('#dup-team'), prev = m.el.querySelector('#dup-preview');
+      function upd() { var tid = +sel.value, t = PB.copyTitle(f.titre, tid); prev.innerHTML = '<span class="ico">i</span><span>Titre de la nouvelle fiche : <strong>« ' + PB.esc(t) + ' »</strong>' + (t !== f.titre ? ' (ce titre existe déjà dans l\'équipe ' + PB.esc(PB.team(tid).nom) + ')' : '') + '</span>'; }
+      sel.addEventListener('change', upd); upd();
+    });
+  }
+  render();
+  document.title = f.titre + ' — PowerBrain';
+  if (location.hash === '#relier') setTimeout(function () { var i = main.querySelector('#search-link'); i.scrollIntoView({ block: 'center' }); i.focus(); }, 100);
+})();
+</script>
+</body>
+</html>

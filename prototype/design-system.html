@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .ds { max-width: 1240px; margin: 0 auto; padding: 32px 24px 100px; display: flex; flex-direction: column; gap: 48px; }
+  .ds h2 { font-family: var(--font-title); font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  .ds h3 { font-family: var(--font-head); font-size: 16px; margin: 18px 0 10px; color: var(--text-3); }
+  .ds section > p.lead { margin: 0 0 16px; color: var(--text-2); max-width: 760px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .sw { border-radius: 14px; overflow: hidden; border: 1px solid var(--tile-border); background: var(--tile); }
+  .sw .chip { height: 64px; border-bottom: 1px solid var(--tile-border); }
+  .sw .info { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .sw .info b { font-size: 13px; }
+  .sw .info code { font-family: var(--font-mono); font-size: 12px; color: var(--link); }
+  .sw .info span { font-size: 12px; color: var(--text-2); }
+  .lobes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .lobe { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--tile); border: 1px solid var(--tile-border); }
+  .lobe .pair { display: flex; align-items: center; gap: 6px; }
+  .lobe .n { width: 26px; height: 26px; border-radius: 50%; }
+  .lobe .s { width: 30px; height: 3px; border-radius: 3px; }
+  .font-row { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 20px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--tile-border); }
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .static-modal { position: static; width: 100%; }
+  .previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .preview { position: relative; display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--tile-border); background: var(--tile); text-decoration: none; color: var(--text); }
+  .preview:hover { border-color: rgba(34,230,255,0.6); color: var(--text); }
+  .preview .frame { position: relative; height: 198px; overflow: hidden; background: #02060D; }
+  .preview iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform: scale(0.222); transform-origin: 0 0; pointer-events: none; }
+  .preview .cap { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .preview .cap .mono { font-size: 11px; color: var(--link); }
+</style>
+</head>
+<body>
+<main class="ds" aria-labelledby="titre">
+  <header class="stack">
+    <div class="row" style="gap:18px" id="identite-top"></div>
+    <div class="stack-sm" style="gap:4px"><span class="eyebrow">Direction D · Bioluminescence holographique</span><h1 class="page-title" id="titre">Design system</h1>
+      <p class="muted" style="margin:0;max-width:760px">La version visuelle de <code>docs/design-system.md</code> (§ 7 et § 8). Tous les composants ci-dessous sont les vrais composants du prototype.</p></div>
+    <nav class="toc" aria-label="Sections"><a class="glass-pill" href="#palette">Palette</a><a class="glass-pill" href="#polices">Polices</a><a class="glass-pill" href="#identite">Logo</a><a class="glass-pill" href="#composants">Composants</a><a class="glass-pill" href="#ecrans">Écrans</a><a class="glass-pill" href="index.html">Sommaire du prototype</a></nav>
+  </header>
+
+  <section id="palette" aria-labelledby="h-pal">
+    <h2 id="h-pal">Palette</h2>
+    <p class="lead">Fond très sombre, verre bleuté, accents cyan et violet. Tous les textes dépassent 4,5:1 de contraste, même sur un halo lumineux.</p>
+    <h3>Interface</h3><div class="swatches" id="ui"></div>
+    <h3>Les 8 lobes (neurones) et la couleur de leurs synapses</h3><div class="lobes" id="lobes"></div>
+    <h3>Sources, sans tag, carte d'activité</h3><div class="swatches" id="misc"></div>
+  </section>
+
+  <section id="polices" aria-labelledby="h-pol">
+    <h2 id="h-pol">Polices</h2>
+    <div class="font-row"><div><b>Orbitron</b><div class="help">Titres et identité · 500 / 700 / 900</div></div><div style="font-family:var(--font-title);font-size:28px;font-weight:900;letter-spacing:0.1em">CERVEAU DE STUDIO NOVA</div></div>
+    <div class="font-row"><div><b>Space Grotesk</b><div class="help">Titres de blocs · 500 / 600 / 700</div></div><div style="font-family:var(--font-head);font-size:24px;font-weight:700">Persona cliente type</div></div>
+    <div class="font-row"><div><b>Inter</b><div class="help">Texte courant · 400 / 500 / 600</div></div><div style="font-size:16px">On parle comme à une amie : direct, chaleureux, concret. Toujours finir par une seule action claire.</div></div>
+    <div class="font-row"><div><b>JetBrains Mono</b><div class="help">Chiffres et étiquettes · 500 / 700</div></div><div class="mono" style="font-size:28px;font-weight:700;color:var(--cyan)">72 · 84 · 1 528 · 92 %</div></div>
+  </section>
+
+  <section id="identite" aria-labelledby="h-id">
+    <h2 id="h-id">Logo et écriture</h2>
+    <p class="lead">Un cerveau : l'hémisphère gauche en plis (violet), le droit en circuits (cyan). « BRAIN » en cyan lumineux.</p>
+    <div class="row" style="gap:40px">
+      <div class="panel row" style="gap:16px" id="logo-big"></div>
+      <div class="panel row" style="gap:16px;padding:14px 18px" id="logo-small"></div>
+    </div>
+  </section>
+
+  <section id="composants" aria-labelledby="h-comp">
+    <h2 id="h-comp">Composants</h2>
+
+    <h3>Boutons</h3>
+    <div class="row">
+      <button class="btn btn-primary" type="button">+ Nouvelle fiche</button>
+      <button class="btn btn-violet" type="button">Dicter</button>
+      <button class="btn btn-ghost" type="button">Annuler</button>
+      <button class="btn btn-danger" type="button">Supprimer</button>
+      <button class="btn btn-danger-solid" type="button">Supprimer définitivement</button>
+      <button class="btn btn-primary btn-sm" type="button">Relier</button>
+      <button class="btn btn-primary" type="button" disabled>Désactivé</button>
+    </div>
+    <div style="max-width:320px;margin-top:12px"><a class="btn btn-dashed" href="#">Relier 6 neurones isolés <span aria-hidden="true">→</span></a></div>
+
+    <h3>Champs</h3>
+    <div class="demo-grid">
+      <div class="field"><label for="d1">Titre <span class="req">*</span></label><input class="input" id="d1" placeholder="Une idée = une fiche"></div>
+      <div class="field has-error"><label for="d2">Titre <span class="req">*</span></label><input class="input" id="d2" value="Persona cliente type" aria-invalid="true"><span class="field-error">! Une fiche « Persona cliente type » existe déjà dans l'équipe Marketing.</span></div>
+      <div class="field"><label for="d3">E-mail</label><input class="input" id="d3" value="lea@studionova.fr" readonly><span class="help">Champ en lecture seule.</span></div>
+      <div class="field"><label for="d4">Équipe</label><select class="select" id="d4"><option>Marketing</option><option>Produit</option></select></div>
+      <div class="field"><span class="label">Tags</span><div class="tags-input" id="d5"></div></div>
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label" style="margin-bottom:6px">Source</legend><div class="radio-pills" id="d6"></div></fieldset>
+    </div>
+    <div class="field" style="margin-top:14px"><label for="d7">Contenu</label><textarea class="textarea" id="d7" style="min-height:90px" placeholder="Écris, dicte ou colle ici…"></textarea></div>
+
+    <h3>Pastilles, sélecteurs et filtres</h3>
+    <div class="row">
+      <span class="glass-pill" style="border-color:rgba(61,255,181,0.35);color:#CFF7E8"><span class="dot" style="background:#3DFFB5;box-shadow:0 0 10px #3DFFB5"></span>Actif · 72 neurones · 6 lobes</span>
+      <div class="segmented" role="group" aria-label="Exemple de sélecteur"><button type="button" aria-pressed="true">Par équipe</button><button type="button" aria-pressed="false">Par tag</button><button type="button" aria-pressed="false">Unie</button></div>
+      <select class="select-pill" aria-label="Exemple de filtre"><option>Tous les tags</option></select>
+      <span class="glass-pill" style="color:#7FF0FF">⤢ Agrandir</span>
+      <span class="avatar" style="cursor:default">MC</span>
+    </div>
+
+    <h3>Badges de rôle et de source, tags</h3>
+    <div class="row" id="badges"></div>
+
+    <h3>Messages</h3>
+    <div class="stack-sm" style="max-width:640px">
+      <div class="alert alert-error"><span class="ico">!</span><span>Aucun compte n'existe avec l'e-mail <strong>inconnu@exemple.fr</strong>. La personne doit d'abord s'inscrire.</span></div>
+      <div class="alert alert-success"><span class="ico">✓</span><span>Lien créé avec « Persona cliente type ».</span></div>
+      <div class="alert alert-info"><span class="ico">i</span><span>Neurone isolé : cette fiche n'est reliée à aucune autre.</span></div>
+    </div>
+
+    <h3>Panneaux en verre et cartes de chiffres</h3>
+    <div class="demo-grid">
+      <div class="panel violet stack">
+        <span class="eyebrow">Vue admin · toute l'organisation</span>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <div class="tile"><span class="val">72</span><span class="lab">Fiches</span></div>
+          <div class="tile"><span class="val" style="color:#7FF0FF">84</span><span class="lab">Liens</span></div>
+          <div class="tile"><span class="val">1 528</span><span class="lab">Mots</span></div>
+          <div class="tile"><span class="val" style="color:#C48DFF">128</span><span class="lab">Jours</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:rgba(61,255,181,0.06);border:1px solid rgba(61,255,181,0.22)">
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(61,255,181,0.15)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="#3DFFB5" stroke-width="6" stroke-linecap="round" stroke-dasharray="150 200" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#E8F6FF" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">92%</text></svg>
+          <div><div class="help" style="color:var(--text-2)">Santé du cerveau</div><div style="font-weight:600">92 % des fiches sont reliées</div><div style="font-size:12px;color:var(--green-text)">6 fiches isolées</div></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="selcard-demo" id="card"></div>
+      </div>
+    </div>
+
+    <h3>Liste de fiches et barre latérale</h3>
+    <div class="layout-sidebar" style="padding:0;max-width:none">
+      <aside id="side"></aside>
+      <div class="fiche-list" id="rows"></div>
+    </div>
+
+    <h3>Fenêtre de confirmation</h3>
+    <div class="row" style="align-items:flex-start;gap:24px">
+      <div class="modal danger static-modal" style="max-width:460px" role="group" aria-label="Exemple de fenêtre">
+        <h2 style="font-family:var(--font-head);font-size:20px;text-transform:none;letter-spacing:0">Supprimer cette fiche ?</h2>
+        <p style="margin:0">« <strong>Bilan campagne été</strong> » sera supprimée.</p>
+        <div class="alert alert-error"><span class="ico">!</span><span>Cette action est définitive.</span></div>
+        <div class="actions"><button class="btn btn-ghost" type="button">Annuler</button><button class="btn btn-danger-solid" type="button">Supprimer définitivement</button></div>
+      </div>
+      <button class="btn btn-violet" type="button" id="open-modal">Ouvrir une vraie fenêtre</button>
+    </div>
+  </section>
+
+  <section id="ecrans" aria-labelledby="h-ecr">
+    <h2 id="h-ecr">Écrans du prototype</h2>
+    <p class="lead">Clique sur un aperçu pour ouvrir l'écran. Les aperçus utilisent la vue choisie dans la barre « PROTOTYPE ».</p>
+    <div class="previews" id="previews"></div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/screens.js"></script>
+<script>
+(function () {
+  PB.demoBar();
+  var brand = PB.brandHTML(56);
+  document.getElementById('identite-top').innerHTML = '<span class="brand">' + brand + '</span>';
+  document.getElementById('logo-big').innerHTML = PB.logo(120) + '<span class="brand-text"><span class="brand-name" style="font-size:34px">POWER<b>BRAIN</b></span><span class="brand-sub" style="font-size:12px">SYSTÈME NEURONAL DE SAVOIR</span></span>';
+  document.getElementById('logo-small').innerHTML = '<span class="brand">' + PB.brandHTML(40) + '</span><span class="help">Taille de l\'en-tête</span>';
+
+  function sw(c, name, role, isText) {
+    var chip = isText ? '<div class="chip" style="background:#040B16;display:grid;place-items:center;font-weight:700;font-size:20px;color:' + c + '">Aa</div>' : '<div class="chip" style="background:' + c + '"></div>';
+    return '<div class="sw">' + chip + '<div class="info"><b>' + name + '</b><code>' + c + '</code><span>' + role + '</span></div></div>';
+  }
+  document.getElementById('ui').innerHTML = [
+    ['#02060D', 'Fond', 'fond de l\'écran'], ['rgba(5,13,25,0.74)', 'Panneau', 'verre, flou 16 px'], ['rgba(12,28,48,0.6)', 'Tuile', 'cases de chiffres'],
+    ['#22E6FF', 'Cyan (accent)', 'bouton principal, focus'], ['#C48DFF', 'Violet', 'bouton secondaire'], ['#3DFFB5', 'Vert', 'santé, série, succès'], ['#FF6A8E', 'Alerte', 'erreurs, suppression']
+  ].map(function (x) { return sw(x[0], x[1], x[2]); }).join('') + [
+    ['#E8F6FF', 'Texte', 'texte principal'], ['#A9C0D1', 'Texte 2', 'libellés, dates'], ['#8FA9BC', 'Aide', 'aides, raccourcis'], ['#7FF0FF', 'Lien', 'liens'], ['#E3CCFF', 'Violet clair', 'texte des boutons violets']
+  ].map(function (x) { return sw(x[0], x[1], x[2], true); }).join('');
+  document.getElementById('lobes').innerHTML = PB.PAL.map(function (c, z) {
+    var s = PB.PAL[z ^ 1];
+    return '<div class="lobe"><div class="pair"><span class="n" style="background:radial-gradient(circle,#fff 0 18%,' + c + ' 40%,transparent 72%);box-shadow:0 0 14px ' + c + '"></span><span class="s" style="background:' + s + ';box-shadow:0 0 8px ' + s + '"></span></div>' +
+      '<div><div style="font-weight:600">' + z + ' · ' + PB.ZONES[z] + '</div><div class="mono help">neurones <span style="color:' + c + '">' + c + '</span> · synapses <span style="color:' + s + '">' + s + '</span></div></div></div>';
+  }).join('');
+  document.getElementById('misc').innerHTML = Object.keys(PB.SRC).map(function (k) { return sw(PB.SRC_COLOR[k], 'Source : ' + PB.SRC[k], 'panneau Sources'); }).join('') +
+    sw(PB.NO_TAG, 'Sans tag', 'mode « Par tag »') + sw('#9FB8CC', 'Tronc cérébral', 'hors zone') +
+    ['rgba(120,180,220,0.08)', 'rgba(178,107,255,0.35)', 'rgba(140,140,255,0.55)', 'rgba(34,230,255,0.75)', '#22E6FF'].map(function (c, i) { return sw(c, 'Activité niveau ' + i, i === 4 ? '4 fiches ou plus' : i + (i > 1 ? ' fiches' : ' fiche') + ' ce jour'); }).join('');
+
+  document.getElementById('d5').innerHTML = PB.tagChip('clients', true) + PB.tagChip('stratégie', true) + '<input placeholder="Ajoute un tag puis Entrée" aria-label="Ajouter un tag">';
+  document.getElementById('d6').innerHTML = ['main', 'dictee', 'colle', 'video'].map(function (s, i) { return '<label><input type="radio" name="dsrc"' + (i === 1 ? ' checked' : '') + '><span class="dot" style="background:' + PB.SRC_COLOR[s] + '"></span><span>' + { main: 'À la main', dictee: 'Dictée', colle: 'Collé', video: 'Vidéo' }[s] + '</span></label>'; }).join('');
+  document.getElementById('badges').innerHTML = PB.badgeRole('admin') + PB.badgeRole('membre') + PB.badgeSrc('main') + PB.badgeSrc('dictee') + PB.badgeSrc('colle') + PB.badgeSrc('video') + '<span class="badge badge-isolee">Isolée</span>' +
+    window.PB_DATA.TAGS.map(function (t) { return PB.tagChip(t); }).join('');
+
+  var f = PB.fiche(13) || PB.db.fiches[0], col = PB.teamColor(f.teamId), syn = PB.synColor(f.teamId);
+  var neigh = PB.linksOf(f.id).map(PB.fiche).filter(Boolean);
+  document.getElementById('card').innerHTML = '<div style="padding:18px;border-radius:18px;background:var(--card);border:1px solid ' + col + ';box-shadow:0 0 40px ' + col + '47;display:flex;flex-direction:column;gap:10px">' +
+    '<span class="eyebrow" style="color:' + col + '">Neurone · ' + PB.esc(PB.team(f.teamId).nom) + '</span><span style="font-family:var(--font-head);font-size:20px;font-weight:700">' + PB.esc(f.titre) + '</span>' +
+    '<div class="row" style="gap:6px">' + f.tags.map(function (t) { return PB.tagChip(t); }).join('') + PB.badgeSrc(f.source) + '</div>' +
+    '<span style="font-size:12px;color:var(--text-2)">' + neigh.length + ' synapses vers :</span>' + neigh.slice(0, 3).map(function (n) { return '<span class="row" style="gap:8px"><span style="width:14px;height:2px;background:' + syn + ';box-shadow:0 0 6px ' + syn + '"></span>' + PB.esc(n.titre) + '</span>'; }).join('') +
+    '<div class="row"><span class="btn btn-primary btn-sm">Ouvrir la fiche</span><span class="btn btn-violet btn-sm">Relier à…</span></div></div>';
+
+  PB.sidebar(document.getElementById('side'), 13);
+  document.getElementById('rows').innerHTML = PB.visibleFiches().slice(12, 15).map(function (x) {
+    return '<a class="fiche-row" href="fiche.html?id=' + x.id + '"><span class="bar" style="background:' + PB.teamColor(x.teamId) + '"></span><div><h3>' + PB.esc(x.titre) + '</h3><p>' + PB.esc(x.contenu) + '</p><div class="row" style="gap:6px">' + x.tags.map(function (t) { return PB.tagChip(t); }).join('') + '</div></div><div class="meta">' + PB.badgeSrc(x.source) + '<span>' + PB.when(x.created) + '</span></div></a>';
+  }).join('');
+
+  document.getElementById('open-modal').addEventListener('click', function () {
+    PB.modal({ title: 'Retirer ce lien ?', body: '<p class="muted" style="margin:0">Les deux fiches restent, seul le lien disparaît.</p>', confirmLabel: 'Retirer le lien', danger: true, onConfirm: function () { PB.toast('Exemple : lien retiré.'); } });
+  });
+
+  document.getElementById('previews').innerHTML = PB.SCREENS.map(function (s) {
+    return '<a class="preview" href="' + s.href + '" aria-label="Ouvrir l\'écran ' + s.name + '"><div class="frame"><iframe src="' + s.href + '" tabindex="-1" aria-hidden="true" title="Aperçu ' + s.name + '"></iframe></div><div class="cap"><span class="mono">' + s.code + ' · ' + s.url + '</span><b style="font-family:var(--font-head)">' + s.name + '</b><span class="help">' + s.desc + '</span></div></a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

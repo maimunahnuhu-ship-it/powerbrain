@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exporter — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .tree { font-family: var(--font-mono); font-size: 13px; line-height: 1.7; color: var(--text-3); background: rgba(2,6,13,0.6); border: 1px solid var(--tile-border); border-radius: 14px; padding: 14px 16px; max-height: 320px; overflow: auto; margin: 0; }
+  .md { white-space: pre-wrap; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="page stack" aria-labelledby="titre">
+  <div class="stack-sm" style="gap:4px"><span class="eyebrow">Export compatible Obsidian</span><h1 class="page-title" id="titre">Exporter mon cerveau</h1>
+    <p class="muted" style="margin:0;max-width:720px">Un fichier .zip de fichiers Markdown : un dossier par équipe, un fichier .md par fiche, et les liens au format <code>[[NomÉquipe/Titre]]</code>. Ouvre-le dans Obsidian, ou donne-le à ton IA (Claude, ChatGPT…).</p></div>
+  <div class="grid2">
+    <section class="panel stack" aria-labelledby="h-quoi">
+      <h2 id="h-quoi" style="font-family:var(--font-head);font-size:17px">Ce qui sera exporté</h2>
+      <div class="field" id="scope-field" hidden><label for="scope">Équipes</label><select class="select" id="scope"></select></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px" id="kpis"></div>
+      <button type="button" class="btn btn-primary" id="dl">⇩ Télécharger le .zip</button>
+      <p class="help" style="margin:0">Dans le prototype, le .zip est vraiment créé à partir des données d'exemple.</p>
+    </section>
+    <section class="panel violet stack" aria-labelledby="h-apercu">
+      <h2 id="h-apercu" style="font-family:var(--font-head);font-size:17px">Aperçu du dossier</h2>
+      <pre class="tree" id="tree"></pre>
+    </section>
+  </div>
+  <section class="panel stack" aria-labelledby="h-md"><h2 id="h-md" style="font-family:var(--font-head);font-size:17px">Exemple de fichier : <span id="md-name" class="mono" style="font-size:14px;color:var(--link)"></span></h2><pre class="tree md" id="md"></pre></section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  PB.header('export');
+  PB.demoBar();
+  var admin = PB.isAdmin(), scope = document.getElementById('scope');
+  if (admin) {
+    document.getElementById('scope-field').hidden = false;
+    scope.innerHTML = '<option value="">Toutes les équipes</option>' + PB.orgTeams().map(function (t) { return '<option value="' + t.id + '">' + PB.esc(t.nom) + '</option>'; }).join('');
+  }
+  function safe(s) { return String(s).replace(/[\/\\:*?"<>|#^\[\]]/g, '-').trim(); }
+  function files() {
+    var list = PB.visibleFiches().filter(function (f) { return !scope.value || String(f.teamId) === scope.value; });
+    var out = list.map(function (f) {
+      var team = PB.team(f.teamId), links = PB.linksOf(f.id).map(PB.fiche).filter(Boolean);
+      var md = '---\n' +
+        'tags: [' + (f.tags || []).join(', ') + ']\n' +
+        'source: ' + PB.SRC_DB[f.source] + '\n' +
+        (f.url ? 'url_source: ' + f.url + '\n' : '') +
+        'equipe: ' + team.nom + '\n' +
+        'cree_le: ' + new Date(f.created).toISOString().slice(0, 10) + '\n' +
+        '---\n\n# ' + f.titre + '\n\n' + (f.contenu || '') + '\n' +
+        (links.length ? '\n## Liens\n\n' + links.map(function (n) { return '- [[' + safe(PB.team(n.teamId).nom) + '/' + safe(n.titre) + ']]'; }).join('\n') + '\n' : '');
+      return { path: safe(team.nom) + '/' + safe(f.titre) + '.md', md: md, f: f };
+    });
+    return { list: list, out: out };
+  }
+  function render() {
+    var r = files(), links = PB.linksBetween(r.list);
+    var teams = {}; r.list.forEach(function (f) { teams[f.teamId] = 1; });
+    document.getElementById('kpis').innerHTML = [['Fiches', r.list.length], ['Liens', links.length], ['Dossiers', Object.keys(teams).length]].map(function (k) { return '<div class="tile"><span class="val">' + k[1] + '</span><span class="lab">' + k[0] + '</span></div>'; }).join('');
+    var byTeam = {};
+    r.out.forEach(function (o) { var d = o.path.split('/')[0]; (byTeam[d] = byTeam[d] || []).push(o.path.split('/')[1]); });
+    document.getElementById('tree').textContent = 'cerveau-' + safe(PB.db.org.nom).toLowerCase().replace(/\s+/g, '-') + '.zip\n' + Object.keys(byTeam).sort().map(function (d) {
+      return '├─ ' + d + '/\n' + byTeam[d].sort().map(function (n, i, a) { return '│   ' + (i === a.length - 1 ? '└─ ' : '├─ ') + n; }).join('\n');
+    }).join('\n');
+    var ex = r.out.filter(function (o) { return PB.linksOf(o.f.id).length; })[0] || r.out[0];
+    document.getElementById('md-name').textContent = ex ? ex.path : '—';
+    document.getElementById('md').textContent = ex ? ex.md : 'Aucune fiche à exporter.';
+    document.getElementById('dl').disabled = !r.list.length;
+  }
+  scope.addEventListener('change', render);
+  render();
+
+  /* --- Petit créateur de .zip (sans compression), pour que le téléchargement soit réel --- */
+  var CRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(entries) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    entries.forEach(function (e) {
+      var name = enc.encode(e.path), data = enc.encode(e.md), crc = crc32(data);
+      var local = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      parts.push(new Uint8Array(local), name, data);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset))), name);
+      offset += local.length + name.length + data.length;
+    });
+    var csize = central.reduce(function (s, p) { return s + p.length; }, 0);
+    var end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(entries.length), u16(entries.length), u32(csize), u32(offset), u16(0)));
+    return new Blob(parts.concat(central, [end]), { type: 'application/zip' });
+  }
+  document.getElementById('dl').addEventListener('click', function () {
+    var r = files(), blob = zip(r.out), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cerveau-' + safe(PB.db.org.nom).toLowerCase().replace(/\s+/g, '-') + '.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    PB.toast(r.out.length + ' fiches exportées dans ' + a.download + '.');
+  });
+})();
+</script>
+</body>
+</html>

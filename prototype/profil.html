@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon profil — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="page-narrow stack" aria-labelledby="titre">
+  <div class="stack-sm" style="gap:4px"><span class="eyebrow">Compte</span><h1 class="page-title" id="titre">Mon profil</h1></div>
+  <form class="panel stack" id="form" novalidate>
+    <div class="row" style="gap:16px"><span class="avatar lg" id="av" style="cursor:default"></span><div><div id="name" style="font-family:var(--font-head);font-size:20px;font-weight:700"></div><div class="help">L'avatar affiche tes initiales. L'envoi d'une photo viendra plus tard (priorité 2).</div></div></div>
+    <div class="row" style="align-items:flex-start">
+      <div class="field" style="flex:1 1 200px"><label for="prenom">Prénom <span class="help">— facultatif</span></label><input class="input" id="prenom" autocomplete="given-name"></div>
+      <div class="field" style="flex:1 1 200px"><label for="nom">Nom <span class="help">— facultatif</span></label><input class="input" id="nom" autocomplete="family-name"></div>
+    </div>
+    <p class="help" style="margin:0">Si tu laisses ces champs vides, c'est ton e-mail qui s'affiche.</p>
+    <div class="field"><label for="mail">E-mail</label><input class="input" id="mail" readonly></div>
+    <div class="row"><div class="field" style="flex:1"><span class="label">Équipe</span><span class="row" id="team" style="gap:8px"></span></div><div class="field" style="flex:1"><span class="label">Rôle</span><span id="role"></span></div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+  </form>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  PB.header('');
+  PB.demoBar();
+  var me = PB.me();
+  var p = document.getElementById('prenom'), n = document.getElementById('nom');
+  p.value = me.prenom || ''; n.value = me.nom || '';
+  document.getElementById('mail').value = me.email;
+  document.getElementById('team').innerHTML = PB.teamDot(me.teamId) + PB.esc(PB.team(me.teamId).nom);
+  document.getElementById('role').innerHTML = PB.badgeRole(me.role);
+  function preview() {
+    var u = { prenom: p.value, nom: n.value, email: me.email };
+    document.getElementById('av').textContent = PB.initials(u);
+    document.getElementById('name').textContent = PB.displayName(u);
+  }
+  p.addEventListener('input', preview); n.addEventListener('input', preview); preview();
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    me.prenom = p.value.trim(); me.nom = n.value.trim(); PB.save();
+    PB.flash('Profil enregistré.'); location.reload();
+  });
+  PB.showFlash();
+})();
+</script>
+</body>
+</html>

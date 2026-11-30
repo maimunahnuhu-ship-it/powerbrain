@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bienvenue — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="auth">
+  <div style="width:min(500px,100%)">
+    <div class="auth-brand" id="brand"></div>
+    <form class="panel stack" id="form" novalidate aria-labelledby="titre">
+      <h1 id="titre" style="font-family:var(--font-head);font-size:22px"></h1>
+      <p class="muted" style="margin:0">Si un admin doit t'ajouter à son organisation, donne-lui ton e-mail : <strong id="mail" style="color:var(--link)"></strong>. Sinon, crée ton organisation.</p>
+      <div id="msg" role="status"></div>
+      <div class="field"><label for="org">Nom de ton organisation</label><input class="input" id="org" placeholder="Mon organisation" autocomplete="organization"><span class="help">Facultatif : « Mon organisation » si tu le laisses vide. Une première équipe, « Mon équipe », est créée avec. Tu deviens admin.</span></div>
+      <button class="btn btn-primary" type="submit">Créer mon organisation</button>
+      <div class="row" style="justify-content:space-between"><button type="button" class="btn btn-ghost btn-sm" id="refresh">Actualiser</button><a href="connexion.html" class="help">Se déconnecter</a></div>
+    </form>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  document.getElementById('brand').innerHTML = PB.logo(56) + '<span class="brand-name">POWER<b>BRAIN</b></span>';
+  PB.demoBar();
+  var s = JSON.parse(sessionStorage.getItem('pb-signup') || 'null') || { mail: 'nadia.k@exemple.fr', prenom: 'Nadia', nom: 'K.' };
+  document.getElementById('titre').textContent = 'Bienvenue' + (s.prenom ? ', ' + s.prenom : '') + ' !';
+  document.getElementById('mail').textContent = s.mail;
+  document.getElementById('refresh').addEventListener('click', function () {
+    document.getElementById('msg').innerHTML = '<div class="alert alert-info"><span class="ico">i</span><span>Aucun admin ne t\'a encore ajouté·e à une organisation. Tu peux aussi créer la tienne.</span></div>';
+  });
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nom = document.getElementById('org').value.trim() || 'Mon organisation';
+    PB.modal({
+      title: 'Organisation « ' + PB.esc(nom) + ' » créée',
+      body: '<div class="stack-sm"><div class="alert alert-success"><span class="ico">✓</span><span>L\'organisation et l\'équipe « Mon équipe » sont créées. Ton rôle passe à <strong>admin</strong>.</span></div><p class="help" style="margin:0">Prototype : pour la suite, tu arrives sur le Dashboard vide (aucune fiche), puis tu peux revenir aux exemples de Studio Nova.</p></div>',
+      confirmLabel: 'Aller au Dashboard', hideCancel: true,
+      onConfirm: function () { PB.setView('admin'); location.href = 'dashboard.html?demo=vide'; }
+    });
+  });
+})();
+</script>
+</body>
+</html>

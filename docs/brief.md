@@ -165,10 +165,12 @@ C'est réussi si…
 - chaque fiche visible est un neurone dans la zone de son équipe, de la couleur du lobe. Chaque lien est une synapse, de la couleur associée au lobe (paires 0↔1, 2↔3, 4↔5, 6↔7). Les liens restent donc à l'intérieur d'une zone ;
 - plus une fiche a de liens, plus son neurone est gros ;
 - le cerveau est vivant : les neurones respirent, des neurotransmetteurs voyagent sur les synapses, des décharges en étoile se propagent aux voisins, et il tourne lentement tout seul ;
-- je peux le tourner à la souris ;
+- je peux le tourner à la souris (pas de zoom) ;
+- je peux le filtrer par tag (et par équipe pour l'admin), avec des filtres placés à côté du sélecteur de couleurs ;
+- un bouton « Agrandir », en haut à droite du cerveau, l'ouvre en plein écran ;
 - au survol d'un neurone, je vois son titre ; au clic, une carte de la fiche s'ouvre, avec ses tags, sa source, sa date et ses synapses, et un bouton pour ouvrir la fiche ;
 - **pour un membre** : il voit tout le cerveau en couleur. Sa zone est plus lumineuse et contient ses vraies fiches, cliquables. Les 7 autres lobes sont remplis de **neurones décoratifs** générés par le code (forme fixe, **aucune donnée de la base**), colorés, sans titre ni clic. Comme les 8 lobes ont toujours leur couleur, rien ne révèle les autres équipes, pas même leur nombre. La RLS ne change pas ;
-- **pour l'admin** : toutes les zones d'équipe contiennent leurs vraies fiches, et les lobes sans équipe sont décoratifs ;
+- **pour l'admin** : toutes les zones d'équipe contiennent leurs vraies fiches, et les lobes sans équipe sont décoratifs. Si deux équipes tombent dans le même lobe, il est partagé en deux, avant et arrière ;
 - le cerveau est au centre du Dashboard (M11) ;
 - si le système demande moins d'animations, le cerveau reste affiché sans rotation automatique, sans particules et sans décharges.
 
@@ -227,7 +229,7 @@ En tant que membre, je veux choisir comment le cerveau est colorié, pour repér
 C'est réussi si…
 - un sélecteur « Par équipe / Par tag / Unie » est présent à côté du cerveau ;
 - en mode « Par équipe » (par défaut), les neurones ont la couleur fixe de leur lobe, et les synapses la couleur associée ;
-- en mode « Par tag », les fiches restent dans la zone de leur équipe, mais leurs neurones prennent la couleur de leur premier tag (une des 8 couleurs de la palette) ; une fiche sans tag est gris clair neutre. La coque et les plis gardent la couleur des lobes, pour que les zones restent visibles ;
+- en mode « Par tag », les fiches restent dans la zone de leur équipe, mais leurs neurones prennent la couleur de leur premier tag ; une fiche sans tag est gris clair neutre. Un tag a toujours la même couleur : elle se calcule à partir de son nom (modulo 8), sans rien stocker. La coque et les plis gardent la couleur des lobes, pour que les zones restent visibles ;
 - en mode « Unie », les neurones sont cyan (`#22E6FF`) et les synapses violettes (`#B26BFF`) ;
 - les neurones décoratifs suivent le même mode, sans jamais révéler d'information ;
 - mon choix est gardé dans mon navigateur (pas dans la base) : je le retrouve sur le Dashboard comme en plein écran, et quand je reviens sur l'application avec le même navigateur.
@@ -353,4 +355,7 @@ C'est réussi si…
 - **Maquette de référence** : [maquette-dashboard.html](maquette-dashboard.html), validée, à ne pas modifier. Elle fixe la mise en page du Dashboard, les styles et le rendu du cerveau. Ses données sont des exemples.
 - **Cerveau par zones** : une vraie forme de cerveau, en 8 lobes de couleur fixe. La zone d'une équipe = `Id_Equipe` modulo 8, calculée et jamais stockée. Les lobes sans équipe sont remplis de neurones décoratifs.
 - **Confidentialité du cerveau** : un membre voit tout le cerveau en couleur ; sa zone est plus lumineuse et contient ses vraies fiches ; les 7 autres lobes sont décoratifs, générés par le code, sans aucune donnée de la base. Il ne peut rien savoir des autres équipes. La RLS ne change pas.
+- **Couleur d'un tag** : calculée à partir du nom du tag, modulo 8 ; un tag a toujours la même couleur.
+- **Lobe partagé** : deux équipes dans le même lobe se le partagent en deux, avant et arrière (vue admin).
+- **Navigation** : Dashboard · Fiches · Exporter, plus Équipes · Membres pour l'admin ; Mon profil et Se déconnecter dans le menu de l'avatar. Exporter est aussi en accès rapide sur le Dashboard.
 - **Identité** : le logo est un cerveau (un hémisphère à plis, un hémisphère en circuits). Le nom « POWERBRAIN » est en Orbitron, avec « BRAIN » en cyan lumineux, et le sous-titre « SYSTÈME NEURONAL DE SAVOIR ».

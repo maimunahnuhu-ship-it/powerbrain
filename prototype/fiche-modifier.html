@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modifier une fiche — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout-sidebar">
+  <aside id="sidebar"></aside>
+  <main class="stack" id="main" aria-labelledby="titre-page"></main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/form.js"></script>
+<script>
+(function () {
+  PB.header('fiches');
+  PB.demoBar();
+  var id = +PB.qs('id'), f = PB.fiche(id), main = document.getElementById('main');
+  PB.sidebar(document.getElementById('sidebar'), id);
+  if (!f || !PB.canEdit(f)) {
+    main.innerHTML = '<div class="empty"><span class="big" id="titre-page">Fiche introuvable</span><span>Cette fiche n\'existe pas, ou tu n\'as pas le droit de la modifier.</span><a class="btn btn-ghost" href="fiches.html">Retour aux fiches</a></div>';
+    return;
+  }
+  main.innerHTML = '<div class="stack-sm" style="gap:4px"><span class="eyebrow">Modifier</span><h1 class="page-title" id="titre-page">' + PB.esc(f.titre) + '</h1></div><div id="form"></div>';
+  PB.ficheForm(document.getElementById('form'), { fiche: f, cancelHref: 'fiche.html?id=' + f.id });
+})();
+</script>
+</body>
+</html>

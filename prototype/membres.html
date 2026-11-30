@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membres — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="page stack" id="main" aria-labelledby="titre"></main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  PB.header('membres');
+  PB.demoBar();
+  var main = document.getElementById('main'), me = PB.me();
+  if (!PB.isAdmin()) {
+    main.innerHTML = '<div class="empty"><span class="big" id="titre">Réservé aux admins</span><span>La gestion des membres est réservée aux admins de l\'organisation. Dans l\'application, cette page renvoie vers le Dashboard.</span><a class="btn btn-ghost" href="dashboard.html">Retour au Dashboard</a></div>';
+    return;
+  }
+  function admins() { return PB.orgUsers().filter(function (u) { return u.role === 'admin'; }); }
+  function teamOptions(sel) { return PB.orgTeams().map(function (t) { return '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + PB.esc(t.nom) + '</option>'; }).join(''); }
+  function render() {
+    var users = PB.orgUsers().sort(function (a, b) { return PB.displayName(a).localeCompare(PB.displayName(b), 'fr'); });
+    main.innerHTML =
+      '<div class="stack-sm" style="gap:4px"><span class="eyebrow">Administration</span><h1 class="page-title" id="titre">Membres</h1></div>' +
+      '<form class="panel stack-sm" id="add" novalidate><h2 style="font-family:var(--font-head);font-size:17px">Ajouter une personne</h2>' +
+      '<p class="help" style="margin:0">La personne doit d\'abord avoir créé son compte. Exemples pour le prototype : <code>nadia.k@exemple.fr</code> (inscrite, sans organisation), <code>karim@atelier-lumen.fr</code> (déjà dans une autre organisation), ou une adresse inconnue.</p>' +
+      '<div class="row" style="align-items:flex-end"><div class="field" id="f-mail" style="flex:1 1 280px"><label for="mail">E-mail</label><input class="input" id="mail" type="email" placeholder="prenom@exemple.fr" autocomplete="off"></div>' +
+      '<div class="field"><label for="team">Équipe</label><select class="select" id="team">' + teamOptions() + '</select></div><button class="btn btn-primary" type="submit">Ajouter</button></div>' +
+      '<div id="add-msg" role="alert"></div></form>' +
+      '<div class="panel"><table class="table"><thead><tr><th>Personne</th><th>Équipe</th><th>Rôle</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' +
+      users.map(function (u) {
+        var isMe = u.id === me.id;
+        return '<tr><td><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="avatar" style="cursor:default;width:34px;height:34px;font-size:11px">' + PB.esc(PB.initials(u)) + '</span><div><div style="font-weight:600">' + PB.esc(PB.displayName(u)) + (isMe ? ' <span class="help">(toi)</span>' : '') + '</div><div class="help">' + PB.esc(u.email) + '</div></div></div></td>' +
+          '<td><label class="sr-only" for="t-' + u.id + '">Équipe de ' + PB.esc(PB.displayName(u)) + '</label><select class="select" style="min-width:150px" id="t-' + u.id + '" data-team="' + u.id + '">' + teamOptions(u.teamId) + '</select></td>' +
+          '<td>' + PB.badgeRole(u.role) + '</td>' +
+          '<td style="text-align:right;white-space:nowrap"><button class="btn btn-ghost btn-sm" data-role="' + u.id + '">' + (u.role === 'admin' ? 'Retirer le rôle admin' : 'Rendre admin') + '</button> <button class="btn btn-danger btn-sm" data-remove="' + u.id + '">Retirer</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+    bind();
+  }
+  function msg(html, type) { main.querySelector('#add-msg').innerHTML = html ? '<div class="alert alert-' + type + '"><span class="ico">' + (type === 'error' ? '!' : '✓') + '</span><span>' + html + '</span></div>' : ''; }
+  function refuse(title, text) { PB.modal({ title: title, cancelLabel: 'Compris', body: '<div class="alert alert-error"><span class="ico">!</span><span>' + text + '</span></div>' }); }
+  function bind() {
+    main.querySelector('#add').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var mail = PB.norm(main.querySelector('#mail').value), tid = +main.querySelector('#team').value;
+      if (!mail) { msg('Saisis l\'e-mail de la personne à ajouter.', 'error'); return; }
+      var u = PB.db.users.find(function (x) { return PB.norm(x.email) === mail; });
+      if (!u) { msg('Aucun compte n\'existe avec l\'e-mail <strong>' + PB.esc(mail) + '</strong>. La personne doit d\'abord s\'inscrire sur PowerBrain.', 'error'); return; }
+      if (u.orgId === PB.db.org.id) { msg(PB.esc(PB.displayName(u)) + ' fait déjà partie de ' + PB.esc(PB.db.org.nom) + '.', 'error'); return; }
+      if (u.orgId) { msg('Cette personne appartient déjà à une autre organisation. Elle ne peut pas être ajoutée.', 'error'); return; }
+      u.orgId = PB.db.org.id; u.teamId = tid; u.role = 'membre'; PB.save(); render();
+      msg(PB.esc(PB.displayName(u)) + ' fait maintenant partie de l\'équipe ' + PB.esc(PB.team(tid).nom) + '.', 'success');
+    });
+    main.querySelectorAll('[data-team]').forEach(function (s) {
+      s.addEventListener('change', function () {
+        var u = PB.user(s.getAttribute('data-team')), t = PB.team(+s.value);
+        u.teamId = t.id; PB.save();
+        PB.toast(PB.esc(PB.displayName(u)) + ' est maintenant dans l\'équipe ' + PB.esc(t.nom) + '. Ses fiches restent dans leur équipe.');
+      });
+    });
+    main.querySelectorAll('[data-role]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var u = PB.user(b.getAttribute('data-role'));
+        if (u.id === me.id) { refuse('Action impossible', 'Tu ne peux pas changer ton propre rôle.' + (admins().length === 1 ? ' Tu es aussi le dernier admin : nomme d\'abord un autre admin.' : '')); return; }
+        if (u.role === 'admin' && admins().length === 1) { refuse('Action impossible', 'C\'est le dernier admin de l\'organisation. Nomme d\'abord un autre admin.'); return; }
+        u.role = u.role === 'admin' ? 'membre' : 'admin'; PB.save(); render();
+        PB.toast(PB.esc(PB.displayName(u)) + ' est maintenant ' + (u.role === 'admin' ? 'admin' : 'membre') + '.');
+      });
+    });
+    main.querySelectorAll('[data-remove]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var u = PB.user(b.getAttribute('data-remove'));
+        if (u.role === 'admin' && admins().length === 1) { refuse('Action impossible', (u.id === me.id ? 'Tu es' : 'C\'est') + ' le dernier admin de l\'organisation : ' + (u.id === me.id ? 'tu ne peux pas la quitter' : 'il ne peut pas être retiré') + '. Nomme d\'abord un autre admin.'); return; }
+        PB.modal({ title: 'Retirer de l\'organisation ?', danger: true, confirmLabel: 'Retirer',
+          body: '<p class="muted" style="margin:0">' + PB.esc(PB.displayName(u)) + ' n\'aura plus accès à ' + PB.esc(PB.db.org.nom) + '. Ses fiches restent dans leur équipe.</p>',
+          onConfirm: function () { u.orgId = null; u.teamId = null; PB.save(); render(); PB.toast(PB.esc(PB.displayName(u)) + ' ne fait plus partie de l\'organisation.'); } });
+      });
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

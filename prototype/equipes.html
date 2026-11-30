@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Équipes — PowerBrain</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="page stack" id="main" aria-labelledby="titre"></main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  PB.header('equipes');
+  PB.demoBar();
+  var main = document.getElementById('main');
+  if (!PB.isAdmin()) {
+    main.innerHTML = '<div class="empty"><span class="big" id="titre">Réservé aux admins</span><span>La gestion des équipes est réservée aux admins de l\'organisation. Dans l\'application, cette page renvoie vers le Dashboard.</span><a class="btn btn-ghost" href="dashboard.html">Retour au Dashboard</a></div>';
+    return;
+  }
+  function nameTaken(n, except) { return PB.orgTeams().some(function (t) { return t.id !== except && PB.norm(t.nom) === PB.norm(n); }); }
+  function render() {
+    var teams = PB.orgTeams();
+    var zoneCount = {}; teams.forEach(function (t) { var z = PB.zone(t.id); zoneCount[z] = (zoneCount[z] || 0) + 1; });
+    main.innerHTML =
+      '<div class="row-between"><div class="stack-sm" style="gap:4px"><span class="eyebrow">Administration</span><h1 class="page-title" id="titre">Équipes</h1></div></div>' +
+      '<form class="panel stack-sm" id="create" novalidate><div class="row" style="align-items:flex-end"><div class="field" id="f-nom" style="flex:1 1 280px"><label for="nom">Nouvelle équipe</label><input class="input" id="nom" placeholder="Ex. : Support client" autocomplete="off"><span class="field-error" id="nom-err" role="alert"></span></div><button class="btn btn-primary" type="submit">Créer l\'équipe</button></div>' +
+      '<span class="help">Chaque équipe occupe un lobe du cerveau, calculé à partir de son id (id modulo 8).</span></form>' +
+      '<div class="panel"><table class="table"><thead><tr><th>Équipe</th><th>Lobe du cerveau</th><th>Fiches</th><th>Membres</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' +
+      teams.map(function (t) {
+        var nf = PB.db.fiches.filter(function (f) { return f.teamId === t.id; }).length;
+        var nm = PB.db.users.filter(function (u) { return u.teamId === t.id && u.orgId === PB.db.org.id; }).length;
+        var z = PB.zone(t.id);
+        return '<tr><td><a href="fiches.html?equipe=' + t.id + '" class="row" style="gap:8px;color:var(--text);text-decoration:none;font-weight:600">' + PB.teamDot(t.id) + PB.esc(t.nom) + '</a></td>' +
+          '<td class="muted">' + PB.ZONES[z] + (zoneCount[z] > 1 ? ' <span class="badge badge-membre" title="Deux équipes dans ce lobe : partage avant / arrière">partagé</span>' : '') + '</td>' +
+          '<td class="mono">' + nf + '</td><td class="mono">' + nm + '</td>' +
+          '<td style="text-align:right"><button class="btn btn-ghost btn-sm" data-rename="' + t.id + '">Renommer</button> <button class="btn btn-danger btn-sm" data-del="' + t.id + '">Supprimer</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+    bind();
+  }
+  function bind() {
+    var form = main.querySelector('#create'), nom = main.querySelector('#nom');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = nom.value.trim(), err = '';
+      if (!v) err = 'Le nom de l\'équipe est obligatoire.';
+      else if (nameTaken(v)) err = 'Une équipe « ' + PB.esc(v) + ' » existe déjà dans l\'organisation.';
+      main.querySelector('#f-nom').classList.toggle('has-error', !!err);
+      main.querySelector('#nom-err').innerHTML = err ? '! ' + err : '';
+      if (err) { nom.focus(); return; }
+      var t = { id: PB.db.nextTeam++, nom: v, orgId: PB.db.org.id };
+      PB.db.teams.push(t); PB.save(); render();
+      PB.toast('Équipe « ' + PB.esc(v) + ' » créée, dans le lobe ' + PB.ZONES[PB.zone(t.id)] + '.');
+    });
+    main.querySelectorAll('[data-rename]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = PB.team(+b.getAttribute('data-rename'));
+        PB.modal({ title: 'Renommer l\'équipe', confirmLabel: 'Renommer',
+          body: '<div class="field" id="rf"><label for="rn">Nouveau nom</label><input class="input" id="rn" value="' + PB.esc(t.nom) + '"><span class="field-error" id="rn-err"></span></div>',
+          onConfirm: function (bd) {
+            var v = bd.querySelector('#rn').value.trim(), err = !v ? 'Le nom est obligatoire.' : nameTaken(v, t.id) ? 'Ce nom est déjà pris dans l\'organisation.' : '';
+            bd.querySelector('#rf').classList.toggle('has-error', !!err); bd.querySelector('#rn-err').textContent = err ? '! ' + err : '';
+            if (err) return false;
+            t.nom = v; PB.save(); render(); PB.toast('Équipe renommée en « ' + PB.esc(v) + ' ».');
+          } });
+      });
+    });
+    main.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = PB.team(+b.getAttribute('data-del'));
+        var nf = PB.db.fiches.filter(function (f) { return f.teamId === t.id; }).length;
+        var nm = PB.db.users.filter(function (u) { return u.teamId === t.id && u.orgId === PB.db.org.id; }).length;
+        if (PB.orgTeams().length === 1) {
+          PB.modal({ title: 'Suppression impossible', hideCancel: false, cancelLabel: 'Compris', body: '<div class="alert alert-error"><span class="ico">!</span><span>« ' + PB.esc(t.nom) + ' » est la dernière équipe de l\'organisation. Elle ne peut pas être supprimée.</span></div>' });
+          return;
+        }
+        if (nf || nm) {
+          PB.modal({ title: 'Suppression impossible', cancelLabel: 'Compris',
+            body: '<div class="alert alert-error"><span class="ico">!</span><span>L\'équipe « ' + PB.esc(t.nom) + ' » contient encore <strong>' + nf + (nf > 1 ? ' fiches' : ' fiche') + '</strong> et <strong>' + nm + (nm > 1 ? ' membres' : ' membre') + '</strong>.</span></div>' +
+              '<ul class="muted" style="margin:10px 0 0;padding-left:18px"><li>Pour garder des fiches : duplique-les vers une autre équipe, puis supprime les originales.</li><li>Pour les membres : change leur équipe ou retire-les de l\'organisation (<a href="membres.html">Membres</a>).</li></ul>' });
+          return;
+        }
+        PB.modal({ title: 'Supprimer l\'équipe ?', danger: true, confirmLabel: 'Supprimer l\'équipe',
+          body: '<p class="muted" style="margin:0">L\'équipe « ' + PB.esc(t.nom) + ' » est vide (aucune fiche, aucun membre). Elle sera supprimée définitivement.</p>',
+          onConfirm: function () { PB.db.teams = PB.db.teams.filter(function (x) { return x.id !== t.id; }); PB.save(); render(); PB.toast('Équipe « ' + PB.esc(t.nom) + ' » supprimée.'); } });
+      });
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
