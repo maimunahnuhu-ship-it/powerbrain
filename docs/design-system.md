@@ -287,9 +287,169 @@ Panneau = verre posé sur le fond ; pire cas = verre posé sur un halo lumineux 
 | Lisibilité au quotidien | très bonne | bonne (Orbitron réservée aux titres) | très bonne |
 | Risque | peut sembler « aquatique » plutôt que « cerveau » | peut fatiguer si les effets sont trop présents | peut sembler froid ou clinique |
 
-**Ta décision :** choisis A, B ou C, ou un mélange précis (par exemple « le cerveau de B avec les panneaux de C »). Ensuite, je détaillerai la direction choisie dans ce fichier :
+**Ta décision :** choisis A, B ou C, ou l'un des trois mélanges D, E ou F du § 6. Ensuite, je détaillerai la direction choisie dans ce fichier :
 - couleurs (nom, valeur, rôle) ;
 - typographie (tailles et graisses) ;
 - espacements ;
 - arrondis ;
 - composants : bouton, badges (source, rôle, tag), carte de fiche, champ, panneau de chiffres, bulle de survol, légende des couleurs.
+
+---
+
+## 6. Trois mélanges
+
+Ces trois directions combinent A, B et C. Chacune reprend les règles communes du § 0 : cerveau vivant, 3 modes de couleur, chiffres calculés et règles de lisibilité.
+
+| Mélange | Recette |
+|---|---|
+| **D — Bioluminescence holographique** | **A + B** : l'océan et les méduses de A, les reflets irisés et la diffraction de B |
+| **E — Abysse glacée** | **A + C** : la profondeur et la douceur de A, le verre givré et les cristaux de C |
+| **F — Nexus prismatique** | **A + B + C** : les halos de A, le prisme de B, le verre épais et les cristaux de C |
+
+### D — « Bioluminescence holographique » (A + B)
+
+> *Des créatures de lumière nagent dans un hologramme : chaque idée est une méduse qui diffracte la lumière.*
+
+**Ce qui vient de A :** le fond abyssal, le verre bleuté, le mouvement lent et organique, le cyan comme couleur principale.
+**Ce qui vient de B :** la bordure irisée, les reflets arc-en-ciel froids sur les bulles, le halo en étoile pendant les décharges, le violet comme deuxième couleur.
+
+| Nom | Valeur | Rôle |
+|---|---|---|
+| Abysse | `#050B14` | fond de l'écran |
+| Nébuleuse marine | dégradé radial `#0A1A2B` → `#140A2A` | derrière le cerveau : bleu au centre, violet sur les bords |
+| Verre | `#0E2233` à 75 % (rendu effectif `#0C1C2B`) | fond des panneaux |
+| Bord irisé | dégradé `#22E6FF` → `#B26BFF`, à 35 % | bordure des panneaux |
+| Texte / Texte 2 / Discret | `#E6F7FF` / `#9CC3D5` / `#80A6B8` | textes |
+| Accent | `#22E6FF` | cyan : neurones en couleur unie, focus |
+| Accent 2 | `#C48DFF` | violet clair : liens actifs, deuxième couleur du bouton |
+| Succès | `#3DFFB5` | santé du cerveau, série de jours |
+| Alerte | `#FF6A8E` | erreurs, suppression |
+| Texte sur accent | `#03121A` | texte des boutons pleins |
+
+**8 couleurs d'équipe ou de tag :** `#22E6FF` cyan · `#B26BFF` violet · `#3DFFB5` vert d'eau · `#FF5CC8` magenta · `#7AA2FF` bleu · `#F5E663` jaune pâle · `#FF7A9C` rose · `#B8F35A` lime. Sans tag : `#B6C2CC` gris clair.
+
+**Polices :** Sora (titres) · Inter (texte) · Space Mono (chiffres).
+
+**Composants :**
+- **Panneaux :** verre bleuté de A, flou de 22 px, arrondi 20 px, bordure irisée de B. Un reflet irisé immobile en haut du panneau.
+- **Bouton principal :** pilule, dégradé `#22E6FF` → `#C48DFF`, texte `#03121A`, halo cyan au survol.
+- **Bouton secondaire :** verre, bordure irisée, texte « Texte ».
+- **Champs :** fond `#050B14` à 60 %, bordure cyan à 22 %. Au focus, la bordure devient irisée.
+- **Chiffres :** Space Mono 32 px. La santé du cerveau est un anneau vert d'eau. La carte d'activité va du bleu nuit au cyan, avec une pointe violette pour les jours les plus actifs.
+
+**Cerveau :**
+- **Neurones :** bulles de méduse transparentes (A), avec des reflets irisés qui changent selon l'angle (B).
+- **Synapses :** filaments ondulants (A), avec un dégradé entre les deux couleurs des neurones (B).
+- **Neurotransmetteurs :** plancton lumineux qui dérive (A).
+- **Décharges :** toutes les 3 à 5 secondes. Un halo en étoile (B), puis une vague lente (A, environ 250 ms par saut).
+- **Naissance :** une goutte de lumière, avec une onde circulaire (A) qui se colore en arc-en-ciel froid (B).
+- **Ambiance :** neige marine en profondeur (A), et quelques étoiles très lointaines (B).
+
+### E — « Abysse glacée » (A + C)
+
+> *Un océan polaire sous la banquise : les idées sont des cristaux vivants qui respirent dans l'eau froide.*
+
+**Ce qui vient de A :** la profondeur bleue, le mouvement lent, les halos doux, le vert d'eau.
+**Ce qui vient de C :** le verre givré épais avec sa texture, le cœur en cristal des neurones, les synapses en fibre optique, le bleu glacier.
+
+| Nom | Valeur | Rôle |
+|---|---|---|
+| Fond polaire | `#07121C` | fond de l'écran |
+| Brume | dégradé radial `#0F2233` → `#07121C` | derrière le cerveau |
+| Verre givré | `#101A24` à 72 %, plus un voile blanc de 6 % et un givre à 3 % (rendu effectif `#0D1822`) | fond des panneaux |
+| Bord de givre | `#FFFFFF` à 14 % | bordure des panneaux |
+| Texte / Texte 2 / Discret | `#F4FAFF` / `#B4C7D6` / `#8AA0B2` | textes |
+| Accent | `#8FD8FF` | bleu glacier : bouton principal, couleur unie, focus |
+| Accent 2 | `#3DFFB5` | vert d'eau : succès, santé du cerveau, série de jours |
+| Alerte | `#FF6B8B` | erreurs, suppression |
+| Texte sur accent | `#06131C` | texte des boutons pleins |
+
+**8 couleurs d'équipe ou de tag :** `#8FD8FF` glacier · `#3DFFB5` vert d'eau · `#A99BFF` lavande · `#FF8FC8` rose · `#FFE45C` jaune · `#6FB3FF` bleu · `#E2A8FF` lilas · `#C8FF5A` lime. Sans tag : `#C7CDD3` gris clair.
+
+**Polices :** Space Grotesk (titres) · Inter (texte) · IBM Plex Mono (chiffres).
+
+**Composants :**
+- **Panneaux :** plaque de verre givré épaisse (C : liseré clair en haut, sombre en bas), flou de 26 px, arrondi 18 px, avec une très légère teinte bleu océan (A).
+- **Bouton principal :** fond glacier plein, texte `#06131C`, arrondi 12 px. Au survol, un reflet balaie le bouton (C) et un halo doux apparaît (A).
+- **Bouton secondaire :** fond blanc à 8 %, bordure de givre.
+- **Champs :** fond `#07121C` à 70 %, bordure blanche à 12 %. Au focus, bordure glacier et halo de 3 px.
+- **Chiffres :** IBM Plex Mono 32 px. La santé du cerveau est une jauge fine qui se remplit de vert d'eau. La carte d'activité utilise 5 intensités de glacier.
+
+**Cerveau :**
+- **Neurones :** bulles transparentes et douces (A), avec un cœur en cristal à facettes (C) et un halo large.
+- **Synapses :** fibres optiques fines (C), qui ondulent très lentement comme dans un courant (A).
+- **Neurotransmetteurs :** étincelles nettes (C), à vitesse un peu variable (A).
+- **Décharges :** toutes les 4 à 6 secondes. Le cristal s'illumine de l'intérieur (C), puis la lumière se propage en vague douce (A, environ 250 ms par saut).
+- **Naissance :** un cristal se forme (C) au centre d'une onde circulaire (A), puis un givre se dissipe.
+- **Ambiance :** brume froide en profondeur et neige marine qui tombe très lentement.
+
+### F — « Nexus prismatique » (A + B + C)
+
+> *Le noyau d'un vaisseau : un cerveau de cristal vivant, traversé de lumière prismatique, flotte au cœur de la machine.*
+
+**Ce qui vient de A :** les halos bioluminescents des neurones, le vert menthe du succès, le plancton lumineux.
+**Ce qui vient de B :** le fond spatial bleu-violet, la diffraction pendant les décharges, la police Orbitron pour les titres, le violet.
+**Ce qui vient de C :** le verre épais et givré des panneaux, le cœur en cristal, les fibres optiques, la précision des chiffres.
+
+| Nom | Valeur | Rôle |
+|---|---|---|
+| Noyau | `#080716` | fond de l'écran |
+| Champ prismatique | dégradé radial `#101B33` → `#160C2C` | derrière le cerveau : bleu au centre, violet sur les bords |
+| Verre | `#15132A` à 78 %, plus un givre à 3 % (rendu effectif `#121026`) | fond des panneaux |
+| Bord prismatique | dégradé `#7FE3FF` → `#B26BFF` → `#5CFFB0`, à 30 % | bordure des panneaux |
+| Texte / Texte 2 / Discret | `#F2F0FF` / `#B7B2DA` / `#8F89B8` | textes |
+| Accent | `#7FE3FF` | cyan glace : couleur unie, focus |
+| Accent 2 | `#B26BFF` | violet : deuxième couleur du bouton, liens actifs |
+| Succès | `#5CFFB0` | santé du cerveau, série de jours |
+| Alerte | `#FF5C84` | erreurs, suppression |
+| Texte sur accent | `#08061A` | texte des boutons pleins |
+
+**8 couleurs d'équipe ou de tag :** `#7FE3FF` cyan glace · `#B26BFF` violet · `#5CFFB0` menthe · `#FF5CC8` magenta · `#6E8BFF` bleu · `#F0F06A` jaune pâle · `#C8FF5A` lime · `#FFA3C4` rose pâle. Sans tag : `#C3BED0` gris clair.
+
+**Polices :** Orbitron (titres et logo seulement) · Manrope (texte) · JetBrains Mono (chiffres).
+
+**Composants :**
+- **Panneaux :** plaque de verre épaisse (C), flou de 24 px, arrondi 20 px. La bordure est prismatique (B), et un liseré clair en haut donne l'épaisseur.
+- **Bouton principal :** dégradé `#7FE3FF` → `#B26BFF`, texte `#08061A`, arrondi 14 px. Au survol, un reflet balaie le bouton (C) et un halo apparaît (A).
+- **Bouton secondaire :** verre, bordure prismatique, texte « Texte ».
+- **Champs :** fond `#080716` à 70 %, bordure violette à 25 %. Au focus, la bordure devient prismatique.
+- **Chiffres :** JetBrains Mono 32 px. La santé du cerveau est un anneau menthe. La carte d'activité va du violet sombre au cyan glace.
+
+**Cerveau :**
+- **Neurones :** bulles de verre (C), avec un cœur en cristal et un halo bioluminescent large (A). Les reflets sont légèrement irisés (B).
+- **Synapses :** fibres optiques nettes (C), avec un dégradé entre les deux couleurs des neurones (B).
+- **Neurotransmetteurs :** plancton lumineux (A), qui accélère un peu quand une décharge passe.
+- **Décharges :** toutes les 3 à 5 secondes. Le cristal s'illumine (C) avec un halo en étoile (B), puis l'influx se propage (environ 200 ms par saut).
+- **Naissance :** un cristal se forme (C) dans un éclat prismatique (B), puis une onde douce (A) réorganise le réseau.
+- **Ambiance :** champ d'étoiles lointaines et brume légère en profondeur.
+
+### Lisibilité calculée des mélanges
+
+Mêmes calculs qu'au § 4. Le pire cas teste ici le halo le plus défavorable parmi les deux couleurs d'accent de chaque mélange.
+
+| Couleur | D — fond / panneau / pire | E — fond / panneau / pire | F — fond / panneau / pire |
+|---|---|---|---|
+| Texte | 18,0 / 15,7 / 12,3 | 17,9 / 17,1 / 13,0 | 17,8 / 16,5 / 13,7 |
+| Texte 2 | 10,5 / 9,2 / 7,2 | 10,9 / 10,3 / 7,9 | 9,9 / 9,2 / 7,6 |
+| Discret | 7,6 / 6,6 / 5,2 | 7,0 / 6,6 / 5,0 | 6,1 / 5,7 / 4,7 |
+| Accent | 13,0 / 11,3 / 8,9 | 12,1 / 11,5 / 8,7 | 13,6 / 12,7 / 10,5 |
+| Accent 2 | 8,1 / 7,1 / 5,5 | 14,5 / 13,8 / 10,5 | 6,1 / 5,7 / 4,7 |
+| Succès | 15,2 / 13,3 / 10,4 | (= accent 2) | 15,6 / 14,5 / 12,0 |
+| Alerte | 7,2 / 6,3 / 4,9 | 6,9 / 6,6 / 5,0 | 6,8 / 6,3 / 5,2 |
+| Texte sur bouton principal | 12,5 (cyan) à 7,8 (violet) | 12,0 | 13,6 (cyan) à 6,1 (violet) |
+| Couleurs d'équipe / tag sur le fond | 6,1 au minimum | 7,9 au minimum | 6,1 au minimum |
+
+**Conclusion :** dans les 3 mélanges, tous les textes dépassent 4,5:1, même dans le pire cas. Les couleurs d'équipe et de tag dépassent largement 3:1.
+
+**Ce que ces calculs ont changé :** dans D, le violet `#B26BFF` descendait à 4,1:1 dans le pire cas. Pour le texte et le bouton, il est remplacé par un violet plus clair, `#C48DFF`. Le violet `#B26BFF` reste dans la palette des 8 couleurs, où il colore seulement des neurones (le seuil y est de 3:1).
+
+### Comparer les mélanges
+
+| | D — Bioluminescence holographique | E — Abysse glacée | F — Nexus prismatique |
+|---|---|---|---|
+| Recette | A + B | A + C | A + B + C |
+| Ambiance | vivante et spectaculaire | calme, profonde, élégante | technologique, « cœur de vaisseau » |
+| Couleurs | cyan + violet | glacier + vert d'eau | cyan glace + violet + menthe |
+| Cerveau | méduses irisées | cristaux vivants dans l'eau | cristaux bioluminescents et prismatiques |
+| Impression « waouh » | très forte | forte, plus sobre | très forte |
+| Risque | beaucoup d'effets à doser | moins de couleurs vives | la plus riche, donc la plus longue à réaliser |
