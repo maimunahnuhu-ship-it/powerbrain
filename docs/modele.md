@@ -11,6 +11,9 @@
 |---|---|---|---|---|
 | Id_Organisation | PK | Number | x | x |
 | Nom | | texte | | x |
+| created_at | | timestamptz (date du jour par défaut) | | x |
+
+> `Organisations.created_at` sert à calculer « jours depuis la création » sur le Dashboard.
 
 ### Equipes
 
@@ -35,6 +38,8 @@
 | ID_Organisations | FK → Organisations | Number | | |
 
 > `ID_Utilisateurs` est l'id du compte de connexion Supabase (`auth.users.id`) : chaque profil correspond à un compte, avec le même uuid.
+>
+> `Avatar` n'est pas utilisé dans le MVP : l'application affiche les initiales dans un rond coloré. Il servira en priorité 2, pour l'envoi d'une photo (Supabase Storage).
 
 ### Fiches
 

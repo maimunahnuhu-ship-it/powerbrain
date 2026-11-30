@@ -21,7 +21,9 @@
 
 ### Nom affiché d'une personne
 
-`Utilisateurs.Prénom` + `Utilisateurs.Nom` (et `Avatar`) s'ils sont remplis ; sinon, l'e-mail (`Utilisateurs.Mail`). Cette règle vaut partout : auteur d'une fiche, liste des membres, barre de navigation.
+`Utilisateurs.Prénom` + `Utilisateurs.Nom` s'ils sont remplis ; sinon, l'e-mail (`Utilisateurs.Mail`). Cette règle vaut partout : auteur d'une fiche, liste des membres, barre de navigation [M12].
+
+**Avatar (MVP)** : un rond coloré avec les initiales du prénom et du nom, ou la première lettre de l'e-mail s'ils sont vides. Rien n'est stocké : le champ `Utilisateurs.Avatar` n'est pas utilisé dans le MVP. L'envoi d'une photo est en priorité 2.
 
 ### Barre de navigation (en haut, sur tous les écrans de l'application)
 
@@ -37,7 +39,7 @@ Visible pour les membres et les admins :
 
 Le cerveau n'a pas d'entrée à lui dans la barre : il est au centre du Dashboard, et le bouton **Agrandir** l'ouvre en plein écran (`/cerveau`).
 
-### Barre latérale des fiches (sur `/fiches`, `/fiches/nouvelle`, `/fiches/[id]`, `/fiches/[id]/modifier`)
+### Barre latérale des fiches (sur `/fiches`, `/fiches/nouvelle`, `/fiches/[id]`, `/fiches/[id]/modifier`) [M13]
 
 - La liste des fiches visibles, rangées **par tag** dans des menus dépliables (un menu par tag, à partir de `Fiches.Tags`).
 - Une fiche qui a plusieurs tags apparaît sous chacun de ses tags. Les fiches sans tag sont rangées sous **« Sans tag »**.
@@ -57,13 +59,13 @@ Partout dans l'application (dashboard, cerveau, liste, recherche, barre latéral
 - **Tag** : pour tout le monde.
 - **Équipe** : pour l'admin seulement. Un membre n'a qu'une équipe, le filtre ne lui servirait à rien.
 
-### Couleurs du cerveau (préférence d'affichage)
+### Couleurs du cerveau (préférence d'affichage) [M14]
 
 Un sélecteur sur le Dashboard (E4) et sur le cerveau plein écran (E5), avec 3 modes :
 
 - **Couleur unie** : tous les points ont la même couleur ;
 - **Une couleur par équipe** : selon `Fiches.ID_Equipe` (utile surtout à l'admin : un membre ne voit qu'une équipe) ;
-- **Une couleur par tag** : selon les `Tags` de la fiche.
+- **Une couleur par tag** : selon le **premier** tag de la fiche (`Fiches.Tags`). Une fiche sans tag est **gris clair neutre**.
 
 Ce choix est une **préférence d'affichage enregistrée dans le navigateur, pas dans la base**. Il est partagé entre le Dashboard et `/cerveau`, et il est conservé quand on revient sur l'application avec le même navigateur.
 
@@ -80,16 +82,16 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 | E1 | Connexion | `/connexion` | Visiteur | V2 |
 | E2 | Inscription | `/inscription` | Visiteur | V1 |
 | E3 | Bienvenue (créer mon organisation) | `/bienvenue` | Connecté sans organisation | V1 |
-| E4 | **Dashboard** (écran principal, avec le cerveau 3D) | `/dashboard` | Membre, admin | M9, A3 (et voir § 5) |
-| E5 | Cerveau plein écran | `/cerveau` | Membre, admin | M9 |
-| E6 | Fiches (liste et recherche) | `/fiches` | Membre, admin | M8, A3 |
-| E7 | Nouvelle fiche | `/fiches/nouvelle` | Membre, admin | M1, M2, M3, A4 |
-| E8 | Fiche (détail, liens, suggestions) | `/fiches/[id]` | Membre, admin | M5, M6, M7, A5, A6 |
-| E9 | Modifier une fiche | `/fiches/[id]/modifier` | Membre, admin | M4 |
+| E4 | **Dashboard** (écran principal, avec le cerveau 3D) | `/dashboard` | Membre, admin | M11, M9, M14, A3 |
+| E5 | Cerveau plein écran | `/cerveau` | Membre, admin | M9, M14 |
+| E6 | Fiches (liste et recherche) | `/fiches` | Membre, admin | M8, M13, A3 |
+| E7 | Nouvelle fiche | `/fiches/nouvelle` | Membre, admin | M1, M2, M3, M13, A4 |
+| E8 | Fiche (détail, liens, suggestions) | `/fiches/[id]` | Membre, admin | M5, M6, M7, M13, A5, A6 |
+| E9 | Modifier une fiche | `/fiches/[id]/modifier` | Membre, admin | M4, M13 |
 | E10 | Exporter | `/export` | Membre, admin | M10 |
 | E11 | Équipes | `/admin/equipes` | Admin | A1 |
 | E12 | Membres | `/admin/membres` | Admin | A2 |
-| E13 | Mon profil | `/profil` | Membre, admin | (voir § 5) |
+| E13 | Mon profil | `/profil` | Membre, admin | M12 |
 
 ---
 
@@ -115,10 +117,10 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 
 **On voit :** un formulaire :
 - e-mail et mot de passe (obligatoires) ;
-- prénom, nom et avatar (facultatifs, modifiables plus tard dans **Mon profil**).
+- prénom et nom (facultatifs, modifiables plus tard dans **Mon profil**) [V1, M12].
 
 **On peut :**
-- **Créer mon compte** : crée le compte de connexion (`auth.users`) et le profil `Utilisateurs` (`ID_Utilisateurs` = id du compte, `Mail`, `Prénom`, `Nom`, `Avatar` s'ils sont remplis, `Role` = `membre` par défaut, `created_at`). On va ensuite vers `/bienvenue` ;
+- **Créer mon compte** : crée le compte de connexion (`auth.users`) et le profil `Utilisateurs` (`ID_Utilisateurs` = id du compte, `Mail`, `Prénom` et `Nom` s'ils sont remplis, `Role` = `membre` par défaut, `created_at`). On va ensuite vers `/bienvenue` ;
 - si l'e-mail est déjà utilisé, un message le dit et aucun compte n'est créé [V1] ;
 - cliquer sur **J'ai déjà un compte**.
 
@@ -148,7 +150,7 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 
 ### E4. Dashboard — `/dashboard`
 
-**Accès :** membre, admin. C'est l'écran d'arrivée après la connexion : tout part de là.
+**Accès :** membre, admin. C'est l'écran d'arrivée après la connexion : tout part de là [M11].
 
 **Au centre, en grand : le cerveau 3D** [M9]
 - un point par fiche visible (`Fiches`), avec son `Titre` au survol ;
@@ -167,7 +169,7 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 - le **nombre de fiches** visibles (`Fiches`) ;
 - le **nombre de liens** entre ces fiches (`Liens`) ;
 - le **nombre de mots** : la somme des mots des `Contenu` des fiches visibles ;
-- le **nombre de jours depuis la création** (voir § 5, point 3 : le modèle n'a pas de date de création d'organisation) ;
+- le **nombre de jours depuis la création** de l'organisation (depuis `Organisations.created_at`) ;
 - la **santé du cerveau** : le pourcentage de fiches visibles reliées à au moins une autre fiche (depuis `Liens`) ;
 - la **répartition** des fiches par tag (`Fiches.Tags`), et par équipe pour l'admin (`Equipes.Nom`).
 
@@ -346,11 +348,11 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 
 **Accès :** membre, admin (chacun pour son propre profil).
 
-**On voit :** son e-mail (`Utilisateurs.Mail`, non modifiable ici), son prénom, son nom, son avatar, son équipe (`Equipes.Nom`) et son rôle (`Role`), ces deux derniers en lecture seule.
+**On voit :** son avatar (rond coloré avec ses initiales), son e-mail (`Utilisateurs.Mail`), son prénom, son nom, son équipe (`Equipes.Nom`) et son rôle (`Role`). L'e-mail, l'équipe et le rôle sont en lecture seule [M12].
 
 **On peut :**
-- modifier **Prénom**, **Nom** et **Avatar**, puis **Enregistrer** (mise à jour de `Utilisateurs`) ;
-- laisser ces champs vides : c'est alors l'e-mail qui s'affiche.
+- modifier **Prénom** et **Nom**, puis **Enregistrer** (mise à jour de `Utilisateurs`). L'avatar suit : ses initiales changent ;
+- laisser ces champs vides : c'est alors l'e-mail qui s'affiche, et la première lettre de l'e-mail dans l'avatar.
 
 **Vers :** E4 Dashboard, et les écrans de la barre de navigation.
 
@@ -417,6 +419,10 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 | M8 Rechercher dans les fiches | E6 |
 | M9 Voir mon cerveau en 3D | E4 (au centre), E5 (plein écran) |
 | M10 Exporter mon cerveau | E10 |
+| M11 Voir mon Dashboard | E4 |
+| M12 Gérer mon profil | E2 (prénom, nom), E13, avatar partout |
+| M13 Parcourir mes fiches par tag | Barre latérale de E6, E7, E8, E9 |
+| M14 Choisir les couleurs du cerveau | E4, E5 |
 | A1 Gérer les équipes | E11 |
 | A2 Gérer les membres | E12 |
 | A3 Voir toutes les fiches de l'organisation | E4, E5, E6 (filtre équipe), E10 |
@@ -424,18 +430,8 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 | A5 Supprimer n'importe quelle fiche | E8 |
 | A6 Dupliquer une fiche vers une autre équipe | E8 (fenêtre de duplication) |
 
-**Chaque user story a au moins un écran.**
-
-**Ce qui n'a pas encore de user story dans le brief** (voir § 5) :
-- les panneaux de statistiques et d'activité du Dashboard (E4) ;
-- l'écran Mon profil (E13) ;
-- la barre latérale des fiches par tag ;
-- le sélecteur de couleurs du cerveau.
+**Chaque user story a au moins un écran, et chaque écran sert au moins une user story.**
 
 ## 5. Points à trancher
 
-1. **Brief à compléter** : le Dashboard (statistiques et activité), Mon profil (prénom, nom, avatar facultatifs et modifiables), la barre latérale par tag et le sélecteur de couleurs ne correspondent à aucune user story du brief. Il faut soit ajouter des user stories (avec leurs critères « C'est réussi si… »), soit les ranger en priorité 2.
-2. **Avatar** : le champ est de type `texte` dans le modèle. Est-ce l'adresse d'une image (on colle un lien), ou une image envoyée depuis l'ordinateur ? La deuxième option demande un espace de stockage de fichiers (Supabase Storage), que le brief ne prévoit pas.
-3. **« Jours depuis la création »** : la table `Organisations` n'a pas de champ `created_at`. On ne peut donc pas calculer depuis quand l'organisation existe. Il faut choisir : ajouter `created_at` à `Organisations` dans le modèle, ou compter à partir d'autre chose (la première fiche créée, ou la date d'inscription de l'admin qui a créé l'organisation).
-4. **Couleur par tag pour une fiche qui a plusieurs tags** : un point n'a qu'une couleur. Laquelle prendre : celle du premier tag de la fiche ? Et quelle couleur pour une fiche sans tag ?
-5. **Répartition « par équipe ou par tag »** (panneau gauche du Dashboard) : j'ai prévu la répartition par tag pour tout le monde, plus la répartition par équipe pour l'admin. À confirmer.
+Aucun pour l'instant.

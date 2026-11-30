@@ -71,15 +71,15 @@ Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir da
 **V1. Créer mon compte et mon organisation**
 En tant que visiteur, je veux créer un compte avec mon e-mail et un mot de passe, pour commencer à utiliser PowerBrain.
 C'est réussi si…
-- je peux m'inscrire avec un e-mail et un mot de passe ;
-- je peux créer mon organisation en lui donnant un nom, et mon rôle passe de « membre » à « admin » ;
-- une première équipe existe déjà, et je peux créer ma première fiche sans rien configurer d'autre ;
+- je peux m'inscrire avec un e-mail et un mot de passe ; mon prénom et mon nom sont facultatifs ;
+- je peux créer mon organisation en lui donnant un nom (« Mon organisation » si je le laisse vide), et mon rôle passe de « membre » à « admin » ;
+- une première équipe, « Mon équipe », existe déjà, et je peux créer ma première fiche sans rien configurer d'autre ;
 - je ne peux pas m'inscrire deux fois avec le même e-mail.
 
 **V2. Me connecter**
 En tant que visiteur, je veux me connecter avec mon e-mail et mon mot de passe, pour retrouver mon cerveau.
 C'est réussi si…
-- avec de bons identifiants, j'arrive sur mon espace ;
+- avec de bons identifiants, j'arrive sur le Dashboard ;
 - avec de mauvais identifiants, je vois un message clair et je reste sur la page de connexion ;
 - sans être connecté, je n'ai accès à aucune page de l'application ;
 - je peux me déconnecter.
@@ -160,7 +160,8 @@ C'est réussi si…
 - l'ensemble a un style science-fiction avec des effets néon ;
 - je peux tourner, zoomer et me déplacer dans le cerveau ;
 - un clic sur un point ouvre la fiche ;
-- je peux filtrer le cerveau avec les mêmes filtres que la recherche.
+- je peux filtrer le cerveau avec les mêmes filtres que la recherche ;
+- le cerveau est au centre du Dashboard (M11), et un bouton « Agrandir » l'ouvre en plein écran.
 
 **M10. Exporter mon cerveau**
 En tant que membre, je veux exporter mon cerveau en Markdown, pour le donner à n'importe quelle IA ou l'ouvrir dans Obsidian.
@@ -171,6 +172,53 @@ C'est réussi si…
 - le .zip contient un dossier par équipe, et chaque fichier porte le titre de sa fiche (unique dans son équipe) ;
 - les liens vers les autres fiches sont écrits au format `[[NomÉquipe/Titre]]`, pour rester justes même si deux équipes ont une fiche du même titre ;
 - le dossier s'ouvre dans Obsidian, qui y affiche bien les liens entre les fiches.
+
+**M11. Voir mon Dashboard**
+En tant que membre, je veux un écran d'accueil qui montre mon cerveau et l'état de mon savoir, pour savoir d'un coup d'œil où j'en suis et quoi faire ensuite.
+C'est réussi si…
+- après la connexion, j'arrive sur le Dashboard ;
+- le cerveau 3D (M9) est au centre, en grand ;
+- un panneau gauche affiche :
+  - le nom de mon organisation ;
+  - le nombre de fiches, de liens et de mots (dans le contenu des fiches) ;
+  - le nombre de jours depuis la création de l'organisation ;
+  - la santé du cerveau : le pourcentage de fiches reliées à au moins une autre fiche ;
+  - la répartition des fiches par tag, et en plus par équipe pour l'admin ;
+- un panneau droit affiche :
+  - le nombre de fiches créées par jour ;
+  - ma série de jours consécutifs avec au moins une fiche créée ;
+  - une carte d'activité sur 18 semaines ;
+  - la répartition des fiches par source (main / dictée / collé / vidéo) ;
+  - les dernières fiches créées ;
+  - les fiches isolées, sans aucun lien ;
+- tous ces chiffres portent sur les fiches que je peux voir, sont calculés à l'affichage et ne sont jamais stockés ;
+- un clic sur une fiche (dernières fiches, fiches isolées) l'ouvre ;
+- des accès rapides « + Nouvelle fiche », « Rechercher » et « Exporter » m'emmènent directement à ces écrans ;
+- si je n'ai encore aucune fiche, les compteurs sont à zéro et un bouton m'invite à créer ma première fiche.
+
+**M12. Gérer mon profil**
+En tant que membre, je veux renseigner mon prénom et mon nom, pour que les autres me reconnaissent.
+C'est réussi si…
+- je peux modifier mon prénom et mon nom à tout moment dans « Mon profil » (ils sont facultatifs, à l'inscription comme ensuite) ;
+- je vois mon e-mail, mon équipe et mon rôle, sans pouvoir les modifier ;
+- partout dans l'application, je suis affiché par mon prénom et mon nom, ou par mon e-mail s'ils sont vides ;
+- mon avatar est un rond coloré avec mes initiales (ou la première lettre de mon e-mail si je n'ai ni prénom ni nom).
+
+**M13. Parcourir mes fiches par tag**
+En tant que membre, je veux une barre latérale qui range mes fiches par tag, pour passer rapidement d'une fiche à l'autre.
+C'est réussi si…
+- sur les écrans de fiches (liste, détail, création, modification), une barre latérale montre les fiches que je peux voir, rangées par tag dans des menus dépliables ;
+- une fiche qui a plusieurs tags apparaît sous chacun de ses tags, et les fiches sans tag sont rangées sous « Sans tag » ;
+- pour l'admin, les fiches sont d'abord rangées par équipe, puis par tag ;
+- un clic sur une fiche l'ouvre, et la fiche ouverte est mise en évidence ;
+- il n'y a pas de sous-fiches : les fiches liées s'affichent dans le détail de la fiche.
+
+**M14. Choisir les couleurs du cerveau**
+En tant que membre, je veux choisir comment le cerveau est colorié, pour repérer les groupes de fiches.
+C'est réussi si…
+- un sélecteur, sur le Dashboard et sur le cerveau en plein écran, propose 3 modes : couleur unie, une couleur par équipe, une couleur par tag ;
+- en mode « par tag », une fiche avec plusieurs tags prend la couleur de son premier tag, et une fiche sans tag est gris clair neutre ;
+- mon choix est gardé dans mon navigateur (pas dans la base) : je le retrouve sur le Dashboard comme en plein écran, et quand je reviens sur l'application avec le même navigateur.
 
 ### Admin de l'organisation
 
@@ -235,12 +283,17 @@ C'est réussi si…
 5. **Cerveau 3D** : un point par fiche, un trait par lien, une simulation physique, une taille selon le nombre de liens, des effets néon, un clic sur un point pour ouvrir la fiche, et les mêmes filtres que la recherche.
 6. **Export** du cerveau en .zip de fichiers Markdown (un dossier par équipe), avec les liens au format `[[NomÉquipe/Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles ; l'admin peut le limiter à une équipe.
 7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite, avec choix de son équipe, puis changement d'équipe possible), création de fiches dans n'importe quelle équipe, duplication d'une fiche vers une autre équipe.
+8. **Dashboard** : l'écran d'arrivée après la connexion, avec le cerveau 3D au centre, un panneau de chiffres (fiches, liens, mots, jours depuis la création, santé du cerveau, répartitions), un panneau d'activité (fiches par jour, série, carte sur 18 semaines, sources, dernières fiches, fiches isolées) et des accès rapides. Tous les chiffres sont calculés, jamais stockés.
+9. **Mon profil** : prénom et nom facultatifs et modifiables ; avatar affiché sous forme d'initiales dans un rond coloré.
+10. **Barre latérale des fiches** : fiches rangées par tag dans des menus dépliables (et par équipe pour l'admin), sans sous-fiches.
+11. **Couleurs du cerveau** : sélecteur couleur unie / par équipe / par tag, enregistré dans le navigateur.
 
 ## 7. Priorité 2 (si le temps le permet)
 
 - **« Apprendre cette vidéo »** : je colle un lien YouTube, une transcription est récupérée via un service externe, l'IA propose 5 à 8 fiches, et je coche celles que je garde.
 - **« Découper avec l'IA »** : l'IA propose de découper un long texte collé en plusieurs fiches, et je choisis celles que je garde.
 - **Vidéo YouTube intégrée** dans la fiche, quand son `url_source` est un lien YouTube.
+- **Photo de profil** : envoi d'une photo comme avatar (Supabase Storage), à la place des initiales.
 
 ## 8. Hors périmètre
 
@@ -278,3 +331,8 @@ C'est réussi si…
 - **Export de plusieurs équipes** : le .zip contient un dossier par équipe. Dans les fichiers, les liens sont écrits `[[NomÉquipe/Titre]]`, pour rester justes même si deux équipes ont une fiche du même titre.
 - **Suppression d'une équipe** : impossible tant qu'elle contient des fiches ou des membres. Pour garder certaines fiches, l'admin les duplique d'abord vers une autre équipe, puis supprime les originales. La dernière équipe d'une organisation ne peut pas être supprimée.
 - **Dernier admin** : le dernier admin d'une organisation ne peut ni la quitter, ni perdre son rôle.
+- **Noms par défaut** : une organisation créée sans nom s'appelle « Mon organisation » ; la première équipe s'appelle « Mon équipe ».
+- **Nom affiché** : une personne est affichée par son prénom et son nom, ou par son e-mail s'ils sont vides.
+- **Avatar** : dans le MVP, les initiales dans un rond coloré. L'envoi d'une photo est en priorité 2.
+- **Chiffres du Dashboard** : toujours calculés à l'affichage, jamais stockés. « Jours depuis la création » se calcule depuis la date de création de l'organisation.
+- **Couleurs du cerveau** : une préférence d'affichage gardée dans le navigateur, pas dans la base. En mode « par tag », une fiche prend la couleur de son premier tag ; une fiche sans tag est gris clair neutre.
