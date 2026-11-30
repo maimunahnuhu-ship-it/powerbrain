@@ -38,26 +38,28 @@ Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir da
 
 - Chaque personne a **un compte** (e-mail + mot de passe) et appartient à **une organisation**.
 - **Une organisation ne voit jamais les données d'une autre.**
-- Une organisation contient des **équipes**. Un membre peut faire partie de **plusieurs équipes**.
-- Chacun ne voit que **les fiches de ses équipes**. L'admin voit **toutes les fiches de son organisation**.
+- Une organisation contient des **équipes**. Un membre appartient à **une seule équipe**.
+- Un membre ne voit que **les fiches de son équipe**. L'admin voit **toutes les fiches de son organisation** et peut en créer dans **n'importe quelle équipe**.
 - Une fiche appartient à **une seule équipe**.
-- À l'inscription, la personne crée son organisation et en devient admin. Une équipe **« Général »** est créée automatiquement : une personne seule (indépendant, projet perso) n'a rien à configurer.
-- Pour ajouter quelqu'un, la personne s'inscrit d'abord, puis l'admin l'ajoute à son organisation grâce à son e-mail. Si quelqu'un se connecte sans avoir été ajouté à une organisation, on lui propose de créer la sienne. Il n'y a pas d'invitation par e-mail dans le MVP.
+- Chaque utilisateur a **un rôle obligatoire** : « membre » par défaut, ou « admin ».
+- À l'inscription, la personne crée son organisation et son rôle passe à **« admin »**. Une **première équipe** est créée automatiquement (l'admin peut la renommer) : une personne seule (indépendant, projet perso) peut créer des fiches sans rien configurer.
+- Pour ajouter quelqu'un, la personne s'inscrit d'abord, puis l'admin l'ajoute à son organisation grâce à son e-mail et **choisit son équipe**. Si quelqu'un se connecte sans avoir été ajouté à une organisation, on lui propose de créer la sienne. Il n'y a pas d'invitation par e-mail dans le MVP.
+- Pour partager une fiche avec une autre équipe, l'admin la **duplique** vers cette équipe (voir A6).
 
 ### Rôles
 
 | Rôle | Qui | Ce qu'il fait en plus d'un membre |
 |---|---|---|
-| **Membre** | Toute personne d'une organisation | — |
-| **Admin de l'organisation** | La personne qui a créé l'organisation (au départ) | Gère les équipes et les membres, voit toutes les fiches de l'organisation, supprime n'importe quelle fiche, duplique une fiche vers une autre équipe |
+| **Membre** | Toute personne d'une organisation (rôle par défaut) | — |
+| **Admin de l'organisation** | La personne qui a créé l'organisation (au départ), et les membres à qui un admin donne ce rôle | Gère les équipes et les membres, voit toutes les fiches de l'organisation, crée des fiches dans n'importe quelle équipe, supprime n'importe quelle fiche, duplique une fiche vers une autre équipe |
 
 ### Qui peut faire quoi sur une fiche
 
 | Action | Qui |
 |---|---|
 | Voir | Les membres de l'équipe de la fiche, et l'admin |
-| Créer | Un membre, dans une de ses équipes |
-| Modifier | Les membres de l'équipe de la fiche (et l'admin) |
+| Créer | Un membre, dans son équipe ; l'admin, dans n'importe quelle équipe |
+| Modifier | Les membres de l'équipe de la fiche, et l'admin |
 | Supprimer | L'auteur de la fiche, et l'admin |
 | Relier | Seulement à des fiches de **la même équipe** |
 | Dupliquer vers une autre équipe | L'admin seulement |
@@ -70,8 +72,8 @@ Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir da
 En tant que visiteur, je veux créer un compte avec mon e-mail et un mot de passe, pour commencer à utiliser PowerBrain.
 C'est réussi si…
 - je peux m'inscrire avec un e-mail et un mot de passe ;
-- je peux créer mon organisation en lui donnant un nom, et j'en deviens admin ;
-- l'équipe « Général » existe déjà, et je peux créer ma première fiche sans rien configurer d'autre ;
+- je peux créer mon organisation en lui donnant un nom, et mon rôle passe de « membre » à « admin » ;
+- une première équipe existe déjà, et je peux créer ma première fiche sans rien configurer d'autre ;
 - je ne peux pas m'inscrire deux fois avec le même e-mail.
 
 **V2. Me connecter**
@@ -87,8 +89,8 @@ C'est réussi si…
 **M1. Créer une fiche à la main**
 En tant que membre, je veux écrire une fiche, pour noter une idée.
 C'est réussi si…
-- une fiche a un titre, un contenu, des tags, une source (main / dictée / collé / vidéo) et, si je veux, un lien ;
-- je choisis l'équipe de la fiche parmi mes équipes (« Général » par défaut s'il n'y en a qu'une) ;
+- une fiche a un titre, un contenu, un ou plusieurs tags, une source (main / dictée / collé / vidéo) et, si je veux, un lien web (`url_source` : vidéo, article…) ;
+- la fiche est créée dans mon équipe ;
 - une fiche sans titre ne peut pas être enregistrée, et un message me le dit ;
 - deux fiches d'une même équipe ne peuvent pas avoir le même titre : si le titre existe déjà dans l'équipe, un message me le dit (la même règle s'applique quand je modifie le titre) ;
 - la fiche apparaît tout de suite dans ma liste et dans le cerveau.
@@ -106,13 +108,13 @@ En tant que membre, je veux coller un texte (une conversation avec l'IA ou la tr
 C'est réussi si…
 - je peux coller un long texte dans le contenu ;
 - je choisis la source « collé » ou « vidéo » ;
-- pour une vidéo, je peux ajouter le lien de la vidéo (dans le MVP, c'est moi qui colle la transcription).
+- pour une vidéo, je peux renseigner son adresse dans `url_source` (dans le MVP, c'est moi qui colle la transcription).
 
 **M4. Modifier une fiche**
 En tant que membre, je veux modifier une fiche de mon équipe, pour la tenir à jour.
 C'est réussi si…
-- je peux modifier toutes les fiches des équipes dont je fais partie, même celles écrites par quelqu'un d'autre ;
-- je ne peux pas modifier une fiche d'une équipe dont je ne fais pas partie.
+- je peux modifier toutes les fiches de mon équipe, même celles écrites par quelqu'un d'autre ;
+- je ne peux pas modifier une fiche d'une autre équipe.
 
 **M5. Supprimer une fiche**
 En tant que membre, je veux supprimer une fiche que j'ai écrite, pour retirer une idée fausse ou inutile.
@@ -134,7 +136,7 @@ C'est réussi si…
 En tant que membre, je veux que PowerBrain me propose des liens, pour découvrir des rapprochements sans tout chercher moi-même.
 C'est réussi si…
 - en ouvrant une fiche, je vois des suggestions de fiches de la même équipe, avec la raison :
-  - elles ont un tag en commun ;
+  - elles ont au moins un tag en commun ;
   - le titre de l'une est cité dans le contenu de l'autre ;
   - elles ont la même source ;
 - ces suggestions sont calculées à l'affichage, par des règles simples, sans IA ;
@@ -145,7 +147,7 @@ C'est réussi si…
 En tant que membre, je veux rechercher dans mes fiches, pour retrouver vite ce que je sais.
 C'est réussi si…
 - la recherche porte sur le titre, le contenu et les tags ;
-- je peux filtrer par équipe et par tag ;
+- je peux filtrer par tag (et par équipe pour l'admin, qui voit plusieurs équipes) ;
 - je ne vois dans les résultats que les fiches que j'ai le droit de voir ;
 - un message s'affiche quand rien ne correspond.
 
@@ -158,14 +160,14 @@ C'est réussi si…
 - l'ensemble a un style science-fiction avec des effets néon ;
 - je peux tourner, zoomer et me déplacer dans le cerveau ;
 - un clic sur un point ouvre la fiche ;
-- je peux filtrer le cerveau par équipe et par tag, comme la recherche.
+- je peux filtrer le cerveau avec les mêmes filtres que la recherche.
 
 **M10. Exporter mon cerveau**
 En tant que membre, je veux exporter mon cerveau en Markdown, pour le donner à n'importe quelle IA ou l'ouvrir dans Obsidian.
 C'est réussi si…
 - je télécharge un fichier .zip qui contient un fichier .md par fiche ;
-- l'export contient toutes les fiches que je peux voir, et je peux le limiter à une équipe ;
-- chaque fichier contient le titre, le contenu, les tags, la source et le lien éventuel ;
+- l'export contient toutes les fiches que je peux voir (l'admin peut le limiter à une équipe) ;
+- chaque fichier contient le titre, le contenu, les tags, la source et l'`url_source` éventuelle ;
 - le .zip contient un dossier par équipe, et chaque fichier porte le titre de sa fiche (unique dans son équipe) ;
 - les liens vers les autres fiches sont écrits au format `[[NomÉquipe/Titre]]`, pour rester justes même si deux équipes ont une fiche du même titre ;
 - le dossier s'ouvre dans Obsidian, qui y affiche bien les liens entre les fiches.
@@ -177,19 +179,18 @@ L'admin peut faire tout ce que fait un membre, plus ce qui suit.
 **A1. Gérer les équipes**
 En tant qu'admin, je veux créer, renommer et supprimer des équipes, pour organiser le savoir de mon organisation.
 C'est réussi si…
-- je peux créer une équipe en lui donnant un nom, et la renommer ;
-- je peux supprimer une équipe seulement si elle ne contient plus aucune fiche : sinon, un message m'indique combien de fiches elle contient et qu'il faut d'abord les supprimer ;
-- pour garder des fiches d'une équipe à supprimer, je les duplique d'abord vers une autre équipe (voir A5), puis je supprime les originales ;
-- l'équipe « Général » ne peut jamais être supprimée ;
+- je peux créer une équipe en lui donnant un nom, et la renommer (y compris la première équipe créée à l'inscription) ;
+- je peux supprimer une équipe seulement si elle ne contient ni fiche ni membre : sinon, un message m'indique combien de fiches et de membres elle contient ;
+- pour garder des fiches d'une équipe à supprimer, je les duplique d'abord vers une autre équipe (voir A6), puis je supprime les originales ;
+- la dernière équipe de l'organisation ne peut pas être supprimée ;
 - la suppression d'une équipe vide demande une confirmation ;
 - un membre ne voit pas ces actions.
 
 **A2. Gérer les membres**
-En tant qu'admin, je veux ajouter des personnes à mon organisation et à ses équipes, pour partager le cerveau.
+En tant qu'admin, je veux ajouter des personnes à mon organisation, pour partager le cerveau.
 C'est réussi si…
-- j'ajoute à mon organisation une personne déjà inscrite grâce à son e-mail ;
+- j'ajoute à mon organisation une personne déjà inscrite grâce à son e-mail, et je choisis son équipe ;
 - si aucun compte n'existe avec cet e-mail, un message clair me le dit ;
-- j'ajoute un membre à une ou plusieurs équipes, et je peux l'en retirer ;
 - je peux retirer un membre de l'organisation ;
 - je peux donner le rôle admin à un membre, ou le lui retirer ;
 - un membre ne peut pas changer son propre rôle ;
@@ -198,18 +199,24 @@ C'est réussi si…
 **A3. Voir toutes les fiches de l'organisation**
 En tant qu'admin, je veux voir toutes les fiches de mon organisation, pour avoir une vue d'ensemble.
 C'est réussi si…
-- je vois les fiches de toutes les équipes, même celles dont je ne suis pas membre ;
+- je vois les fiches de toutes les équipes de mon organisation ;
 - je ne vois jamais les fiches d'une autre organisation.
 
-**A4. Supprimer n'importe quelle fiche**
+**A4. Créer une fiche dans n'importe quelle équipe**
+En tant qu'admin, je veux créer une fiche dans n'importe quelle équipe de mon organisation, pour alimenter le cerveau de chaque équipe.
+C'est réussi si…
+- en créant une fiche, je choisis son équipe parmi toutes les équipes de mon organisation ;
+- la règle du titre unique dans l'équipe s'applique comme pour un membre.
+
+**A5. Supprimer n'importe quelle fiche**
 En tant qu'admin, je veux pouvoir supprimer n'importe quelle fiche de mon organisation, pour faire le ménage.
 C'est réussi si…
 - je peux supprimer une fiche dont je ne suis pas l'auteur, après une confirmation.
 
-**A5. Dupliquer une fiche vers une autre équipe**
-En tant qu'admin, je veux dupliquer une fiche vers une autre équipe, pour partager une idée sans relier deux équipes.
+**A6. Dupliquer une fiche vers une autre équipe**
+En tant qu'admin, je veux dupliquer une fiche vers une autre équipe, pour la partager sans relier deux équipes.
 C'est réussi si…
-- la duplication crée une nouvelle fiche dans l'équipe choisie, avec le même titre, le même contenu, les mêmes tags, la même source et le même lien ;
+- la duplication crée une nouvelle fiche dans l'équipe choisie, avec le même titre, le même contenu, les mêmes tags, la même source et la même `url_source` ;
 - si l'équipe choisie contient déjà une fiche avec ce titre, la nouvelle fiche s'appelle « Titre (copie) » ; si ce titre est pris aussi, « Titre (copie 2) », puis « Titre (copie 3) », et ainsi de suite ;
 - la nouvelle fiche est indépendante : modifier l'une ne change pas l'autre ;
 - les liens de la fiche d'origine ne sont pas copiés ;
@@ -218,19 +225,19 @@ C'est réussi si…
 
 ## 6. MVP (priorité 1)
 
-1. **Connexion** avec un compte (e-mail + mot de passe). À l'inscription, création de l'organisation et de l'équipe « Général ».
-2. **Création de fiches** à la main, à l'oral (dictée du navigateur) ou en collant un texte. Chaque fiche a un titre, un contenu, des tags, une source (main / dictée / collé / vidéo) et un lien éventuel.
-3. **Liens entre fiches** posés à la main, sans limite de nombre, sans sens, uniquement à l'intérieur d'une même équipe. Plus des **suggestions de liens** par des règles simples, sans IA : même tag, titre d'une fiche cité dans une autre, même source. Les suggestions sont calculées à l'affichage, et un lien n'est enregistré que si je le valide.
-4. **Recherche** dans le titre, le contenu et les tags, avec des filtres par équipe et par tag.
+1. **Connexion** avec un compte (e-mail + mot de passe). À l'inscription, création de l'organisation et d'une première équipe (renommable), et passage du rôle à « admin ».
+2. **Création de fiches** à la main, à l'oral (dictée du navigateur) ou en collant un texte. Chaque fiche a un titre, un contenu, un ou plusieurs tags, une source (main / dictée / collé / vidéo) et une `url_source` éventuelle.
+3. **Liens entre fiches** posés à la main, sans limite de nombre, sans sens, uniquement à l'intérieur d'une même équipe. Plus des **suggestions de liens** par des règles simples, sans IA : tag en commun, titre d'une fiche cité dans une autre, même source. Les suggestions sont calculées à l'affichage, et un lien n'est enregistré que si je le valide.
+4. **Recherche** dans le titre, le contenu et les tags, avec un filtre par tag (et par équipe pour l'admin).
 5. **Cerveau 3D** : un point par fiche, un trait par lien, une simulation physique, une taille selon le nombre de liens, des effets néon, un clic sur un point pour ouvrir la fiche, et les mêmes filtres que la recherche.
-6. **Export** du cerveau en .zip de fichiers Markdown (un dossier par équipe), avec les liens au format `[[NomÉquipe/Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles, avec un filtre par équipe en option.
-7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite), duplication d'une fiche vers une autre équipe.
+6. **Export** du cerveau en .zip de fichiers Markdown (un dossier par équipe), avec les liens au format `[[NomÉquipe/Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles ; l'admin peut le limiter à une équipe.
+7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite, avec choix de son équipe), création de fiches dans n'importe quelle équipe, duplication d'une fiche vers une autre équipe.
 
 ## 7. Priorité 2 (si le temps le permet)
 
 - **« Apprendre cette vidéo »** : je colle un lien YouTube, une transcription est récupérée via un service externe, l'IA propose 5 à 8 fiches, et je coche celles que je garde.
 - **« Découper avec l'IA »** : l'IA propose de découper un long texte collé en plusieurs fiches, et je choisis celles que je garde.
-- **Vidéo YouTube intégrée** dans la fiche, quand elle a un lien YouTube.
+- **Vidéo YouTube intégrée** dans la fiche, quand son `url_source` est un lien YouTube.
 
 ## 8. Hors périmètre
 
@@ -240,6 +247,7 @@ C'est réussi si…
 - Suggestions de liens par l'IA.
 - Règles de suggestion configurables.
 - Invitations par e-mail (l'admin ajoute une personne déjà inscrite).
+- Appartenance d'un membre à plusieurs équipes.
 - Liens entre des fiches de deux équipes différentes.
 - Déplacement d'une fiche vers une autre équipe (seule la duplication est prévue).
 - Interface dans une autre langue que le français.
@@ -257,8 +265,13 @@ C'est réussi si…
 
 ## 10. Règles décidées
 
+- **Une équipe par membre** : chaque membre appartient à une seule équipe, choisie par l'admin quand il l'ajoute à l'organisation.
+- **Première équipe** : à l'inscription, une première équipe est créée automatiquement. Elle n'a rien de spécial : l'admin peut la renommer, et elle suit les mêmes règles que les autres.
+- **Rôle** : obligatoire, « membre » par défaut. Il passe à « admin » quand la personne crée son organisation à l'inscription.
+- **Vocabulaire** : le lien web d'une fiche (vidéo, article…) s'appelle `url_source`, pour ne pas le confondre avec les liens entre fiches.
+- **Tags** : une fiche peut avoir plusieurs tags.
 - **Titres uniques par équipe** : deux fiches d'une même équipe ne peuvent pas avoir le même titre. Si l'admin duplique une fiche vers une équipe qui a déjà ce titre, la nouvelle fiche s'appelle « Titre (copie) », puis « Titre (copie 2) », « Titre (copie 3) », et ainsi de suite.
-- **Pas de déplacement** : on ne déplace jamais une fiche d'une équipe à une autre. La seule action prévue est « Dupliquer vers une autre équipe », réservée à l'admin : elle crée une nouvelle fiche indépendante, sans copier ses liens.
+- **Pas de déplacement** : on ne déplace jamais une fiche d'une équipe à une autre. Pour partager une fiche avec une autre équipe, l'admin la duplique (« Dupliquer vers une autre équipe ») : cela crée une nouvelle fiche indépendante, sans copier ses liens.
 - **Export de plusieurs équipes** : le .zip contient un dossier par équipe. Dans les fichiers, les liens sont écrits `[[NomÉquipe/Titre]]`, pour rester justes même si deux équipes ont une fiche du même titre.
-- **Suppression d'une équipe** : impossible tant qu'elle contient des fiches. Pour garder certaines fiches, l'admin les duplique d'abord vers une autre équipe, puis supprime les originales. L'équipe « Général » ne peut jamais être supprimée.
+- **Suppression d'une équipe** : impossible tant qu'elle contient des fiches ou des membres. Pour garder certaines fiches, l'admin les duplique d'abord vers une autre équipe, puis supprime les originales. La dernière équipe d'une organisation ne peut pas être supprimée.
 - **Dernier admin** : le dernier admin d'une organisation ne peut ni la quitter, ni perdre son rôle.
