@@ -59,19 +59,29 @@ Partout dans l'application (dashboard, cerveau, liste, recherche, barre latéral
 - **Tag** : pour tout le monde.
 - **Équipe** : pour l'admin seulement. Un membre n'a qu'une équipe, le filtre ne lui servirait à rien.
 
+### Le cerveau par zones [M9]
+
+Le cerveau 3D a la forme d'un vrai cerveau (deux hémisphères, des lobes), dessiné par une silhouette translucide. Il est découpé en **8 zones**.
+
+- **Zone d'une équipe** = `Equipes.Id_Equipe` modulo 8 (zones 0 à 7). Elle est calculée à l'affichage et jamais stockée. Un membre peut donc calculer la zone de son équipe tout seul, sans voir les autres équipes, que la RLS lui cache.
+- **Chaque fiche** est un neurone placé dans la zone de son équipe (`Fiches.ID_Equipe`). La simulation physique la garde dans sa zone et dans le cerveau. Les liens n'existant qu'à l'intérieur d'une équipe, les synapses restent dans leur zone.
+- **Ce que voit un membre** : la zone de son équipe est allumée. Le reste du cerveau est une silhouette éteinte, **toujours découpée en 8 zones, sans nom d'équipe ni chiffre**. Il ne peut rien déduire des autres équipes, pas même leur nombre.
+- **Ce que voit l'admin** : les zones de toutes les équipes de l'organisation sont allumées, et la légende donne le nom de l'équipe de chaque zone. Si deux équipes tombent sur la même zone, le lobe est partagé en deux, avec une fine ligne de séparation.
+- **Organisation avec une seule équipe** (une personne seule, par exemple) : ses fiches remplissent tout le cerveau.
+
 ### Couleurs du cerveau (préférence d'affichage) [M14]
 
 Un sélecteur sur le Dashboard (E4) et sur le cerveau plein écran (E5), avec 3 modes :
 
-- **Couleur unie** : tous les points ont la même couleur ;
-- **Une couleur par équipe** : selon `Fiches.ID_Equipe` (utile surtout à l'admin : un membre ne voit qu'une équipe) ;
-- **Une couleur par tag** : selon le **premier** tag de la fiche (`Fiches.Tags`). Une fiche sans tag est **gris clair neutre**.
+- **Couleur unie** : tous les neurones ont la couleur d'accent ; un léger contour dessine chaque lobe ;
+- **Une couleur par équipe** : chaque zone prend la couleur de la palette qui lui correspond (zone 0 à 7 → couleur 1 à 8 de la direction D) ;
+- **Une couleur par tag** : les fiches restent dans la zone de leur équipe, mais elles sont coloriées selon leur **premier** tag (`Fiches.Tags`). Une fiche sans tag est **gris clair neutre**. Un léger contour coloré dessine chaque lobe, pour que les zones restent visibles.
 
 Ce choix est une **préférence d'affichage enregistrée dans le navigateur, pas dans la base**. Il est partagé entre le Dashboard et `/cerveau`, et il est conservé quand on revient sur l'application avec le même navigateur.
 
 ### Chiffres calculés
 
-Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des points…) sont **calculés à l'affichage** à partir des tables `Fiches`, `Liens`, `Equipes` et `Utilisateurs`. **Aucun n'est stocké** dans la base.
+Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des neurones…) sont **calculés à l'affichage** à partir des tables `Fiches`, `Liens`, `Equipes` et `Utilisateurs`. **Aucun n'est stocké** dans la base.
 
 ---
 
@@ -153,13 +163,15 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 **Accès :** membre, admin. C'est l'écran d'arrivée après la connexion : tout part de là [M11].
 
 **Au centre, en grand : le cerveau 3D** [M9]
-- un point par fiche visible (`Fiches`), avec son `Titre` au survol ;
-- un trait par lien (`Liens`) ;
-- une taille de point qui grandit avec le nombre de liens de la fiche ;
-- une simulation physique : les fiches reliées se rapprochent ;
-- un style science-fiction avec effets néon ;
+- un cerveau en forme de vrai cerveau, découpé en 8 zones, une par équipe (voir « Le cerveau par zones » au § 0) ;
+- un neurone par fiche visible (`Fiches`), placé dans la zone de son équipe, avec son `Titre` au survol ;
+- une synapse par lien (`Liens`) ;
+- une taille de neurone qui grandit avec le nombre de liens de la fiche ;
+- une simulation physique : les fiches reliées se rapprochent, sans sortir de leur zone ;
+- pour un membre : sa zone allumée, et le reste en silhouette éteinte et anonyme ;
+- le style de la direction D, « Bioluminescence holographique » (voir design-system.md) ;
 - on peut tourner, zoomer et se déplacer ;
-- **un clic sur un point ouvre la fiche** (E8) ;
+- **un clic sur un neurone ouvre la fiche** (E8) ;
 - les filtres : tag, et équipe pour l'admin ;
 - le **sélecteur de couleurs** (couleur unie / par équipe / par tag) ;
 - un bouton **Agrandir** : ouvre le cerveau en plein écran (E5).
@@ -373,7 +385,7 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 4. **E4 Dashboard** : le cerveau est vide et les compteurs sont à zéro. Elle clique sur **Créer ma première fiche**.
 5. **E7 Nouvelle fiche** : elle saisit un titre, un contenu et deux tags. L'équipe est déjà choisie (sa seule équipe). Elle clique sur **Enregistrer**.
 6. **E8 Fiche** : sa première fiche s'affiche. La barre latérale la montre sous ses deux tags.
-7. De retour sur le **Dashboard**, le cerveau a un premier point. Il y a 1 fiche et 0 lien, et la fiche apparaît dans « Fiches isolées ».
+7. De retour sur le **Dashboard**, le cerveau a un premier neurone. Comme l'organisation n'a qu'une équipe, ses fiches peuvent occuper tout le cerveau. Il y a 1 fiche et 0 lien, et la fiche apparaît dans « Fiches isolées ».
 
 ### Parcours 2 — Un admin ajoute un membre et choisit son équipe
 
@@ -393,10 +405,10 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 
 ### Parcours 4 — Un membre explore le cerveau 3D et ouvre une fiche
 
-1. Il se connecte et arrive sur le **Dashboard** (**E4**). Le cerveau occupe le centre de l'écran.
-2. Les points se placent selon la simulation physique, et les fiches très reliées apparaissent plus grosses.
+1. Il se connecte et arrive sur le **Dashboard** (**E4**). Le cerveau occupe le centre de l'écran : la zone de son équipe est allumée, et le reste du cerveau est une silhouette éteinte, sans nom ni chiffre.
+2. Les neurones de sa zone se placent selon la simulation physique, et les fiches très reliées apparaissent plus grosses.
 3. Il choisit **Une couleur par tag** dans le sélecteur de couleurs, puis filtre sur le tag « prospection » : seules les fiches avec ce tag et leurs liens restent affichés.
-4. Il clique sur **Agrandir** pour passer en plein écran (**E5**), tourne et zoome, puis survole un point pour lire son titre et clique dessus.
+4. Il clique sur **Agrandir** pour passer en plein écran (**E5**), tourne et zoome, puis survole un neurone pour lire son titre et clique dessus.
 5. **E8 Fiche** : la fiche s'ouvre. Il peut revenir au cerveau avec **Voir dans le cerveau**.
 
 ### Parcours 5 — Un membre exporte le cerveau

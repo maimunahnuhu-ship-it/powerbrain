@@ -1,6 +1,8 @@
 # Design system — PowerBrain
 
-> Étape 4 de la méthode. Ce document propose **3 directions visuelles**. Maimunah en choisit une, puis on la détaille (couleurs, typo, espacements, arrondis, composants) dans ce même fichier.
+> Étape 4 de la méthode. Ce document propose 3 directions visuelles (A, B, C), puis 3 mélanges (D, E, F).
+>
+> **Direction retenue : D — « Bioluminescence holographique »** (§ 6), avec un cerveau en forme de vrai cerveau et une zone par équipe. Les autres directions restent ici comme archive du choix. Prochaine étape : détailler D (couleurs, typo, espacements, arrondis, composants) dans ce même fichier.
 > Il s'appuie sur [brief.md](brief.md), [ecrans.md](ecrans.md) et [modele.md](modele.md). Aucun code de l'application n'est écrit à cette étape.
 
 ## 0. Ce qui est commun aux 3 directions
@@ -287,7 +289,7 @@ Panneau = verre posé sur le fond ; pire cas = verre posé sur un halo lumineux 
 | Lisibilité au quotidien | très bonne | bonne (Orbitron réservée aux titres) | très bonne |
 | Risque | peut sembler « aquatique » plutôt que « cerveau » | peut fatiguer si les effets sont trop présents | peut sembler froid ou clinique |
 
-**Ta décision :** choisis A, B ou C, ou l'un des trois mélanges D, E ou F du § 6. Ensuite, je détaillerai la direction choisie dans ce fichier :
+**Décision :** direction **D — « Bioluminescence holographique »** (§ 6), avec un cerveau en forme de vrai cerveau et une zone par équipe. Prochaine étape : la détailler dans ce fichier :
 - couleurs (nom, valeur, rôle) ;
 - typographie (tailles et graisses) ;
 - espacements ;
@@ -306,7 +308,7 @@ Ces trois directions combinent A, B et C. Chacune reprend les règles communes d
 | **E — Abysse glacée** | **A + C** : la profondeur et la douceur de A, le verre givré et les cristaux de C |
 | **F — Nexus prismatique** | **A + B + C** : les halos de A, le prisme de B, le verre épais et les cristaux de C |
 
-### D — « Bioluminescence holographique » (A + B)
+### D — « Bioluminescence holographique » (A + B) — DIRECTION RETENUE
 
 > *Des créatures de lumière nagent dans un hologramme : chaque idée est une méduse qui diffracte la lumière.*
 
@@ -344,6 +346,17 @@ Ces trois directions combinent A, B et C. Chacune reprend les règles communes d
 - **Décharges :** toutes les 3 à 5 secondes. Un halo en étoile (B), puis une vague lente (A, environ 250 ms par saut).
 - **Naissance :** une goutte de lumière, avec une onde circulaire (A) qui se colore en arc-en-ciel froid (B).
 - **Ambiance :** neige marine en profondeur (A), et quelques étoiles très lointaines (B).
+
+**Forme du cerveau et zones (décidé pour la direction retenue) :**
+- **Silhouette :** un vrai cerveau, avec deux hémisphères et des lobes, généré par le code (ellipsoïdes déformés), sans modèle 3D externe. Il est dessiné par une coque translucide : contour lumineux cyan à 25 %, intérieur presque transparent.
+- **8 zones :** le cerveau est découpé en 8 lobes, numérotés de 0 à 7. Une équipe occupe la zone `Id_Equipe` modulo 8. Deux équipes sur la même zone se partagent le lobe en deux, avec une fine ligne de séparation (vue admin).
+- **Zone allumée :** neurones, synapses, particules et décharges ; le contour du lobe brille dans sa couleur.
+- **Zone éteinte (vue membre) :** seulement le contour du lobe, en `#80A6B8` à 15 %, sans neurone, sans nom et sans chiffre. Les 8 lobes sont toujours dessinés, pour ne rien laisser deviner du nombre d'équipes.
+- **Couleur par équipe :** la zone n prend la couleur n + 1 de la palette des 8.
+- **Couleur unie ou par tag :** les neurones changent de couleur, mais chaque lobe garde un léger contour coloré, pour que les zones restent lisibles.
+- **Une seule équipe dans l'organisation :** pas de découpage, les neurones occupent tout le cerveau.
+- **Décharges :** l'influx reste dans sa zone, puisque les liens ne relient que des fiches d'une même équipe.
+- **MVP / priorité 2 :** dans le MVP, la coque est simple (contour et transparence). En priorité 2 viennent les finitions holographiques : reflets irisés selon l'angle, bordure arc-en-ciel froid, effets de matière.
 
 ### E — « Abysse glacée » (A + C)
 
