@@ -158,19 +158,19 @@ C'est réussi si…
 **M9. Voir mon cerveau en 3D**
 En tant que membre, je veux voir mon savoir sous forme de cerveau en 3D, pour le comprendre d'un coup d'œil.
 C'est réussi si…
-- le cerveau a la forme d'un vrai cerveau (deux hémisphères, des lobes), visible grâce à une silhouette translucide ;
-- il est découpé en **8 zones**, et chaque équipe occupe une zone : la zone d'une équipe se calcule à partir de son id (`Id_Equipe` modulo 8). Rien n'est stocké, et chacun peut calculer la zone de son équipe sans connaître les autres équipes ;
-- chaque fiche visible est un neurone placé dans la zone de son équipe, et chaque lien est une synapse entre deux neurones (les liens restent donc à l'intérieur d'une zone) ;
-- les neurones bougent selon une simulation physique : les fiches reliées se rapprochent, sans sortir de leur zone ni du cerveau ;
+- le cerveau est rendu comme dans la maquette validée ([maquette-dashboard.html](maquette-dashboard.html)) ;
+- il a une vraie forme de cerveau : 2 hémisphères séparés par la fissure, un cervelet, le tronc cérébral, des plis (sulci) en filaments, et un contour lumineux type hologramme (les bords brillent plus que le centre) ;
+- il est découpé en **8 lobes**, chacun avec **sa couleur fixe**, qu'une équipe y soit ou non : `#22E6FF`, `#B26BFF`, `#3DFFB5`, `#F06BFF`, `#5B8CFF`, `#FF6BC1`, `#9C8BFF`, `#7CFFE4` ;
+- la zone d'une équipe = `Id_Equipe` modulo 8. Rien n'est stocké, et chacun peut calculer la zone de son équipe sans connaître les autres équipes ;
+- chaque fiche visible est un neurone dans la zone de son équipe, de la couleur du lobe. Chaque lien est une synapse, de la couleur associée au lobe (paires 0↔1, 2↔3, 4↔5, 6↔7). Les liens restent donc à l'intérieur d'une zone ;
 - plus une fiche a de liens, plus son neurone est gros ;
-- l'ensemble a le style de la direction D, « Bioluminescence holographique » (voir design-system.md), avec des effets néon ;
-- **pour un membre** : la zone de son équipe est allumée, et le reste du cerveau est une silhouette éteinte, **sans nom d'équipe ni chiffre** sur les autres zones. Les 8 zones sont toujours dessinées, allumées ou non : un membre ne peut rien déduire des autres équipes, pas même leur nombre ;
-- **pour l'admin** : toutes les zones des équipes de l'organisation sont allumées. Si deux équipes tombent sur la même zone, le lobe est partagé en deux ;
-- **organisation avec une seule équipe** (une personne seule, par exemple) : ses fiches remplissent tout le cerveau ;
-- je peux tourner, zoomer et me déplacer dans le cerveau ;
-- un clic sur un point ouvre la fiche ;
-- je peux filtrer le cerveau avec les mêmes filtres que la recherche ;
-- le cerveau est au centre du Dashboard (M11), et un bouton « Agrandir » l'ouvre en plein écran.
+- le cerveau est vivant : les neurones respirent, des neurotransmetteurs voyagent sur les synapses, des décharges en étoile se propagent aux voisins, et il tourne lentement tout seul ;
+- je peux le tourner à la souris ;
+- au survol d'un neurone, je vois son titre ; au clic, une carte de la fiche s'ouvre, avec ses tags, sa source, sa date et ses synapses, et un bouton pour ouvrir la fiche ;
+- **pour un membre** : il voit tout le cerveau en couleur. Sa zone est plus lumineuse et contient ses vraies fiches, cliquables. Les 7 autres lobes sont remplis de **neurones décoratifs** générés par le code (forme fixe, **aucune donnée de la base**), colorés, sans titre ni clic. Comme les 8 lobes ont toujours leur couleur, rien ne révèle les autres équipes, pas même leur nombre. La RLS ne change pas ;
+- **pour l'admin** : toutes les zones d'équipe contiennent leurs vraies fiches, et les lobes sans équipe sont décoratifs ;
+- le cerveau est au centre du Dashboard (M11) ;
+- si le système demande moins d'animations, le cerveau reste affiché sans rotation automatique, sans particules et sans décharges.
 
 **M10. Exporter mon cerveau**
 En tant que membre, je veux exporter mon cerveau en Markdown, pour le donner à n'importe quelle IA ou l'ouvrir dans Obsidian.
@@ -225,10 +225,11 @@ C'est réussi si…
 **M14. Choisir les couleurs du cerveau**
 En tant que membre, je veux choisir comment le cerveau est colorié, pour repérer les groupes de fiches.
 C'est réussi si…
-- un sélecteur, sur le Dashboard et sur le cerveau en plein écran, propose 3 modes : couleur unie, une couleur par équipe, une couleur par tag ;
-- en mode « par équipe », chaque zone prend la couleur de la palette qui lui correspond (zone 0 à 7 → couleur 1 à 8) ;
-- en mode « par tag », les fiches restent dans la zone de leur équipe, mais elles sont coloriées par tag : une fiche avec plusieurs tags prend la couleur de son premier tag, et une fiche sans tag est gris clair neutre. Un léger contour coloré dessine chaque lobe, pour que les zones restent visibles ;
-- en mode « couleur unie », les zones restent visibles grâce au même contour léger ;
+- un sélecteur « Par équipe / Par tag / Unie » est présent à côté du cerveau ;
+- en mode « Par équipe » (par défaut), les neurones ont la couleur fixe de leur lobe, et les synapses la couleur associée ;
+- en mode « Par tag », les fiches restent dans la zone de leur équipe, mais leurs neurones prennent la couleur de leur premier tag (une des 8 couleurs de la palette) ; une fiche sans tag est gris clair neutre. La coque et les plis gardent la couleur des lobes, pour que les zones restent visibles ;
+- en mode « Unie », les neurones sont cyan (`#22E6FF`) et les synapses violettes (`#B26BFF`) ;
+- les neurones décoratifs suivent le même mode, sans jamais révéler d'information ;
 - mon choix est gardé dans mon navigateur (pas dans la base) : je le retrouve sur le Dashboard comme en plein écran, et quand je reviens sur l'application avec le même navigateur.
 
 ### Admin de l'organisation
@@ -291,7 +292,7 @@ C'est réussi si…
 2. **Création de fiches** à la main, à l'oral (dictée du navigateur) ou en collant un texte. Chaque fiche a un titre, un contenu, un ou plusieurs tags, une source (main / dictée / collé / vidéo) et une `url_source` éventuelle.
 3. **Liens entre fiches** posés à la main, sans limite de nombre, sans sens, uniquement à l'intérieur d'une même équipe. Plus des **suggestions de liens** par des règles simples, sans IA : même tag, titre cité (en mots entiers, sans tenir compte des majuscules), même `url_source` non vide ; toujours dans la même équipe, jamais une fiche déjà reliée ni la fiche elle-même. Chaque suggestion affiche sa raison. Les suggestions sont calculées à l'affichage, et un lien n'est enregistré que si je le valide.
 4. **Recherche** dans le titre, le contenu et les tags, avec un filtre par tag (et par équipe pour l'admin).
-5. **Cerveau 3D** en forme de vrai cerveau, découpé en 8 zones (une zone par équipe, calculée par `Id_Equipe` modulo 8) : un neurone par fiche dans la zone de son équipe, une synapse par lien, une simulation physique, une taille selon le nombre de liens, des effets néon, un clic sur un neurone pour ouvrir la fiche, et les mêmes filtres que la recherche. Pour un membre, seule sa zone est allumée, et le reste est une silhouette éteinte et anonyme. La silhouette translucide est simple dans le MVP ; ses finitions holographiques passent en priorité 2.
+5. **Cerveau 3D**, rendu comme dans la maquette validée : une vraie forme de cerveau en 8 lobes de couleur fixe (une zone par équipe, `Id_Equipe` modulo 8), un neurone par fiche, une synapse par lien, une taille selon le nombre de liens, des animations vivantes (respiration, neurotransmetteurs, décharges en étoile, rotation lente), la rotation à la souris, un titre au survol et une carte de la fiche au clic. Pour un membre, les 7 autres lobes sont décoratifs (aucune donnée de la base). Les finitions supplémentaires de la coque holographique passent en priorité 2.
 6. **Export** du cerveau en .zip de fichiers Markdown (un dossier par équipe), avec les liens au format `[[NomÉquipe/Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles ; l'admin peut le limiter à une équipe.
 7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite, avec choix de son équipe, puis changement d'équipe possible), création de fiches dans n'importe quelle équipe, duplication d'une fiche vers une autre équipe.
 8. **Dashboard** : l'écran d'arrivée après la connexion, avec le cerveau 3D au centre, un panneau de chiffres (fiches, liens, mots, jours depuis la création, santé du cerveau, répartitions), un panneau d'activité (fiches par jour, série, carte sur 18 semaines, sources, dernières fiches, fiches isolées) et des accès rapides. Tous les chiffres sont calculés, jamais stockés.
@@ -305,7 +306,7 @@ C'est réussi si…
 - **« Découper avec l'IA »** : l'IA propose de découper un long texte collé en plusieurs fiches, et je choisis celles que je garde.
 - **Vidéo YouTube intégrée** dans la fiche, quand son `url_source` est un lien YouTube.
 - **Photo de profil** : envoi d'une photo comme avatar (Supabase Storage), à la place des initiales.
-- **Finitions de la coque holographique du cerveau** : reflets irisés qui changent selon l'angle, bordure arc-en-ciel froid, effets de matière sur la silhouette. Le MVP garde une silhouette translucide simple.
+- **Finitions de la coque holographique du cerveau** : reflets irisés qui changent selon l'angle, bordure arc-en-ciel froid, effets de matière, au-delà du rendu de la maquette. Le MVP reprend exactement le rendu de la maquette validée.
 
 ## 8. Hors périmètre
 
@@ -349,5 +350,7 @@ C'est réussi si…
 - **Chiffres du Dashboard** : toujours calculés à l'affichage, jamais stockés. « Jours depuis la création » se calcule depuis la date de création de l'organisation.
 - **Couleurs du cerveau** : une préférence d'affichage gardée dans le navigateur, pas dans la base. En mode « par tag », une fiche prend la couleur de son premier tag ; une fiche sans tag est gris clair neutre.
 - **Direction visuelle** : D, « Bioluminescence holographique » (voir design-system.md).
-- **Cerveau par zones** : le cerveau a la forme d'un vrai cerveau, découpé en 8 zones. La zone d'une équipe = `Id_Equipe` modulo 8, calculée et jamais stockée. Si deux équipes tombent sur la même zone, le lobe est partagé en deux. Une organisation qui n'a qu'une équipe remplit tout le cerveau.
-- **Confidentialité du cerveau** : un membre voit sa zone allumée, et le reste est une silhouette éteinte, toujours découpée en 8 zones, sans nom d'équipe ni chiffre. Il ne peut rien savoir des autres équipes.
+- **Maquette de référence** : [maquette-dashboard.html](maquette-dashboard.html), validée, à ne pas modifier. Elle fixe la mise en page du Dashboard, les styles et le rendu du cerveau. Ses données sont des exemples.
+- **Cerveau par zones** : une vraie forme de cerveau, en 8 lobes de couleur fixe. La zone d'une équipe = `Id_Equipe` modulo 8, calculée et jamais stockée. Les lobes sans équipe sont remplis de neurones décoratifs.
+- **Confidentialité du cerveau** : un membre voit tout le cerveau en couleur ; sa zone est plus lumineuse et contient ses vraies fiches ; les 7 autres lobes sont décoratifs, générés par le code, sans aucune donnée de la base. Il ne peut rien savoir des autres équipes. La RLS ne change pas.
+- **Identité** : le logo est un cerveau (un hémisphère à plis, un hémisphère en circuits). Le nom « POWERBRAIN » est en Orbitron, avec « BRAIN » en cyan lumineux, et le sous-titre « SYSTÈME NEURONAL DE SAVOIR ».

@@ -61,21 +61,24 @@ Partout dans l'application (dashboard, cerveau, liste, recherche, barre latéral
 
 ### Le cerveau par zones [M9]
 
-Le cerveau 3D a la forme d'un vrai cerveau (deux hémisphères, des lobes), dessiné par une silhouette translucide. Il est découpé en **8 zones**.
+> Référence visuelle : [maquette-dashboard.html](maquette-dashboard.html) (validée). Le détail du rendu est dans [design-system.md](design-system.md), § 7.7.
 
-- **Zone d'une équipe** = `Equipes.Id_Equipe` modulo 8 (zones 0 à 7). Elle est calculée à l'affichage et jamais stockée. Un membre peut donc calculer la zone de son équipe tout seul, sans voir les autres équipes, que la RLS lui cache.
-- **Chaque fiche** est un neurone placé dans la zone de son équipe (`Fiches.ID_Equipe`). La simulation physique la garde dans sa zone et dans le cerveau. Les liens n'existant qu'à l'intérieur d'une équipe, les synapses restent dans leur zone.
-- **Ce que voit un membre** : la zone de son équipe est allumée. Le reste du cerveau est une silhouette éteinte, **toujours découpée en 8 zones, sans nom d'équipe ni chiffre**. Il ne peut rien déduire des autres équipes, pas même leur nombre.
-- **Ce que voit l'admin** : les zones de toutes les équipes de l'organisation sont allumées, et la légende donne le nom de l'équipe de chaque zone. Si deux équipes tombent sur la même zone, le lobe est partagé en deux, avec une fine ligne de séparation.
-- **Organisation avec une seule équipe** (une personne seule, par exemple) : ses fiches remplissent tout le cerveau.
+- **Forme :** un vrai cerveau, avec 2 hémisphères séparés par la fissure, un cervelet, le tronc cérébral, des plis (sulci) en filaments, et un contour lumineux type hologramme (les bords brillent plus que le centre).
+- **8 lobes, chacun avec sa couleur fixe**, qu'une équipe y soit ou non : 0 Frontal gauche `#22E6FF`, 1 Frontal droit `#B26BFF`, 2 Pariétal gauche `#3DFFB5`, 3 Pariétal droit `#F06BFF`, 4 Temporal gauche `#5B8CFF`, 5 Temporal droit `#FF6BC1`, 6 Occipital gauche `#9C8BFF`, 7 Occipital droit `#7CFFE4`.
+- **Zone d'une équipe** = `Equipes.Id_Equipe` modulo 8. Elle est calculée à l'affichage et jamais stockée. Un membre calcule donc la zone de son équipe tout seul, sans voir les autres équipes, que la RLS lui cache.
+- **Chaque fiche** est un neurone placé dans la zone de son équipe (`Fiches.ID_Equipe`), de la couleur du lobe. Chaque lien est une synapse, de la **couleur associée** au lobe (paires 0↔1, 2↔3, 4↔5, 6↔7). Les liens n'existant qu'à l'intérieur d'une équipe, les synapses restent dans leur zone.
+- **Ce que voit un membre :** tout le cerveau, en couleur. **Sa zone est plus lumineuse** et contient ses vraies fiches, survolables et cliquables. **Les 7 autres lobes** sont remplis de **neurones décoratifs** générés par le code : forme fixe, **aucune donnée de la base**, sans titre ni clic. Comme les 8 lobes ont toujours leur couleur et leurs neurones, rien ne révèle les autres équipes, pas même leur nombre. La légende indique « Ton équipe · ta zone » et « 7 autres lobes · non accessibles ». **La RLS ne change pas.**
+- **Ce que voit l'admin :** les zones de toutes les équipes de l'organisation, avec leurs vraies fiches. Les lobes sans équipe sont décoratifs. La légende donne, pour chaque équipe, son nom et son lobe.
+- **Deux équipes dans la même zone :** elles partagent le lobe (règle décidée avant la maquette, que la maquette ne montre pas ; voir § 5).
+- **Organisation avec une seule équipe** (une personne seule, par exemple) : sa zone contient ses fiches, et les 7 autres lobes sont décoratifs, comme pour l'admin.
 
 ### Couleurs du cerveau (préférence d'affichage) [M14]
 
-Un sélecteur sur le Dashboard (E4) et sur le cerveau plein écran (E5), avec 3 modes :
+Un sélecteur « **Par équipe / Par tag / Unie** » sur le Dashboard (E4) et sur le cerveau plein écran (E5) :
 
-- **Couleur unie** : tous les neurones ont la couleur d'accent ; un léger contour dessine chaque lobe ;
-- **Une couleur par équipe** : chaque zone prend la couleur de la palette qui lui correspond (zone 0 à 7 → couleur 1 à 8 de la direction D) ;
-- **Une couleur par tag** : les fiches restent dans la zone de leur équipe, mais elles sont coloriées selon leur **premier** tag (`Fiches.Tags`). Une fiche sans tag est **gris clair neutre**. Un léger contour coloré dessine chaque lobe, pour que les zones restent visibles.
+- **Par équipe** (par défaut) : neurones de la couleur du lobe, synapses de la couleur associée ;
+- **Par tag** : les fiches restent dans la zone de leur équipe, mais leurs neurones prennent la couleur de leur **premier** tag (une des 8 couleurs de la palette). Une fiche sans tag est **gris clair neutre**. Les synapses sont `#CFE9FF`. La coque et les plis gardent la couleur des lobes, pour que les zones restent visibles ;
+- **Unie** : neurones `#22E6FF`, synapses `#B26BFF`, coque cyan.
 
 Ce choix est une **préférence d'affichage enregistrée dans le navigateur, pas dans la base**. Il est partagé entre le Dashboard et `/cerveau`, et il est conservé quand on revient sur l'application avec le même navigateur.
 
@@ -162,43 +165,50 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 
 **Accès :** membre, admin. C'est l'écran d'arrivée après la connexion : tout part de là [M11].
 
-**Au centre, en grand : le cerveau 3D** [M9]
-- un cerveau en forme de vrai cerveau, découpé en 8 zones, une par équipe (voir « Le cerveau par zones » au § 0) ;
-- un neurone par fiche visible (`Fiches`), placé dans la zone de son équipe, avec son `Titre` au survol ;
-- une synapse par lien (`Liens`) ;
-- une taille de neurone qui grandit avec le nombre de liens de la fiche ;
-- une simulation physique : les fiches reliées se rapprochent, sans sortir de leur zone ;
-- pour un membre : sa zone allumée, et le reste en silhouette éteinte et anonyme ;
-- le style de la direction D, « Bioluminescence holographique » (voir design-system.md) ;
-- on peut tourner, zoomer et se déplacer ;
-- **un clic sur un neurone ouvre la fiche** (E8) ;
-- les filtres : tag, et équipe pour l'admin ;
-- le **sélecteur de couleurs** (couleur unie / par équipe / par tag) ;
-- un bouton **Agrandir** : ouvre le cerveau en plein écran (E5).
+> Mise en page, styles et cerveau : **[maquette-dashboard.html](maquette-dashboard.html)** (validée, à ne pas modifier). Ses données (« Studio Nova », 72 fiches…) sont des exemples : ici, tout est calculé depuis la base.
 
-**Panneau gauche : l'organisation et son cerveau**
-- le nom de l'organisation (`Organisations.Nom`) ;
-- le **nombre de fiches** visibles (`Fiches`) ;
-- le **nombre de liens** entre ces fiches (`Liens`) ;
-- le **nombre de mots** : la somme des mots des `Contenu` des fiches visibles ;
-- le **nombre de jours depuis la création** de l'organisation (depuis `Organisations.created_at`) ;
-- la **santé du cerveau** : le pourcentage de fiches visibles reliées à au moins une autre fiche (depuis `Liens`) ;
-- la **répartition** des fiches par tag (`Fiches.Tags`), et par équipe pour l'admin (`Equipes.Nom`).
+**En-tête**
+- le logo, `POWERBRAIN` et le sous-titre « SYSTÈME NEURONAL DE SAVOIR » ;
+- le nom de l'organisation (`Organisations.Nom`) dans une pastille ;
+- un **champ de recherche** (« Rechercher une fiche, un tag, un contenu… », raccourci **Ctrl K**) → E6 avec la recherche saisie ;
+- un bouton **Dicter** → E7, avec la dictée lancée ;
+- un bouton **+ Nouvelle fiche** → E7 ;
+- l'avatar (initiales) de la personne connectée.
 
-**Panneau droit : l'activité**
-- les **fiches créées par jour** (depuis `Fiches.created_at`) ;
-- la **série de jours** : le nombre de jours consécutifs, jusqu'à aujourd'hui, avec au moins une fiche créée ;
-- la **carte d'activité sur 18 semaines** : une case par jour, plus ou moins intense selon le nombre de fiches créées ce jour-là ;
-- la **répartition par source** : main / dictée / collé / vidéo (`Fiches.Source`) ;
-- les **dernières fiches** créées (`Titre`, `created_at`) : un clic ouvre la fiche ;
-- les **fiches isolées** : les fiches visibles sans aucun lien (absentes de `Liens`). Un clic ouvre la fiche, pour la relier.
+**Au centre, en grand : le cerveau 3D** [M9] (voir « Le cerveau par zones » au § 0)
+- en haut, une pastille **« Actif · N neurones · K lobes »** pour l'admin (K = nombre d'équipes), ou **« Actif · N neurones · ta zone »** pour un membre ;
+- le **sélecteur de couleurs** « Par équipe / Par tag / Unie » [M14] ;
+- le cerveau en forme de vrai cerveau, avec ses 8 lobes colorés, qui **tourne lentement** tout seul ; on le **tourne à la souris** en glissant ;
+- un neurone par fiche visible, dans la zone de son équipe ; sa taille grandit avec son nombre de liens ; les neurones **respirent** ;
+- une synapse par lien, parcourue en continu par des **neurotransmetteurs** ; des **décharges en étoile** se propagent aux voisins ;
+- **survol** d'un neurone : une bulle avec son `Titre`, son équipe et son nombre de synapses ;
+- **clic** sur un neurone : la **carte de la fiche** s'ouvre au centre. Elle affiche « Neurone · Équipe », le `Titre`, les `Tags`, la `Source`, le nombre de mots, la date (`created_at`), et « n synapses vers : » avec les titres des fiches reliées (5 au maximum). Elle propose **Ouvrir la fiche** (→ E8), **Relier à…** (→ E8, sur la partie « Relier une fiche ») et ✕ pour fermer ;
+- en bas, la **légende** : pour l'admin, une pastille par équipe (couleur, nom, lobe) ; pour un membre, « Ton équipe · ta zone » et « 7 autres lobes · non accessibles » ;
+- une aide : « Glisse pour tourner autour du cerveau · survole ou clique un neurone ».
 
-Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils portent sur les fiches visibles (celles de l'équipe pour un membre, celles de l'organisation pour l'admin) et suivent les filtres actifs.
+**Panneau gauche : chiffres du cerveau**
+- l'étiquette de vue : « Vue admin · toute l'organisation » ou « Vue membre · équipe X » ;
+- **« CERVEAU DE {nom de l'organisation} »** et **« Créé le {date} »** (`Organisations.created_at`) ;
+- 4 tuiles : **Fiches** (nombre de fiches visibles), **Liens** (nombre de liens entre ces fiches), **Mots** (somme des mots des `Contenu`), **Jours** (depuis `Organisations.created_at`) ;
+- la **santé du cerveau** : un anneau avec le pourcentage de fiches reliées à au moins une autre fiche, « x % des fiches sont reliées » et « n fiches isolées » ;
+- la **répartition** : **par équipe pour l'admin** (nombre de fiches par équipe, avec la couleur de son lobe) et **par tag pour un membre** (nombre de fiches par tag). Une barre colorée, puis la liste.
 
-**Accès rapides**
+**Panneau droit : activité**
+- **Aujourd'hui** : le nombre de fiches créées aujourd'hui (« neurones créés »), avec un mini-histogramme des **14 derniers jours** ;
+- **Série** : le nombre de jours consécutifs, jusqu'à aujourd'hui, avec au moins une fiche créée ;
+- **Ce mois-ci** : le nombre de fiches créées sur les 30 derniers jours ;
+- **Activité sur 18 semaines** : une case par jour (126 jours), 5 intensités selon le nombre de fiches créées ;
+- **Sources** : le nombre et la part des fiches par `Source` (Écrite = main, Dictée, Collée, Vidéo), en barres ;
+- **Derniers neurones** : les 4 dernières fiches créées (point de couleur, `Titre`, « aujourd'hui », « hier » ou « il y a n j »). Un clic ouvre la carte de la fiche dans le cerveau ;
+- **« Relier n neurones isolés → »** : un lien vers les fiches sans aucun lien (voir § 5).
+
+Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equipes` et `Organisations`, jamais stockés**. Ils portent sur les fiches visibles : celles de l'équipe pour un membre, celles de l'organisation pour l'admin. Les neurones décoratifs ne comptent jamais.
+
+**Accès rapides** (dans l'en-tête)
 - **+ Nouvelle fiche** → E7 ;
-- **Rechercher** → E6, avec le curseur dans le champ de recherche ;
-- **Exporter** → E10.
+- **Rechercher** : le champ de recherche → E6 ;
+- **Dicter** → E7, avec la dictée lancée ;
+- **Exporter** → E10 : il n'est pas sur la maquette (voir § 5).
 
 **Si aucune fiche :** le cerveau est vide, un message d'accueil s'affiche avec un bouton **Créer ma première fiche**, et les compteurs sont à zéro.
 
@@ -214,7 +224,7 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 - tourner, zoomer et se déplacer ;
 - filtrer par tag (et par équipe pour l'admin) ;
 - changer le mode de couleurs ;
-- **cliquer sur un point** : ouvre la fiche (E8) [M9] ;
+- **cliquer sur un neurone** : ouvre la carte de la fiche, comme sur le Dashboard [M9] ;
 - **Réduire** : retour au Dashboard.
 
 **Vers :** E4 Dashboard, E8 Fiche.
@@ -405,11 +415,11 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 
 ### Parcours 4 — Un membre explore le cerveau 3D et ouvre une fiche
 
-1. Il se connecte et arrive sur le **Dashboard** (**E4**). Le cerveau occupe le centre de l'écran : la zone de son équipe est allumée, et le reste du cerveau est une silhouette éteinte, sans nom ni chiffre.
-2. Les neurones de sa zone se placent selon la simulation physique, et les fiches très reliées apparaissent plus grosses.
-3. Il choisit **Une couleur par tag** dans le sélecteur de couleurs, puis filtre sur le tag « prospection » : seules les fiches avec ce tag et leurs liens restent affichés.
-4. Il clique sur **Agrandir** pour passer en plein écran (**E5**), tourne et zoome, puis survole un neurone pour lire son titre et clique dessus.
-5. **E8 Fiche** : la fiche s'ouvre. Il peut revenir au cerveau avec **Voir dans le cerveau**.
+1. Il se connecte et arrive sur le **Dashboard** (**E4**). Le cerveau tourne lentement au centre de l'écran. Tout le cerveau est en couleur, mais sa zone est plus lumineuse ; la légende indique « Ton équipe · ta zone » et « 7 autres lobes · non accessibles ».
+2. Dans sa zone, les neurones respirent, des neurotransmetteurs parcourent les synapses, et des décharges en étoile se propagent. Les fiches très reliées apparaissent plus grosses.
+3. Il choisit **Par tag** dans le sélecteur de couleurs : ses neurones prennent la couleur de leur premier tag.
+4. Il glisse à la souris pour tourner le cerveau, puis survole un neurone de sa zone : une bulle affiche son titre. Les neurones des autres lobes ne réagissent pas.
+5. Il clique sur le neurone : la carte de la fiche s'ouvre, avec ses tags et ses synapses. Il clique sur **Ouvrir la fiche** → **E8**.
 
 ### Parcours 5 — Un membre exporte le cerveau
 
@@ -451,4 +461,12 @@ Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils porten
 
 ## 5. Points à trancher
 
-Aucun pour l'instant.
+Différences entre la maquette validée et ce qui avait été décidé avant. La maquette n'est pas modifiée : il faut choisir ce que fera l'application.
+
+1. **Navigation** : l'en-tête de la maquette n'a pas les entrées Fiches, Exporter, Équipes, Membres, Mon profil et Se déconnecter. Où les mettre (dans l'en-tête, ou dans un menu ouvert par l'avatar) ?
+2. **Exporter** n'est pas sur la maquette, alors que c'était un accès rapide du Dashboard.
+3. **Filtres du cerveau** (tag, et équipe pour l'admin) : ils ne sont pas sur la maquette. Faut-il les garder sur le Dashboard ?
+4. **Bouton « Agrandir »** (cerveau plein écran, E5) : il n'est pas sur la maquette. Faut-il garder E5 ?
+5. **Lien « Relier n neurones isolés → »** : vers quel écran mène-t-il ? Par exemple, la liste des fiches (E6) filtrée sur les fiches isolées. Ce filtre n'existe pas encore.
+6. **Couleur d'un tag** (mode « Par tag ») : la maquette prend une couleur par tag d'exemple. Dans l'application, il faut une règle fixe pour associer un tag à l'une des 8 couleurs, par exemple un calcul à partir du nom du tag. Cette règle doit aussi marcher pour un membre seul.
+7. **Deux équipes dans le même lobe** : la règle « lobe partagé en deux » avait été décidée, mais la maquette ne la montre pas (ses équipes d'exemple tombent toutes dans des lobes différents). On la garde ?

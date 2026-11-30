@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PowerBrain — Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;family=Orbitron:wght@500;700;900&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#02060D}
+a{color:#7FF0FF}a:hover{color:#C48DFF}
+input::placeholder{color:#7E97AB}
+</style>
+</helmet>
+<div style="position: relative; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; color: #E8F6FF; font-family: Inter, system-ui, sans-serif; background-color: #02060D; background-image: radial-gradient(ellipse at 50% 48%, rgba(120,90,255,0.10), rgba(2,6,13,0) 55%), linear-gradient(rgba(120,200,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(120,200,255,0.035) 1px, transparent 1px); background-size: 100% 100%, 48px 48px, 48px 48px; overflow: hidden">
+
+<header style="position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 24px; border-bottom: 1px solid rgba(110,220,255,0.12); background: rgba(3,9,18,0.72); backdrop-filter: blur(12px)">
+<div style="display: flex; align-items: center; gap: 14px">
+<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true" style="filter: drop-shadow(0 0 7px rgba(34,230,255,0.55))">
+<path d="M23 9C20 5 14 5 12 9C8 9 5 13 6 17C3 19 3 24 6 26C5 30 8 34 12 34C13 38 18 40 22 38C22.7 37.6 23 37 23 36Z" fill="rgba(178,107,255,0.14)" stroke="#C48DFF" stroke-width="1.6" stroke-linejoin="round"></path>
+<path d="M25 9C28 5 34 5 36 9C40 9 43 13 42 17C45 19 45 24 42 26C43 30 40 34 36 34C35 38 30 40 26 38C25.3 37.6 25 37 25 36Z" fill="rgba(34,230,255,0.12)" stroke="#22E6FF" stroke-width="1.6" stroke-linejoin="round"></path>
+<path d="M13 10C14 13 17 14 20 13M7 18C10 18 12 20 12 23M8 27C11 26 14 27 15 30M13 34C14 31 17 30 20 31M17 18C19 19 20 21 19 24" fill="none" stroke="#C48DFF" stroke-width="1.3" stroke-linecap="round"></path>
+<path d="M25 15H31L34 18M25 22H36M25 30H30L33 27M29 36V33" fill="none" stroke="#22E6FF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+<circle cx="35" cy="18.8" r="1.9" fill="#3DFFB5"></circle><circle cx="37.5" cy="22" r="1.9" fill="#22E6FF"></circle><circle cx="34" cy="26" r="1.9" fill="#3DFFB5"></circle><circle cx="29" cy="32" r="1.6" fill="#22E6FF"></circle>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: Orbitron, 'Space Grotesk', sans-serif; font-weight: 900; font-size: 22px; letter-spacing: 0.14em">POWER<span style="color: #22E6FF; text-shadow: 0 0 14px rgba(34,230,255,0.7)">BRAIN</span></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.32em; color: #9DB6C9">SYSTÈME NEURONAL DE SAVOIR</span>
+</div>
+<span style="margin-left: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(110,220,255,0.22); font-size: 13px; color: #B9CEDD">Studio Nova</span>
+</div>
+<label style="flex: 1 1 260px; max-width: 460px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(110,220,255,0.2); background: rgba(8,20,36,0.7)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FF0FF" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher dans le cerveau</span>
+<input type="search" placeholder="Rechercher une fiche, un tag, un contenu…" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #E8F6FF; font: inherit; font-size: 14px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8FA9BC; border: 1px solid rgba(110,220,255,0.2); border-radius: 6px; padding: 2px 6px">Ctrl K</span>
+</label>
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(196,141,255,0.5); background: rgba(178,107,255,0.12); color: #E3CCFF; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Dicter</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #22E6FF; color: #021018; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 0 24px rgba(34,230,255,0.45)">+ Nouvelle fiche</button>
+<span aria-label="Maimunah, admin" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #1A0F33; border: 2px solid #B26BFF; color: #E3CCFF; font-family: Orbitron, sans-serif; font-weight: 700; font-size: 12px">MC</span>
+</div>
+</header>
+
+<div style="position: relative; flex: 1; min-height: 820px">
+<canvas ref="{{ setCanvas }}" role="img" aria-label="Cerveau 3D de l'organisation : chaque lobe a sa couleur, chaque point lumineux est une fiche, chaque filament un lien" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab"></canvas>
+
+<div style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px; padding: 20px 24px 24px; min-height: 820px; box-sizing: border-box; pointer-events: none">
+
+<aside aria-label="Chiffres du cerveau" style="flex: 0 1 300px; min-width: 260px; pointer-events: auto; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 20px; background: rgba(5,13,25,0.74); border: 1px solid rgba(110,220,255,0.16); border-top-color: rgba(196,141,255,0.45); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 24px 60px rgba(0,0,0,0.5); align-self: flex-start">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #7FF0FF">{{ viewLabel }}</span>
+<span style="font-family: Orbitron, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.06em">CERVEAU DE STUDIO NOVA</span>
+<span style="font-size: 13px; color: #A9C0D1">Créé le 25 juillet 2026</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+<div style="padding: 12px 14px; border-radius: 14px; background: rgba(12,28,48,0.6); border: 1px solid rgba(110,220,255,0.12); display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; color: {{ k.color }}">{{ k.value }}</span>
+<span style="font-size: 12px; color: #A9C0D1">{{ k.label }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(61,255,181,0.06); border: 1px solid rgba(61,255,181,0.22)">
+<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(61,255,181,0.15)" stroke-width="6"></circle><circle cx="32" cy="32" r="26" fill="none" stroke="#3DFFB5" stroke-width="6" stroke-linecap="round" stroke-dasharray="{{ healthDash }}" transform="rotate(-90 32 32)"></circle><text x="32" y="37" text-anchor="middle" fill="#E8F6FF" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">{{ health }}</text></svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #A9C0D1">Santé du cerveau</span>
+<span style="font-size: 15px; font-weight: 600">{{ healthText }}</span>
+<span style="font-size: 12px; color: #8FE8C4">{{ isolatedText }}</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">{{ repTitle }}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9C0D1">{{ repCount }}</span>
+</div>
+<div style="display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px">
+<sc-for list="{{ rep }}" as="r" hint-placeholder-count="6"><span style="flex: {{ r.count }}; background: {{ r.color }}; box-shadow: 0 0 10px {{ r.color }}"></span></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px">
+<sc-for list="{{ rep }}" as="r" hint-placeholder-count="6">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #CFE0EC"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{ r.color }}; box-shadow: 0 0 8px {{ r.color }}"></span><span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.name }}</span><span style="font-family: 'JetBrains Mono', monospace; color: #A9C0D1">{{ r.count }}</span></span>
+</sc-for>
+</div>
+</div>
+</aside>
+
+<section ref="{{ setStage }}" aria-label="Cerveau" style="flex: 999 1 420px; min-width: 0; min-height: 560px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 12px">
+<div style="pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px">
+<span style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(5,13,25,0.7); border: 1px solid rgba(61,255,181,0.35); font-size: 13px; color: #CFF7E8; backdrop-filter: blur(10px)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3DFFB5; box-shadow: 0 0 10px #3DFFB5"></span>{{ liveText }}</span>
+<div role="group" aria-label="Vue" style="display: flex; padding: 4px; border-radius: 999px; background: rgba(5,13,25,0.7); border: 1px solid rgba(110,220,255,0.18); backdrop-filter: blur(10px)">
+<sc-for list="{{ views }}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: {{ v.bg }}; color: {{ v.fg }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ v.label }}</button></sc-for>
+</div>
+<div role="group" aria-label="Couleurs du cerveau" style="display: flex; padding: 4px; border-radius: 999px; background: rgba(5,13,25,0.7); border: 1px solid rgba(110,220,255,0.18); backdrop-filter: blur(10px)">
+<sc-for list="{{ modes }}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: {{ m.bg }}; color: {{ m.fg }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ m.label }}</button></sc-for>
+</div>
+</div>
+
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<div style="pointer-events: auto; width: min(420px, 100%); box-sizing: border-box; padding: 18px; border-radius: 18px; background: rgba(5,13,25,0.84); border: 1px solid {{ sel.color }}; box-shadow: 0 0 40px {{ sel.glow }}; backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: {{ sel.color }}">Neurone · {{ sel.team }}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">{{ sel.title }}</span>
+</div>
+<button type="button" onClick="{{ closeSel }}" aria-label="Fermer la fiche" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid rgba(110,220,255,0.2); background: transparent; color: #CFE0EC; cursor: pointer; font-size: 18px">×</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ sel.chips }}" as="c" hint-placeholder-count="3"><span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; background: rgba(120,200,255,0.08); border: 1px solid rgba(120,200,255,0.2); color: #CFE0EC">{{ c }}</span></sc-for>
+</div>
+<span style="font-size: 12px; color: #A9C0D1">{{ sel.linksTitle }}</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ sel.neigh }}" as="n" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 14px; height: 2px; border-radius: 2px; background: {{ sel.syn }}; box-shadow: 0 0 6px {{ sel.syn }}"></span>{{ n }}</span></sc-for>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: #22E6FF; color: #021018; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer">Ouvrir la fiche</button>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(196,141,255,0.5); background: transparent; color: #E3CCFF; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer">Relier à…</button>
+</div>
+</div>
+</sc-if>
+
+<div style="pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+<sc-for list="{{ legend }}" as="l" hint-placeholder-count="6"><span style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(5,13,25,0.7); border: 1px solid {{ l.border }}; font-size: 12px; color: {{ l.fg }}; backdrop-filter: blur(10px)"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ l.color }}; box-shadow: 0 0 8px {{ l.color }}"></span>{{ l.name }}<span style="color: #8FA9BC">{{ l.zone }}</span></span></sc-for>
+</div>
+<span style="font-size: 12px; color: #8FA9BC">Glisse pour tourner autour du cerveau · survole ou clique un neurone</span>
+</div>
+</section>
+
+<aside aria-label="Activité" style="flex: 0 1 320px; min-width: 260px; pointer-events: auto; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 20px; background: rgba(5,13,25,0.74); border: 1px solid rgba(110,220,255,0.16); border-top-color: rgba(34,230,255,0.45); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 24px 60px rgba(0,0,0,0.5); align-self: flex-start">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(34,230,255,0.06); border: 1px solid rgba(34,230,255,0.25)">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #A9C0D1">Aujourd'hui</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 34px; font-weight: 700; color: #22E6FF">{{ today }}</span>
+<span style="font-size: 12px; color: #A9C0D1">neurones créés</span>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 3px; height: 44px" aria-label="Fiches créées sur 14 jours">
+<sc-for list="{{ spark }}" as="s" hint-placeholder-count="14"><span style="width: 7px; height: {{ s.h }}; border-radius: 3px; background: {{ s.bg }}"></span></sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="padding: 10px 12px; border-radius: 12px; background: rgba(12,28,48,0.6); border: 1px solid rgba(110,220,255,0.12)"><span style="display: block; font-size: 12px; color: #A9C0D1">Série</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: #3DFFB5">{{ series }} jours</span></div>
+<div style="padding: 10px 12px; border-radius: 12px; background: rgba(12,28,48,0.6); border: 1px solid rgba(110,220,255,0.12)"><span style="display: block; font-size: 12px; color: #A9C0D1">Ce mois-ci</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: #C48DFF">{{ month }} fiches</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">Activité</span><span style="font-size: 12px; color: #A9C0D1">18 semaines</span></div>
+<div aria-label="Carte d'activité sur 18 semaines" style="display: grid; grid-template-rows: repeat(7, 11px); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px">
+<sc-for list="{{ heat }}" as="h" hint-placeholder-count="126"><span style="border-radius: 3px; background: {{ h.bg }}"></span></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">Sources</span>
+<sc-for list="{{ sources }}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+<span style="width: 62px; color: #CFE0EC">{{ s.label }}</span>
+<span style="flex: 1; height: 6px; border-radius: 99px; background: rgba(120,200,255,0.1); overflow: hidden; display: flex"><span style="width: {{ s.pct }}; background: {{ s.color }}; box-shadow: 0 0 8px {{ s.color }}"></span></span>
+<span style="width: 26px; text-align: right; font-family: 'JetBrains Mono', monospace; color: #A9C0D1">{{ s.count }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">Derniers neurones</span>
+<sc-for list="{{ recent }}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{ r.pick }}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(110,220,255,0.1); background: rgba(12,28,48,0.5); color: #E8F6FF; font: inherit; font-size: 13px; text-align: left; cursor: pointer"><span style="width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: {{ r.color }}; box-shadow: 0 0 8px {{ r.color }}"></span><span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.title }}</span><span style="font-size: 11px; color: #8FA9BC">{{ r.when }}</span></button>
+</sc-for>
+</div>
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px dashed rgba(196,141,255,0.55); color: #E3CCFF; text-decoration: none; font-size: 13px; font-weight: 600">{{ isolatedCta }}<span aria-hidden="true">→</span></a>
+</aside>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  pbBuild() {
+    const pbRng = (seed) => {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+    const rnd = pbRng(20261130);
+    const PAL = ['#22E6FF', '#B26BFF', '#3DFFB5', '#F06BFF', '#5B8CFF', '#FF6BC1', '#9C8BFF', '#7CFFE4'];
+    const ZONES = ['Frontal gauche', 'Frontal droit', 'Pariétal gauche', 'Pariétal droit', 'Temporal gauche', 'Temporal droit', 'Occipital gauche', 'Occipital droit'];
+    const TAGS = ['stratégie', 'process', 'clients', 'idées', 'outils', 'décisions', 'apprentissage', 'marque'];
+    const TEAMS = [
+      { id: 9, name: 'Produit', titles: ['Roadmap T1', 'Retours utilisateurs', 'Design system', "Parcours d'inscription", 'Priorisation RICE', 'Spécs export Markdown', 'Tests utilisateurs', 'Principes du cerveau 3D', 'Glossaire produit', 'Backlog idées', 'Critères de qualité', 'Décision : une équipe par membre'] },
+      { id: 3, name: 'Marketing', titles: ['Persona cliente type', 'Calendrier éditorial', 'Ton de la marque', 'Hooks Reels qui marchent', 'Newsletter mensuelle', 'Heure idéale de publication', 'Charte Instagram', 'Campagne de rentrée', 'Format carrousel', 'Objet de mail qui convertit', 'Partenariats créateurs', 'Bilan campagne été'] },
+      { id: 15, name: 'Ventes', titles: ['Script de découverte', 'Objections fréquentes', 'Grille tarifaire', 'Pipeline T4', 'Relance J+3', 'Démo type', 'Cas client Atelier', 'Argumentaire vs Notion', 'Onboarding client', "Signaux d'achat", 'Remises autorisées', 'Process de devis'] },
+      { id: 6, name: 'Contenu', titles: ['Idées de vidéos', 'Masterclass SEO (transcription)', "Plan d'article pilier", "Banque d'accroches", 'Checklist publication', 'Tournage en 1 jour', 'Montage court format', 'Guide de style', 'Sujets tendance', 'Interview fondatrice', 'Recyclage de contenu', 'Mots-clés prioritaires'] },
+      { id: 12, name: 'Finance', titles: ['Budget 2027', 'Prévisionnel de trésorerie', "Coûts d'API IA", 'Notes de frais', 'Facturation récurrente', 'Seuil de rentabilité', 'Fournisseurs', 'Suivi de TVA', 'Subventions possibles', 'Clôture mensuelle', 'Prix de revient', 'Politique de remboursement'] },
+      { id: 18, name: 'Opérations', titles: ["Process d'onboarding", "Outils de l'équipe", "Règles d'accès", 'Automatisations Make', 'Réunion hebdo', 'Gestion des congés', 'Sauvegardes', 'Checklist départ', 'Registre RGPD', 'Support niveau 1', 'Modèles de documents', 'Rituel de rétro'] }
+    ];
+    const HX = 0.47, RA = 0.52, RB = 0.6, RC = 0.95;
+    const inside = (x, y, z, k) => {
+      if (Math.abs(x) < 0.05 || y < -0.5) return false;
+      for (const s of [-1, 1]) {
+        const v = ((x - HX * s) / RA) ** 2 + (y / RB) ** 2 + (z / RC) ** 2;
+        if (v <= k) return true;
+      }
+      return false;
+    };
+    const zoneOf = (x, y, z) => {
+      const side = x < 0 ? 0 : 1;
+      const lobe = z > 0.32 ? 0 : (z < -0.42 ? 3 : (y >= -0.02 ? 1 : 2));
+      return lobe * 2 + side;
+    };
+    const sampleIn = (zone, k) => {
+      for (let a = 0; a < 9000; a++) {
+        const x = rnd() * 2 - 1, y = rnd() * 1.2 - 0.6, z = rnd() * 2 - 1;
+        if (inside(x, y, z, k) && zoneOf(x, y, z) === zone) return [x, y, z];
+      }
+      return [0, 0, 0];
+    };
+    const nodes = [];
+    TEAMS.forEach((t, ti) => {
+      t.zone = t.id % 8;
+      t.color = PAL[t.zone];
+      t.syn = PAL[t.zone ^ 1];
+      t.titles.forEach((title) => {
+        const p = sampleIn(t.zone, 0.68);
+        const g = nodes.length;
+        let day = Math.floor(Math.pow(rnd(), 1.7) * 126);
+        if (g < 12) day = g;
+        if (g >= 12 && g < 16) day = 0;
+        const r = rnd();
+        const src = r < 0.35 ? 0 : r < 0.6 ? 1 : r < 0.82 ? 2 : 3;
+        const tag = Math.floor(rnd() * 8);
+        const tags = [tag];
+        if (rnd() < 0.4) tags.push((tag + 1 + Math.floor(rnd() * 7)) % 8);
+        nodes.push({ x: p[0], y: p[1], z: p[2], team: ti, zone: t.zone, title, src, day, tag, tags, words: 40 + Math.floor(rnd() * 380), deg: 0, flash: 0, sx: 0, sy: 0, sp: 1, sz: 0 });
+      });
+    });
+    const edges = [];
+    const seen = {};
+    const near = (list, arr, i) => list.filter((j) => j !== i).sort((p, q) => {
+      const a = arr[p], b = arr[q], n = arr[i];
+      return ((a.x - n.x) ** 2 + (a.y - n.y) ** 2 + (a.z - n.z) ** 2) - ((b.x - n.x) ** 2 + (b.y - n.y) ** 2 + (b.z - n.z) ** 2);
+    });
+    const addTo = (list, a, b) => {
+      if (a === b) return;
+      const key = (list === edges ? 'r' : 'd') + (a < b ? a + '-' + b : b + '-' + a);
+      if (seen[key]) return;
+      seen[key] = 1;
+      list.push({ a, b, phase: rnd(), speed: 0.5 + rnd() * 0.9 });
+    };
+    TEAMS.forEach((t, ti) => {
+      const idx = [];
+      nodes.forEach((n, i) => { if (n.team === ti) idx.push(i); });
+      const iso = idx[idx.length - 1];
+      const live = idx.filter((i) => i !== iso);
+      live.forEach((i) => {
+        const others = near(live, nodes, i);
+        const k = 1 + (rnd() < 0.55 ? 1 : 0) + (rnd() < 0.2 ? 1 : 0);
+        for (let m = 0; m < k; m++) addTo(edges, i, others[m]);
+      });
+      for (let m = 0; m < 4; m++) addTo(edges, live[0], live[1 + Math.floor(rnd() * (live.length - 1))]);
+    });
+    const adj = nodes.map(() => []);
+    edges.forEach((e, ei) => { nodes[e.a].deg++; nodes[e.b].deg++; adj[e.a].push(ei); adj[e.b].push(ei); });
+    const decor = [];
+    const dedges = [];
+    for (let z = 0; z < 8; z++) {
+      const start = decor.length;
+      for (let n = 0; n < 13; n++) {
+        const p = sampleIn(z, 0.68);
+        decor.push({ x: p[0], y: p[1], z: p[2], zone: z, deg: 0, flash: 0, sx: 0, sy: 0, sp: 1, sz: 0 });
+      }
+      const list = [];
+      for (let i = start; i < decor.length; i++) list.push(i);
+      list.forEach((i) => {
+        const others = near(list, decor, i);
+        const k = 1 + (rnd() < 0.6 ? 1 : 0);
+        for (let m = 0; m < k; m++) addTo(dedges, i, others[m]);
+      });
+    }
+    dedges.forEach((e) => { decor[e.a].deg++; decor[e.b].deg++; });
+    const shell = [];
+    const pushPt = (x, y, z, nx, ny, nz, zone) => {
+      const L = Math.hypot(nx, ny, nz) || 1;
+      shell.push({ x, y, z, nx: nx / L, ny: ny / L, nz: nz / L, zone, sx: 0, sy: 0, sp: 1, sz: 0, rim: 0 });
+    };
+    const fold = (ux, uy, uz) => 1 + 0.055 * Math.sin(13 * ux + 4 * uz) * Math.cos(10 * uy + 6 * uz) + 0.03 * Math.sin(21 * uz + 7 * uy);
+    for (const s of [-1, 1]) {
+      for (let n = 0; n < 2000; n++) {
+        let ux = rnd() + rnd() + rnd() - 1.5, uy = rnd() + rnd() + rnd() - 1.5, uz = rnd() + rnd() + rnd() - 1.5;
+        const L = Math.hypot(ux, uy, uz) || 1;
+        ux /= L; uy /= L; uz /= L;
+        const f = fold(ux, uy, uz);
+        const x = HX * s + RA * f * ux, y = RB * f * uy, z = RC * f * uz;
+        if (Math.abs(x) < 0.04 || y < -0.5) continue;
+        if (((x + HX * s) / RA) ** 2 + (y / RB) ** 2 + (z / RC) ** 2 < 0.98) continue;
+        pushPt(x, y, z, (x - HX * s) / (RA * RA), y / (RB * RB), z / (RC * RC), zoneOf(x, y, z));
+      }
+      for (let n = 0; n < 420; n++) {
+        let ux = rnd() * 2 - 1, uy = rnd() * 2 - 1, uz = rnd() * 2 - 1;
+        const L = Math.hypot(ux, uy, uz) || 1;
+        ux /= L; uy /= L; uz /= L;
+        const f = 1 + 0.06 * Math.sin(18 * uy);
+        const cx = 0.21 * s, cy = -0.47, cz = -0.66;
+        const x = cx + 0.24 * f * ux, y = cy + 0.15 * f * uy, z = cz + 0.24 * f * uz;
+        if (inside(x, y, z, 1)) continue;
+        pushPt(x, y, z, ux, uy, uz, s < 0 ? 6 : 7);
+      }
+    }
+    for (let n = 0; n < 260; n++) {
+      const a = rnd() * Math.PI * 2, h = rnd();
+      const y = -0.42 - h * 0.5, z = -0.3 - h * 0.12;
+      const r = 0.095 - h * 0.02;
+      pushPt(Math.cos(a) * r, y, z + Math.sin(a) * r, Math.cos(a), 0, Math.sin(a), -1);
+    }
+    const sulci = [];
+    for (const s of [-1, 1]) {
+      for (let c = 0; c < 30; c++) {
+        let th = rnd() * Math.PI * 2, ph = (rnd() - 0.5) * Math.PI * 0.9;
+        let dth = (rnd() - 0.5) * 0.12, dph = (rnd() - 0.5) * 0.12;
+        const pts = [];
+        for (let k = 0; k < 26; k++) {
+          dth += (rnd() - 0.5) * 0.05; dph += (rnd() - 0.5) * 0.05;
+          th += dth; ph = Math.max(-1.3, Math.min(1.3, ph + dph));
+          const ux = Math.cos(ph) * Math.cos(th), uy = Math.sin(ph), uz = Math.cos(ph) * Math.sin(th);
+          const f = fold(ux, uy, uz) * 0.995;
+          const x = HX * s + RA * f * ux, y = RB * f * uy, z = RC * f * uz;
+          if (Math.abs(x) < 0.05 || y < -0.48) break;
+          if (((x + HX * s) / RA) ** 2 + (y / RB) ** 2 + (z / RC) ** 2 < 1) break;
+          pts.push({ x, y, z, nx: (x - HX * s) / (RA * RA), ny: y / (RB * RB), nz: z / (RC * RC), sx: 0, sy: 0, sp: 1, sz: 0 });
+        }
+        if (pts.length > 4) sulci.push({ pts, zone: zoneOf(pts[0].x, pts[0].y, pts[0].z) });
+      }
+    }
+    return { PAL, ZONES, TAGS, TEAMS, nodes, edges, adj, decor, dedges, shell, sulci };
+  }
+
+  pbData() {
+    if (!this.D) this.D = this.pbBuild();
+    return this.D;
+  }
+
+  st() {
+    const s = this.state || {};
+    return { view: s.view || 'admin', mode: s.mode || 'equipe', sel: s.sel === undefined ? null : s.sel };
+  }
+
+  visibleNode(n) {
+    return this.st().view === 'admin' || n.team === 1;
+  }
+
+  decorZone(z) {
+    const D = this.pbData();
+    if (this.st().view === 'membre') return z !== D.TEAMS[1].zone;
+    return !D.TEAMS.some((t) => t.zone === z);
+  }
+
+  colorOf(n) {
+    const D = this.pbData();
+    const mode = this.st().mode;
+    if (mode === 'unie') return '#22E6FF';
+    if (mode === 'tag') return D.PAL[n.tag];
+    return D.TEAMS[n.team].color;
+  }
+
+  synOf(n) {
+    const D = this.pbData();
+    const mode = this.st().mode;
+    if (mode === 'unie') return '#B26BFF';
+    if (mode === 'tag') return '#CFE9FF';
+    return D.TEAMS[n.team].syn;
+  }
+
+  componentWillUnmount() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.ro) this.ro.disconnect();
+  }
+
+  pbStart() {
+    if (this.started || !this.cv) return;
+    this.started = true;
+    const D = this.pbData();
+    const cv = this.cv;
+    this.ctx = cv.getContext('2d');
+    this.rotY = 1.35; this.rotX = -0.28; this.last = performance.now(); this.nextFire = 0; this.nextDecor = 0; this.pulses = []; this.hover = -1;
+    this.reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hex = (h, a) => { const v = parseInt(h.slice(1), 16); return 'rgba(' + ((v >> 16) & 255) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + a + ')'; };
+    this.hex = hex;
+    this.sprites = {};
+    D.PAL.concat(['#FFFFFF', '#9FB8CC', '#CFE9FF']).forEach((c) => {
+      const s = document.createElement('canvas'); s.width = s.height = 64;
+      const g = s.getContext('2d');
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, hex(c, 0.95)); gr.addColorStop(0.2, hex(c, 0.5)); gr.addColorStop(0.5, hex(c, 0.14)); gr.addColorStop(1, hex(c, 0));
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      this.sprites[c] = s;
+    });
+    const resize = () => {
+      const r = cv.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+      this.dpr = dpr; this.W = r.width; this.H = r.height;
+    };
+    resize();
+    if (window.ResizeObserver) { this.ro = new ResizeObserver(resize); this.ro.observe(cv); }
+    let drag = null;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointerdown', (e) => { const p = pos(e); drag = { x: p[0], y: p[1], moved: 0 }; this.idleUntil = performance.now() + 2500; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', (e) => {
+      const p = pos(e);
+      if (drag) {
+        const dx = p[0] - drag.x, dy = p[1] - drag.y;
+        drag.moved += Math.abs(dx) + Math.abs(dy);
+        this.rotY += dx * 0.008; this.rotX = Math.max(-1.2, Math.min(1.2, this.rotX + dy * 0.006));
+        drag.x = p[0]; drag.y = p[1]; this.idleUntil = performance.now() + 2500;
+      } else {
+        this.hover = this.pick(p[0], p[1]);
+        cv.style.cursor = this.hover >= 0 ? 'pointer' : 'grab';
+      }
+    });
+    const up = (e) => {
+      if (!drag) return;
+      const p = pos(e);
+      if (drag.moved < 5) { const i = this.pick(p[0], p[1]); this.setState({ sel: i >= 0 ? i : null }); if (i >= 0) this.fire(i, 3); }
+      drag = null; cv.style.cursor = 'grab';
+    };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', () => { drag = null; });
+    cv.addEventListener('pointerleave', () => { if (!drag) this.hover = -1; });
+    const loop = (t) => { this.frame(t); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  pick(x, y) {
+    const D = this.pbData();
+    let best = -1, bd = 16 * 16;
+    D.nodes.forEach((n, i) => {
+      if (!this.visibleNode(n)) return;
+      const d = (n.sx - x) ** 2 + (n.sy - y) ** 2;
+      if (d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+
+  fire(i, depth) {
+    const D = this.pbData();
+    D.nodes[i].flash = 1;
+    if (depth <= 0 || !this.pulses) return;
+    D.adj[i].forEach((ei) => {
+      const e = D.edges[ei];
+      const to = e.a === i ? e.b : e.a;
+      if (this.pulses.length < 70) this.pulses.push({ from: i, to, t: 0, depth: depth - 1 });
+    });
+  }
+
+  frame(now) {
+    const D = this.pbData();
+    const ctx = this.ctx, dpr = this.dpr || 1, W = this.W, H = this.H;
+    if (!ctx || !W || !H) return;
+    const dt = Math.min(50, now - this.last); this.last = now;
+    const st = this.st();
+    if (!this.reduced && !(this.idleUntil && now < this.idleUntil)) this.rotY += 0.00014 * dt;
+    let cx = W / 2, cy = H / 2, S = Math.min(W * 0.36, H * 0.5);
+    if (this.stage) {
+      const r = this.stage.getBoundingClientRect(), c = this.cv.getBoundingClientRect();
+      cx = r.left - c.left + r.width / 2; cy = r.top - c.top + r.height / 2 + 6;
+      S = Math.max(150, Math.min(r.width * 0.44, r.height * 0.62, 400));
+    }
+    const ca = Math.cos(this.rotY), sa = Math.sin(this.rotY), cb = Math.cos(this.rotX), sb = Math.sin(this.rotX);
+    const proj = (o) => {
+      const x1 = o.x * ca + o.z * sa, z1 = -o.x * sa + o.z * ca;
+      const y2 = o.y * cb - z1 * sb, z2 = o.y * sb + z1 * cb;
+      const p = 3.2 / (3.2 + z2);
+      o.sx = cx + x1 * S * p; o.sy = cy - y2 * S * p; o.sp = p; o.sz = z2;
+      if (o.nx !== undefined) {
+        const nz1 = -o.nx * sa + o.nz * ca;
+        const nz2 = o.ny * sb + nz1 * cb;
+        o.rim = 1 - Math.abs(nz2);
+      }
+    };
+    D.shell.forEach(proj); D.nodes.forEach(proj); D.decor.forEach(proj);
+    D.sulci.forEach((s) => s.pts.forEach(proj));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const halo = ctx.createRadialGradient(cx, cy, S * 0.1, cx, cy, S * 1.25);
+    halo.addColorStop(0, 'rgba(120,90,255,0.10)'); halo.addColorStop(0.5, 'rgba(34,230,255,0.05)'); halo.addColorStop(1, 'rgba(34,230,255,0)');
+    ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    const unie = st.mode === 'unie';
+    const ownZone = st.view === 'membre' ? D.TEAMS[1].zone : -2;
+    const zoneCol = (z) => (z < 0 ? '#9FB8CC' : unie ? '#22E6FF' : D.PAL[z]);
+    const zoneAlpha = (z) => (st.view === 'membre' ? (z === ownZone ? 1.25 : 0.55) : 1);
+    for (const d of D.shell) {
+      const depth = Math.max(0.25, Math.min(1, 1.05 - d.sz * 0.45));
+      const a = (0.05 + 0.55 * d.rim * d.rim * d.rim) * depth * zoneAlpha(d.zone);
+      ctx.fillStyle = this.hex(zoneCol(d.zone), Math.min(0.85, a));
+      const r = (1 + d.rim * 0.9) * d.sp;
+      ctx.fillRect(d.sx - r / 2, d.sy - r / 2, r, r);
+    }
+    ctx.lineWidth = 0.8;
+    for (const s of D.sulci) {
+      ctx.strokeStyle = this.hex(zoneCol(s.zone), 0.16 * zoneAlpha(s.zone));
+      ctx.beginPath();
+      s.pts.forEach((p, k) => { if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
+      ctx.stroke();
+    }
+    const t = now * 0.001;
+    for (const e of D.dedges) {
+      const a = D.decor[e.a], b = D.decor[e.b];
+      if (!this.decorZone(a.zone)) continue;
+      const col = zoneCol(a.zone), syn = unie ? '#B26BFF' : D.PAL[a.zone ^ 1];
+      ctx.strokeStyle = this.hex(syn, 0.16);
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      if (!this.reduced) {
+        const u = (t * 0.3 * e.speed + e.phase) % 1;
+        const sz = 5 * a.sp;
+        ctx.globalAlpha = 0.5;
+        ctx.drawImage(this.sprites[syn], a.sx + (b.sx - a.sx) * u - sz / 2, a.sy + (b.sy - a.sy) * u - sz / 2, sz, sz);
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (!this.reduced && now > this.nextDecor) {
+      const cand = D.decor.filter((n) => this.decorZone(n.zone));
+      if (cand.length) cand[Math.floor(Math.random() * cand.length)].flash = 1;
+      this.nextDecor = now + 180 + Math.random() * 360;
+    }
+    for (const n of D.decor) {
+      if (!this.decorZone(n.zone)) continue;
+      const col = zoneCol(n.zone);
+      const r = (1.8 + Math.sqrt(n.deg)) * n.sp;
+      const g = r * (6 + n.flash * 7);
+      ctx.globalAlpha = 0.42;
+      ctx.drawImage(this.sprites[col], n.sx - g / 2, n.sy - g / 2, g, g);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = this.hex('#FFFFFF', 0.25 + n.flash * 0.4);
+      ctx.beginPath(); ctx.arc(n.sx, n.sy, r * 0.45, 0, Math.PI * 2); ctx.fill();
+      n.flash *= Math.pow(0.93, dt / 16);
+    }
+    ctx.lineWidth = 1.1;
+    for (const e of D.edges) {
+      const a = D.nodes[e.a], b = D.nodes[e.b];
+      if (!this.visibleNode(a) || !this.visibleNode(b)) continue;
+      const syn = this.synOf(a);
+      const depth = Math.max(0.3, Math.min(1, 1.1 - (a.sz + b.sz) * 0.3));
+      ctx.strokeStyle = this.hex(syn, 0.42 * depth);
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      if (!this.reduced) {
+        const u = (t * 0.35 * e.speed + e.phase) % 1;
+        const px = a.sx + (b.sx - a.sx) * u, py = a.sy + (b.sy - a.sy) * u;
+        const sz = 8 * ((a.sp + b.sp) / 2);
+        ctx.globalAlpha = 0.95 * depth;
+        ctx.drawImage(this.sprites[syn] || this.sprites['#FFFFFF'], px - sz / 2, py - sz / 2, sz, sz);
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (!this.reduced && now > this.nextFire) {
+      const vis = [];
+      D.nodes.forEach((n, i) => { if (n.deg > 0 && this.visibleNode(n)) vis.push(i); });
+      if (vis.length) this.fire(vis[Math.floor(Math.random() * vis.length)], 2);
+      this.nextFire = now + 240 + Math.random() * 480;
+    }
+    const keep = [];
+    for (const p of this.pulses) {
+      p.t += dt * 0.0019;
+      const a = D.nodes[p.from], b = D.nodes[p.to];
+      if (!this.visibleNode(a) || !this.visibleNode(b)) continue;
+      if (p.t >= 1) { this.fire(p.to, p.depth); continue; }
+      const px = a.sx + (b.sx - a.sx) * p.t, py = a.sy + (b.sy - a.sy) * p.t;
+      const sz = 18 * a.sp;
+      ctx.drawImage(this.sprites['#FFFFFF'], px - sz / 2, py - sz / 2, sz, sz);
+      ctx.drawImage(this.sprites[this.synOf(a)] || this.sprites['#FFFFFF'], px - sz, py - sz, sz * 2, sz * 2);
+      keep.push(p);
+    }
+    this.pulses = keep;
+    const order = D.nodes.map((n, i) => i).filter((i) => this.visibleNode(D.nodes[i])).sort((i, j) => D.nodes[j].sz - D.nodes[i].sz);
+    for (const i of order) {
+      const n = D.nodes[i];
+      const col = this.colorOf(n);
+      const depth = Math.max(0.35, Math.min(1, 1.15 - n.sz * 0.5));
+      const breathe = this.reduced ? 1 : 1 + 0.08 * Math.sin(t * 1.6 + i);
+      const r = (2.8 + Math.sqrt(n.deg) * 1.7) * n.sp * breathe;
+      const g = r * (7 + n.flash * 9);
+      ctx.globalAlpha = depth;
+      ctx.drawImage(this.sprites[col], n.sx - g / 2, n.sy - g / 2, g, g);
+      ctx.globalAlpha = 1;
+      if (n.flash > 0.12) {
+        ctx.strokeStyle = this.hex(col, n.flash * 0.8);
+        ctx.lineWidth = 1;
+        const L = r * (3 + n.flash * 9);
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const ang = k * Math.PI / 3 + i;
+          ctx.moveTo(n.sx + Math.cos(ang) * r, n.sy + Math.sin(ang) * r);
+          ctx.lineTo(n.sx + Math.cos(ang) * L, n.sy + Math.sin(ang) * L);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = this.hex(col, 0.8 * depth);
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(n.sx, n.sy, r * 1.25, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = this.hex('#FFFFFF', (0.6 + n.flash * 0.4) * depth);
+      ctx.beginPath(); ctx.arc(n.sx, n.sy, r * 0.5, 0, Math.PI * 2); ctx.fill();
+      n.flash *= Math.pow(0.93, dt / 16);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const hi = this.hover >= 0 ? this.hover : st.sel;
+    if (hi !== null && hi >= 0 && this.visibleNode(D.nodes[hi])) {
+      const n = D.nodes[hi], col = this.colorOf(n);
+      const r = (2.8 + Math.sqrt(n.deg) * 1.7) * n.sp;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(n.sx, n.sy, r * 2.6 + 2 * Math.sin(t * 4), 0, Math.PI * 2); ctx.stroke();
+      if (this.hover >= 0) {
+        const l1 = n.title, l2 = D.TEAMS[n.team].name + ' · ' + n.deg + (n.deg > 1 ? ' synapses' : ' synapse');
+        ctx.font = '600 13px "Space Grotesk", sans-serif';
+        const w = Math.max(ctx.measureText(l1).width, 130) + 24;
+        let bx = n.sx + 16, by = n.sy - 52;
+        if (bx + w > W - 8) bx = n.sx - 16 - w;
+        if (by < 8) by = n.sy + 16;
+        ctx.fillStyle = 'rgba(5,13,25,0.9)'; ctx.strokeStyle = this.hex(col, 0.75); ctx.lineWidth = 1;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, w, 44, 10); else ctx.rect(bx, by, w, 44); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#E8F6FF'; ctx.fillText(l1, bx + 12, by + 19);
+        ctx.font = '500 12px Inter, sans-serif'; ctx.fillStyle = '#A9C0D1'; ctx.fillText(l2, bx + 12, by + 36);
+      }
+    }
+  }
+
+  renderVals() {
+    const D = this.pbData();
+    const st = this.st();
+    if (!this.setCanvasFn) {
+      this.setCanvasFn = (el) => { if (el && el !== this.cv) { this.cv = el; this.started = false; this.pbStart(); } };
+      this.setStageFn = (el) => { if (el) this.stage = el; };
+      this.closeFn = () => this.setState({ sel: null });
+    }
+    const admin = st.view === 'admin';
+    const vis = D.nodes.map((n, i) => ({ n, i })).filter((o) => admin || o.n.team === 1);
+    const visSet = {};
+    vis.forEach((o) => { visSet[o.i] = 1; });
+    const visEdges = D.edges.filter((e) => visSet[e.a] && visSet[e.b]);
+    const fiches = vis.length;
+    const words = vis.reduce((s, o) => s + o.n.words, 0);
+    const isolated = vis.filter((o) => o.n.deg === 0).length;
+    const health = Math.round(((fiches - isolated) / fiches) * 100);
+    const fmt = (v) => v.toLocaleString('fr-FR');
+    const kpis = [
+      { label: 'Fiches', value: fmt(fiches), color: '#E8F6FF' },
+      { label: 'Liens', value: fmt(visEdges.length), color: '#7FF0FF' },
+      { label: 'Mots', value: fmt(words), color: '#E8F6FF' },
+      { label: 'Jours', value: '128', color: '#C48DFF' }
+    ];
+    let rep;
+    if (admin) {
+      rep = D.TEAMS.map((t, ti) => ({ name: t.name, color: t.color, count: D.nodes.filter((n) => n.team === ti).length }));
+    } else {
+      rep = D.TAGS.map((name, k) => ({ name, color: D.PAL[k], count: vis.filter((o) => o.n.tags.indexOf(k) >= 0).length })).filter((r) => r.count > 0);
+    }
+    const perDay = {};
+    vis.forEach((o) => { perDay[o.n.day] = (perDay[o.n.day] || 0) + 1; });
+    let series = 0;
+    while (perDay[series]) series++;
+    const max14 = Math.max(1, ...Array.from({ length: 14 }, (_, k) => perDay[k] || 0));
+    const spark = Array.from({ length: 14 }, (_, k) => {
+      const d = 13 - k, c = perDay[d] || 0;
+      return { h: (4 + (c / max14) * 40) + 'px', bg: d === 0 ? '#22E6FF' : 'rgba(34,230,255,' + (0.22 + (c / max14) * 0.45) + ')' };
+    });
+    const levels = ['rgba(120,180,220,0.08)', 'rgba(178,107,255,0.35)', 'rgba(140,140,255,0.55)', 'rgba(34,230,255,0.75)', '#22E6FF'];
+    const heat = Array.from({ length: 126 }, (_, k) => ({ bg: levels[Math.min(4, perDay[125 - k] || 0)] }));
+    const month = vis.filter((o) => o.n.day < 30).length;
+    const SRC = [['Écrite', '#22E6FF'], ['Dictée', '#B26BFF'], ['Collée', '#3DFFB5'], ['Vidéo', '#F06BFF']];
+    const sources = SRC.map((s, k) => {
+      const c = vis.filter((o) => o.n.src === k).length;
+      return { label: s[0], color: s[1], count: c, pct: Math.round((c / fiches) * 100) + '%' };
+    });
+    const when = (d) => (d === 0 ? "aujourd'hui" : d === 1 ? 'hier' : 'il y a ' + d + ' j');
+    const recent = vis.slice().sort((a, b) => a.n.day - b.n.day || b.i - a.i).slice(0, 4).map((o) => ({
+      title: o.n.title, color: D.TEAMS[o.n.team].color, when: when(o.n.day), pick: () => { this.setState({ sel: o.i }); this.fire(o.i, 3); }
+    }));
+    const pill = (on) => ({ bg: on ? '#22E6FF' : 'transparent', fg: on ? '#021018' : '#CFE0EC', on: on ? 'true' : 'false' });
+    const views = [
+      Object.assign({ label: 'Vue admin', pick: () => this.setState({ view: 'admin', sel: null }) }, pill(admin)),
+      Object.assign({ label: 'Vue membre · Marketing', pick: () => this.setState({ view: 'membre', sel: null }) }, pill(!admin))
+    ];
+    const modes = [
+      Object.assign({ label: 'Par équipe', pick: () => this.setState({ mode: 'equipe' }) }, pill(st.mode === 'equipe')),
+      Object.assign({ label: 'Par tag', pick: () => this.setState({ mode: 'tag' }) }, pill(st.mode === 'tag')),
+      Object.assign({ label: 'Unie', pick: () => this.setState({ mode: 'unie' }) }, pill(st.mode === 'unie'))
+    ];
+    let legend;
+    if (admin) {
+      legend = D.TEAMS.map((tm) => ({ name: tm.name, zone: D.ZONES[tm.zone], color: tm.color, border: 'rgba(110,220,255,0.18)', fg: '#E8F6FF' }));
+    } else {
+      const mk = D.TEAMS[1];
+      legend = [
+        { name: 'Marketing · ta zone', zone: D.ZONES[mk.zone], color: mk.color, border: mk.color, fg: '#E8F6FF' },
+        { name: '7 autres lobes', zone: 'non accessibles', color: '#6F86A0', border: 'rgba(110,220,255,0.14)', fg: '#A9C0D1' }
+      ];
+    }
+    let sel = { title: '', team: '', color: '#22E6FF', syn: '#B26BFF', glow: 'transparent', chips: [], neigh: [], linksTitle: '' };
+    const hasSel = st.sel !== null && st.sel !== undefined && !!D.nodes[st.sel] && (admin || D.nodes[st.sel].team === 1);
+    if (hasSel) {
+      const n = D.nodes[st.sel];
+      const tm = D.TEAMS[n.team];
+      const neigh = D.adj[st.sel].map((ei) => { const e = D.edges[ei]; return D.nodes[e.a === st.sel ? e.b : e.a].title; });
+      sel = {
+        title: n.title, team: tm.name, color: tm.color, syn: tm.syn, glow: this.hex ? this.hex(tm.color, 0.28) : 'transparent',
+        chips: n.tags.map((k) => '#' + D.TAGS[k]).concat([SRC[n.src][0], n.words + ' mots', when(n.day)]),
+        neigh: neigh.slice(0, 5),
+        linksTitle: neigh.length ? neigh.length + (neigh.length > 1 ? ' synapses' : ' synapse') + ' vers :' : 'Neurone isolé : aucune synapse pour l’instant'
+      };
+    }
+    return {
+      setCanvas: this.setCanvasFn,
+      setStage: this.setStageFn,
+      closeSel: this.closeFn,
+      viewLabel: admin ? 'Vue admin · toute l’organisation' : 'Vue membre · équipe Marketing',
+      kpis,
+      health: health + '%',
+      healthDash: (health / 100) * 163.4 + ' 200',
+      healthText: health + ' % des fiches sont reliées',
+      isolatedText: isolated + (isolated > 1 ? ' fiches isolées' : ' fiche isolée'),
+      repTitle: admin ? 'Répartition par équipe' : 'Répartition par tag',
+      repCount: admin ? D.TEAMS.length + ' équipes' : rep.length + ' tags',
+      rep,
+      liveText: 'Actif · ' + fiches + ' neurones · ' + (admin ? D.TEAMS.length + ' lobes' : 'ta zone'),
+      views,
+      modes,
+      legend,
+      hasSel,
+      sel,
+      today: String(perDay[0] || 0),
+      spark,
+      series: String(series),
+      month: String(month),
+      heat,
+      sources,
+      recent,
+      isolatedCta: 'Relier ' + isolated + (isolated > 1 ? ' neurones isolés' : ' neurone isolé')
+    };
+  }
+}
+</script>
+</body>
+</html>

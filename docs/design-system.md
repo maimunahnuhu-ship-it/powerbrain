@@ -2,7 +2,7 @@
 
 > Étape 4 de la méthode. Ce document propose 3 directions visuelles (A, B, C), puis 3 mélanges (D, E, F).
 >
-> **Direction retenue : D — « Bioluminescence holographique »** (§ 6), avec un cerveau en forme de vrai cerveau et une zone par équipe. Les autres directions restent ici comme archive du choix. Prochaine étape : détailler D (couleurs, typo, espacements, arrondis, composants) dans ce même fichier.
+> **Direction retenue : D — « Bioluminescence holographique », version finale au § 7**, fixée par la maquette validée [maquette-dashboard.html](maquette-dashboard.html). **En cas de différence, le § 7 et la maquette l'emportent sur tout le reste de ce fichier.** Les §§ 0 à 6 restent ici comme archive du choix.
 > Il s'appuie sur [brief.md](brief.md), [ecrans.md](ecrans.md) et [modele.md](modele.md). Aucun code de l'application n'est écrit à cette étape.
 
 ## 0. Ce qui est commun aux 3 directions
@@ -466,3 +466,166 @@ Mêmes calculs qu'au § 4. Le pire cas teste ici le halo le plus défavorable pa
 | Cerveau | méduses irisées | cristaux vivants dans l'eau | cristaux bioluminescents et prismatiques |
 | Impression « waouh » | très forte | forte, plus sobre | très forte |
 | Risque | beaucoup d'effets à doser | moins de couleurs vives | la plus riche, donc la plus longue à réaliser |
+
+---
+
+## 7. Direction D finale — maquette validée
+
+> **Référence :** [maquette-dashboard.html](maquette-dashboard.html), faite sur Claude Design et validée par Maimunah. Ce fichier est la source de vérité visuelle : **on ne le modifie pas**. Cette section en relève les valeurs. Le fichier dépend du moteur de Claude Design (`support.js`, balises `x-dc`) : il ne s'ouvre pas tel quel dans un navigateur, et l'application refera ces écrans en Next.js.
+>
+> Les données de la maquette (« Studio Nova », 6 équipes, 72 fiches, « Créé le 25 juillet 2026 », « 128 jours ») sont des **exemples**. Dans l'application, tout est calculé depuis la base. Le bouton « Vue admin / Vue membre · Marketing » sert seulement à la démonstration : dans l'application, la vue dépend du rôle de la personne connectée.
+
+### 7.1 Identité
+
+- **Logo :** un cerveau vu de face. L'hémisphère gauche est fait de **plis** (contour et sillons violets `#C48DFF`, remplissage `rgba(178,107,255,0.14)`). L'hémisphère droit est fait de **circuits** (contour et pistes cyan `#22E6FF`, remplissage `rgba(34,230,255,0.12)`, terminaisons rondes en `#3DFFB5` et `#22E6FF`). Une lueur cyan entoure le tout (`drop-shadow 0 0 7px rgba(34,230,255,0.55)`). Taille dans l'en-tête : 46 px.
+- **Nom :** `POWERBRAIN` en Orbitron 900, 22 px, espacement des lettres 0,14 em. « POWER » en `#E8F6FF` ; « BRAIN » en cyan `#22E6FF`, avec une lueur (`text-shadow 0 0 14px rgba(34,230,255,0.7)`).
+- **Sous-titre :** `SYSTÈME NEURONAL DE SAVOIR`, en JetBrains Mono 10 px, espacement 0,32 em, couleur `#9DB6C9`.
+
+### 7.2 Polices (Google Fonts)
+
+| Rôle | Police | Graisses | Exemples d'usage |
+|---|---|---|---|
+| Titres et identité | **Orbitron** | 500 / 700 / 900 | nom POWERBRAIN, « CERVEAU DE … », initiales de l'avatar |
+| Titres de blocs | **Space Grotesk** | 500 / 600 / 700 | « Activité », « Sources », titre de la carte d'un neurone, bulle de survol |
+| Texte | **Inter** | 400 / 500 / 600 | tout le texte courant, les boutons, les libellés |
+| Chiffres et étiquettes techniques | **JetBrains Mono** | 500 / 700 | compteurs, sous-titre du logo, étiquettes en capitales, raccourci « Ctrl K » |
+
+### 7.3 Couleurs de l'interface
+
+| Nom | Valeur | Rôle |
+|---|---|---|
+| Fond | `#02060D` | fond de l'écran |
+| Lueur de fond | dégradé radial `rgba(120,90,255,0.10)`, au centre | lumière violette derrière le cerveau |
+| Grille | lignes `rgba(120,200,255,0.035)`, tous les 48 px | grille holographique de fond |
+| En-tête | `rgba(3,9,18,0.72)`, flou de 12 px, bordure basse `rgba(110,220,255,0.12)` | barre du haut |
+| Panneau | `rgba(5,13,25,0.74)`, flou de 16 px | panneaux gauche et droit (rendu effectif `#040B16`) |
+| Bord de panneau | `rgba(110,220,255,0.16)` ; bord haut violet `rgba(196,141,255,0.45)` (gauche) ou cyan `rgba(34,230,255,0.45)` (droit) | contour des panneaux |
+| Ombre de panneau | `inset 0 1px 0 rgba(255,255,255,0.05)`, `0 24px 60px rgba(0,0,0,0.5)` | reflet en haut et profondeur |
+| Tuile | `rgba(12,28,48,0.6)`, bordure `rgba(110,220,255,0.12)` | cases de chiffres |
+| Pastille de verre | `rgba(5,13,25,0.7)`, flou de 10 px | légende, sélecteurs, pastille « Actif » |
+| Carte d'un neurone | `rgba(5,13,25,0.84)`, bordure et halo de la couleur du lobe | carte ouverte au clic |
+| Texte | `#E8F6FF` | texte principal, chiffres |
+| Texte 2 | `#A9C0D1` | libellés, dates |
+| Texte 3 | `#CFE0EC` | légendes, étiquettes de tags |
+| Étiquette | `#9DB6C9` | sous-titre du logo |
+| Aide | `#8FA9BC` | textes d'aide, nom de zone, raccourcis |
+| Placeholder | `#7E97AB` | texte d'exemple dans les champs |
+| Lien | `#7FF0FF` (survol `#C48DFF`) | liens, nombre de liens, étiquette de vue |
+| Cyan (accent) | `#22E6FF` | bouton principal, chiffre du jour, BRAIN |
+| Violet | `#C48DFF` | chiffre « Jours », « Ce mois-ci », bouton secondaire |
+| Violet clair | `#E3CCFF` | texte des boutons violets |
+| Vert | `#3DFFB5` | santé du cerveau, série de jours, pastille « Actif » |
+| Vert texte | `#8FE8C4` | texte « n fiches isolées » |
+| Texte sur cyan | `#021018` | texte du bouton principal |
+
+### 7.4 Palette des 8 lobes
+
+Chaque lobe a **sa couleur fixe**, qu'une équipe y soit ou non. La zone d'une équipe = `Id_Equipe` modulo 8. À l'intérieur d'une zone, les neurones prennent la couleur du lobe, et les synapses la **couleur associée** : paires 0↔1, 2↔3, 4↔5, 6↔7 (`zone XOR 1`).
+
+| Zone | Nom du lobe | Couleur des neurones | Couleur des synapses |
+|---|---|---|---|
+| 0 | Frontal gauche | `#22E6FF` | `#B26BFF` |
+| 1 | Frontal droit | `#B26BFF` | `#22E6FF` |
+| 2 | Pariétal gauche | `#3DFFB5` | `#F06BFF` |
+| 3 | Pariétal droit | `#F06BFF` | `#3DFFB5` |
+| 4 | Temporal gauche | `#5B8CFF` | `#FF6BC1` |
+| 5 | Temporal droit | `#FF6BC1` | `#5B8CFF` |
+| 6 | Occipital gauche (et moitié gauche du cervelet) | `#9C8BFF` | `#7CFFE4` |
+| 7 | Occipital droit (et moitié droite du cervelet) | `#7CFFE4` | `#9C8BFF` |
+| — | Tronc cérébral (n'appartient à aucune zone) | `#9FB8CC` | — |
+
+**Couleurs des sources** (panneau Sources) : main (« Écrite ») `#22E6FF`, dictée `#B26BFF`, collé (« Collée ») `#3DFFB5`, vidéo `#F06BFF`.
+
+**Carte d'activité, 5 niveaux :** 0 fiche `rgba(120,180,220,0.08)`, 1 fiche `rgba(178,107,255,0.35)`, 2 fiches `rgba(140,140,255,0.55)`, 3 fiches `rgba(34,230,255,0.75)`, 4 fiches ou plus `#22E6FF`.
+
+### 7.5 Espacements et arrondis
+
+| Élément | Valeur |
+|---|---|
+| Marges de la page | 20 px en haut, 24 px sur les côtés et en bas |
+| Espace entre panneaux | 20 px |
+| Intérieur d'un panneau | 20 px de marge, 16 px entre les blocs |
+| Espace entre tuiles | 10 px |
+| Arrondis | panneau 20 px · carte d'un neurone 18 px · tuile 14 px · bouton et champ 12 px · petit bouton et ligne de liste 10 px · pastille 999 px |
+| Largeurs | panneau gauche 300 px (minimum 260), panneau droit 320 px (minimum 260), carte d'un neurone 420 px au maximum |
+| Zones cliquables | 44 px de haut au minimum pour les boutons principaux, 36 à 40 px pour les boutons de pastille et les lignes de liste |
+
+### 7.6 Composants
+
+- **En-tête :** logo, nom et sous-titre ; nom de l'organisation dans une pastille (bordure `rgba(110,220,255,0.22)`, texte `#B9CEDD`) ; champ de recherche ; bouton **Dicter** ; bouton **+ Nouvelle fiche** ; avatar.
+- **Champ de recherche :** fond `rgba(8,20,36,0.7)`, bordure `rgba(110,220,255,0.2)`, arrondi 12 px, loupe `#7FF0FF`. Placeholder : « Rechercher une fiche, un tag, un contenu… ». Raccourci affiché : « Ctrl K ».
+- **Bouton principal :** fond `#22E6FF`, texte `#021018` en 700, arrondi 12 px, halo `0 0 24px rgba(34,230,255,0.45)`.
+- **Bouton secondaire (violet) :** fond `rgba(178,107,255,0.12)`, bordure `rgba(196,141,255,0.5)`, texte `#E3CCFF` en 600 (exemples : « Dicter », « Relier à… »).
+- **Avatar :** rond de 40 px, fond `#1A0F33`, bordure 2 px `#B26BFF`, initiales en Orbitron 700 12 px `#E3CCFF`.
+- **Tuile de chiffre :** valeur en JetBrains Mono 700 24 px, libellé en Inter 12 px `#A9C0D1`.
+- **Santé du cerveau :** anneau de 64 px (piste `rgba(61,255,181,0.15)`, arc `#3DFFB5`, épaisseur 6), pourcentage au centre. À côté : « x % des fiches sont reliées » et « n fiches isolées » (`#8FE8C4`). Le tout dans un bloc `rgba(61,255,181,0.06)`, bordure `rgba(61,255,181,0.22)`.
+- **Barre de répartition :** une barre de 8 px coupée en segments de la couleur de chaque élément (lueur de 10 px), puis une liste en 2 colonnes : point de couleur, nom, nombre.
+- **Sélecteurs en pastille :** un groupe de boutons dans une pastille de verre ; le bouton actif est plein cyan avec un texte `#021018`.
+- **Pastille « Actif » :** point vert lumineux, puis « Actif · N neurones · K lobes » (admin) ou « Actif · N neurones · ta zone » (membre).
+- **Légende :** une pastille par équipe : point de couleur, nom de l'équipe, nom du lobe en `#8FA9BC`.
+- **Bulle de survol** (dessinée sur le cerveau) : fond `rgba(5,13,25,0.9)`, bordure de la couleur du lobe, arrondi 10 px ; titre en Space Grotesk 600 13 px, puis « Équipe · n synapses » en Inter 12 px.
+- **Carte d'un neurone** (au clic) : « NEURONE · Équipe » en capitales, couleur du lobe ; titre en Space Grotesk 700 20 px ; étiquettes (#tags, source, nombre de mots, date) ; « n synapses vers : » et la liste des fiches reliées (5 au maximum), chacune précédée d'un petit trait de la couleur des synapses ; boutons **Ouvrir la fiche** (principal) et **Relier à…** (secondaire) ; bouton ✕ de 44 px pour fermer. Pour une fiche sans lien : « Neurone isolé : aucune synapse pour l'instant ».
+- **Bloc « Aujourd'hui » :** chiffre du jour en cyan, 34 px, et un mini-histogramme des 14 derniers jours (barres de 7 px ; la barre d'aujourd'hui en cyan plein).
+- **Lien d'action en pointillés :** bordure `1px dashed rgba(196,141,255,0.55)`, texte `#E3CCFF`. Exemple : « Relier n neurones isolés → ».
+
+### 7.7 Rendu du cerveau
+
+**Technique.** La maquette dessine le cerveau en **Canvas 2D**, avec sa propre projection 3D en perspective et un mélange additif des couleurs (`lighter`). Elle n'utilise pas de bibliothèque 3D. Toutes les formes sont générées par le code, à partir d'un générateur aléatoire à graine fixe : le cerveau a donc **toujours la même forme**.
+
+**Forme :**
+- **2 hémisphères :** deux ellipsoïdes, avec une **fissure** au milieu (pas de point près de x = 0).
+- **Coque :** environ 2 000 points par hémisphère, déformés par des ondulations pour imiter les circonvolutions. **Contour hologramme :** chaque point brille d'autant plus qu'il est vu de profil (effet de bord) ; les bords sont donc plus lumineux que le centre. Chaque point prend la couleur de son lobe.
+- **Plis (sulci) :** 30 filaments par hémisphère qui serpentent sur la surface, de la couleur du lobe, à 16 % d'opacité.
+- **Cervelet :** deux petits ellipsoïdes à l'arrière et en bas, rattachés aux zones 6 et 7.
+- **Tronc cérébral :** un cylindre sous le cerveau, en `#9FB8CC`, hors zone.
+- **8 lobes :** chaque hémisphère est découpé en frontal, pariétal, temporal et occipital ; zone = lobe × 2 + côté (0 = gauche, 1 = droit).
+
+**Neurones :**
+- **Vraies fiches :** un halo de la couleur du lobe, un anneau fin et un cœur blanc. Taille : `2,8 + √(nombre de liens) × 1,7` (× la perspective). Ils **respirent** (±8 %).
+- **Neurones décoratifs :** 13 par lobe, reliés entre eux par des synapses décoratives, plus petits et plus discrets (42 % d'opacité). Ils sont générés par le code, **sans aucune donnée de la base**, et ne sont ni survolables ni cliquables.
+- **Vue admin :** les zones des équipes contiennent les vraies fiches ; les lobes sans équipe contiennent les neurones décoratifs.
+- **Vue membre :** tout le cerveau est en couleur. Sa zone est **plus lumineuse** (coque à 125 % contre 55 % pour les autres) et contient ses vraies fiches, cliquables. Les 7 autres lobes sont **décoratifs**. Les 8 lobes ont toujours leur couleur et des neurones : rien ne révèle les autres équipes, pas même leur nombre.
+
+**Couleurs selon le mode (sélecteur « Par équipe / Par tag / Unie ») :**
+
+| Mode | Neurones | Synapses | Coque et plis |
+|---|---|---|---|
+| Par équipe | couleur du lobe | couleur associée (paire) | couleur du lobe |
+| Par tag | couleur du tag (8 couleurs de la palette) | `#CFE9FF` | couleur du lobe (les zones restent visibles) |
+| Unie | `#22E6FF` | `#B26BFF` | `#22E6FF` |
+
+**Animations :**
+- **Rotation lente automatique** (un tour en 45 s environ). Elle s'arrête 2,5 s après chaque interaction, puis reprend.
+- **Tourner à la souris :** glisser pour tourner (horizontal libre, vertical limité à ±69°).
+- **Neurotransmetteurs :** une particule lumineuse voyage en continu sur chaque synapse, à vitesse variable.
+- **Décharges en étoile :** un neurone relié s'allume au hasard (toutes les 0,24 à 0,72 s) : flash et étoile à 6 branches. L'influx se propage aux voisins sur 2 sauts (environ 0,5 s par saut). 70 influx au maximum en même temps.
+- **Décharges décoratives :** dans les lobes décoratifs, un neurone s'allume au hasard toutes les 0,18 à 0,54 s.
+- **Survol :** anneau pulsant autour du neurone, et bulle avec le titre.
+- **Clic :** le neurone s'allume, son influx part sur 3 sauts, et la carte de la fiche s'ouvre.
+- **Mouvement réduit** (`prefers-reduced-motion`) : pas de rotation automatique, pas de particules, pas de respiration ni de décharges. Le cerveau reste affiché et on peut toujours le tourner à la main.
+
+### 7.8 Lisibilité calculée (valeurs de la maquette)
+
+Ratios WCAG. Le pire cas place le verre sur un halo lumineux (couleur de lobe à 40 % sur le fond), avec la couleur de halo la plus défavorable.
+
+| Texte | Valeur | Panneau | Panneau, pire cas | Tuile | Pastille, pire cas | Carte, pire cas |
+|---|---|---|---|---|---|---|
+| Texte | `#E8F6FF` | 17,9 | 14,4 | 16,6 | 13,8 | 15,8 |
+| Texte 2 | `#A9C0D1` | 10,5 | 8,4 | 9,7 | 8,1 | 9,2 |
+| Aide | `#8FA9BC` | 8,0 | 6,5 | 7,5 | 6,2 | 7,1 |
+| Placeholder | `#7E97AB` | 6,5 | 5,2 | 6,0 | 5,0 | 5,7 |
+| Lien | `#7FF0FF` | 14,8 | 11,9 | 13,8 | 11,4 | 13,1 |
+| Violet | `#C48DFF` | 8,1 | 6,5 | 7,5 | 6,2 | 7,1 |
+| Vert | `#3DFFB5` | 15,2 | 12,2 | 14,1 | 11,7 | 13,4 |
+
+- Bouton principal (`#021018` sur `#22E6FF`) : 12,7. Bouton violet (`#E3CCFF`) : 11,9.
+- Couleurs des lobes sur le fond : de 6,2 (`#B26BFF`) à 16,7 (`#7CFFE4`), toutes au-dessus de 3:1.
+- **Point à corriger dans l'application** (la maquette n'est pas modifiée) : la phrase d'aide « Glisse pour tourner autour du cerveau… » est posée directement sur le cerveau, sans fond. Au-dessus d'un halo cyan, son contraste tombe à 3,0:1 (sous le seuil de 4,5:1). Dans l'application, elle aura une pastille de verre, comme la légende.
+
+### 7.9 Ce que la maquette change par rapport au § 6
+
+- Le fond passe de `#050B14` à `#02060D`, avec une grille de 48 px.
+- La palette des 8 couleurs devient celle des lobes (§ 7.4) : une couleur fixe par lobe, avec des synapses de la couleur associée.
+- Les polices deviennent Orbitron, Space Grotesk, Inter et JetBrains Mono (Sora et Space Mono sont abandonnées).
+- Les décharges sont plus fréquentes et en étoile à 6 branches.
+- Vue membre : tout le cerveau est coloré, et les 7 autres lobes sont décoratifs (il n'y a plus de silhouette éteinte).
