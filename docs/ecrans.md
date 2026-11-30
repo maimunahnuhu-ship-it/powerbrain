@@ -10,28 +10,44 @@
 | Profil | Qui c'est | Écrans accessibles |
 |---|---|---|
 | **Visiteur** | Pas connecté | Connexion, Inscription |
-| **Connecté sans organisation** | Compte créé, `Utilisateurs.ID_Organisations` vide | Créer mon organisation |
+| **Connecté sans organisation** | Compte créé, `Utilisateurs.ID_Organisations` vide | Bienvenue (créer mon organisation) |
 | **Membre** | `Role` = `membre`, avec une organisation et une équipe | Tous les écrans de l'application sauf l'administration |
 | **Admin** | `Role` = `admin` | Tous les écrans |
 
 - Un visiteur qui ouvre une page de l'application est renvoyé vers **Connexion** [V2].
-- Une personne connectée sans organisation est toujours renvoyée vers **Créer mon organisation**, quelle que soit la page demandée.
-- Un membre qui ouvre une page d'administration est renvoyé vers **Fiches**. Le front cache aussi les boutons interdits, mais c'est la RLS qui protège réellement les données.
+- Une personne connectée sans organisation est toujours renvoyée vers **Bienvenue**, quelle que soit la page demandée.
+- Un membre qui ouvre une page d'administration est renvoyé vers le **Dashboard**. Le front cache aussi les boutons interdits, mais c'est la RLS qui protège réellement les données.
+- Après la connexion, on arrive sur le **Dashboard** (`/dashboard`).
 
-### Barre de navigation (tous les écrans de l'application)
+### Nom affiché d'une personne
+
+`Utilisateurs.Prénom` + `Utilisateurs.Nom` (et `Avatar`) s'ils sont remplis ; sinon, l'e-mail (`Utilisateurs.Mail`). Cette règle vaut partout : auteur d'une fiche, liste des membres, barre de navigation.
+
+### Barre de navigation (en haut, sur tous les écrans de l'application)
 
 Visible pour les membres et les admins :
 
+- **Dashboard** → `/dashboard`
 - **Fiches** → `/fiches`
-- **Cerveau** → `/cerveau`
 - **Exporter** → `/export`
-- **Nouvelle fiche** (bouton mis en avant) → `/fiches/nouvelle`
+- **+ Nouvelle fiche** (bouton mis en avant) → `/fiches/nouvelle`
 - **Équipes** et **Membres** → `/admin/equipes`, `/admin/membres` (admin seulement)
-- Nom de l'organisation (`Organisations.Nom`), adresse e-mail de la personne connectée (`Utilisateurs.Mail`), et **Se déconnecter** → `/connexion` [V2]
+- Nom de l'organisation (`Organisations.Nom`)
+- Nom affiché et avatar de la personne connectée → **Mon profil** (`/profil`), et **Se déconnecter** → `/connexion` [V2]
+
+Le cerveau n'a pas d'entrée à lui dans la barre : il est au centre du Dashboard, et le bouton **Agrandir** l'ouvre en plein écran (`/cerveau`).
+
+### Barre latérale des fiches (sur `/fiches`, `/fiches/nouvelle`, `/fiches/[id]`, `/fiches/[id]/modifier`)
+
+- La liste des fiches visibles, rangées **par tag** dans des menus dépliables (un menu par tag, à partir de `Fiches.Tags`).
+- Une fiche qui a plusieurs tags apparaît sous chacun de ses tags. Les fiches sans tag sont rangées sous **« Sans tag »**.
+- Pour l'admin, un premier niveau **par équipe** (`Equipes.Nom`), puis par tag à l'intérieur de chaque équipe.
+- Un clic sur une fiche l'ouvre (`/fiches/[id]`). La fiche ouverte est mise en évidence.
+- **Pas de sous-fiches** : le modèle n'a pas de hiérarchie. Les fiches liées s'affichent dans le détail de la fiche (E8), pas dans la barre latérale.
 
 ### Fiches visibles
 
-Partout dans l'application (liste, recherche, cerveau, export, suggestions) :
+Partout dans l'application (dashboard, cerveau, liste, recherche, barre latérale, export, suggestions) :
 
 - un **membre** voit les fiches de son équipe : `Fiches.ID_Equipe` = `Utilisateurs.ID_Equipe` ;
 - un **admin** voit toutes les fiches des équipes de son organisation : `Fiches.ID_Equipe` → `Equipes.id_Organisations` = `Utilisateurs.ID_Organisations`.
@@ -41,6 +57,20 @@ Partout dans l'application (liste, recherche, cerveau, export, suggestions) :
 - **Tag** : pour tout le monde.
 - **Équipe** : pour l'admin seulement. Un membre n'a qu'une équipe, le filtre ne lui servirait à rien.
 
+### Couleurs du cerveau (préférence d'affichage)
+
+Un sélecteur sur le Dashboard (E4) et sur le cerveau plein écran (E5), avec 3 modes :
+
+- **Couleur unie** : tous les points ont la même couleur ;
+- **Une couleur par équipe** : selon `Fiches.ID_Equipe` (utile surtout à l'admin : un membre ne voit qu'une équipe) ;
+- **Une couleur par tag** : selon les `Tags` de la fiche.
+
+Ce choix est une **préférence d'affichage enregistrée dans le navigateur, pas dans la base**. Il est partagé entre le Dashboard et `/cerveau`, et il est conservé quand on revient sur l'application avec le même navigateur.
+
+### Chiffres calculés
+
+Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des points…) sont **calculés à l'affichage** à partir des tables `Fiches`, `Liens`, `Equipes` et `Utilisateurs`. **Aucun n'est stocké** dans la base.
+
 ---
 
 ## 1. Liste des écrans
@@ -49,17 +79,17 @@ Partout dans l'application (liste, recherche, cerveau, export, suggestions) :
 |---|---|---|---|---|
 | E1 | Connexion | `/connexion` | Visiteur | V2 |
 | E2 | Inscription | `/inscription` | Visiteur | V1 |
-| E3 | Créer mon organisation | `/bienvenue` | Connecté sans organisation | V1 |
-| E4 | Fiches (liste et recherche) | `/fiches` | Membre, admin | M8, A3 |
-| E5 | Nouvelle fiche | `/fiches/nouvelle` | Membre, admin | M1, M2, M3, A4 |
-| E6 | Fiche (détail, liens, suggestions) | `/fiches/[id]` | Membre, admin | M5, M6, M7, A5, A6 |
-| E7 | Modifier une fiche | `/fiches/[id]/modifier` | Membre, admin | M4 |
-| E8 | Cerveau 3D | `/cerveau` | Membre, admin | M9 |
-| E9 | Exporter | `/export` | Membre, admin | M10 |
-| E10 | Équipes | `/admin/equipes` | Admin | A1 |
-| E11 | Membres | `/admin/membres` | Admin | A2 |
-
-Après la connexion, on arrive sur **Fiches** (`/fiches`).
+| E3 | Bienvenue (créer mon organisation) | `/bienvenue` | Connecté sans organisation | V1 |
+| E4 | **Dashboard** (écran principal, avec le cerveau 3D) | `/dashboard` | Membre, admin | M9, A3 (et voir § 5) |
+| E5 | Cerveau plein écran | `/cerveau` | Membre, admin | M9 |
+| E6 | Fiches (liste et recherche) | `/fiches` | Membre, admin | M8, A3 |
+| E7 | Nouvelle fiche | `/fiches/nouvelle` | Membre, admin | M1, M2, M3, A4 |
+| E8 | Fiche (détail, liens, suggestions) | `/fiches/[id]` | Membre, admin | M5, M6, M7, A5, A6 |
+| E9 | Modifier une fiche | `/fiches/[id]/modifier` | Membre, admin | M4 |
+| E10 | Exporter | `/export` | Membre, admin | M10 |
+| E11 | Équipes | `/admin/equipes` | Admin | A1 |
+| E12 | Membres | `/admin/membres` | Admin | A2 |
+| E13 | Mon profil | `/profil` | Membre, admin | (voir § 5) |
 
 ---
 
@@ -74,71 +104,132 @@ Après la connexion, on arrive sur **Fiches** (`/fiches`).
 - un formulaire : e-mail, mot de passe.
 
 **On peut :**
-- **Se connecter** : avec de bons identifiants, on va vers `/fiches` (ou vers `/bienvenue` si le compte n'a pas encore d'organisation) ; avec de mauvais identifiants, un message clair s'affiche et on reste sur la page [V2] ;
+- **Se connecter** : avec de bons identifiants, on va vers `/dashboard` (ou vers `/bienvenue` si le compte n'a pas encore d'organisation) ; avec de mauvais identifiants, un message clair s'affiche et on reste sur la page [V2] ;
 - cliquer sur **Créer un compte**.
 
-**Vers :** E2 Inscription, E4 Fiches, E3 Créer mon organisation.
+**Vers :** E2 Inscription, E4 Dashboard, E3 Bienvenue.
 
 ### E2. Inscription — `/inscription`
 
 **Accès :** visiteur.
 
-**On voit :** un formulaire : e-mail, mot de passe.
+**On voit :** un formulaire :
+- e-mail et mot de passe (obligatoires) ;
+- prénom, nom et avatar (facultatifs, modifiables plus tard dans **Mon profil**).
 
 **On peut :**
-- **Créer mon compte** : crée le compte de connexion (`auth.users`) et le profil `Utilisateurs` (`ID_Utilisateurs` = id du compte, `Mail`, `Role` = `membre` par défaut, `created_at`). On va ensuite vers `/bienvenue` ;
+- **Créer mon compte** : crée le compte de connexion (`auth.users`) et le profil `Utilisateurs` (`ID_Utilisateurs` = id du compte, `Mail`, `Prénom`, `Nom`, `Avatar` s'ils sont remplis, `Role` = `membre` par défaut, `created_at`). On va ensuite vers `/bienvenue` ;
 - si l'e-mail est déjà utilisé, un message le dit et aucun compte n'est créé [V1] ;
 - cliquer sur **J'ai déjà un compte**.
 
-**Vers :** E1 Connexion, E3 Créer mon organisation.
+**Vers :** E1 Connexion, E3 Bienvenue.
 
-### E3. Créer mon organisation — `/bienvenue`
+### E3. Bienvenue (créer mon organisation) — `/bienvenue`
 
 **Accès :** personne connectée dont `Utilisateurs.ID_Organisations` est vide. Ça couvre deux cas : quelqu'un qui vient de s'inscrire, et quelqu'un qui s'est inscrit mais qu'aucun admin n'a encore ajouté.
 
 **On voit :**
-- un message d'accueil ;
+- un message d'accueil avec le nom affiché de la personne ;
 - une explication : « Si un admin doit t'ajouter à son organisation, donne-lui ton e-mail ; sinon, crée ton organisation » ;
 - l'e-mail de la personne (`Utilisateurs.Mail`) ;
-- un formulaire : nom de l'organisation.
+- un champ **« Nom de ton organisation »** (facultatif : « Mon organisation » s'il est vide).
 
 **On peut :**
 - **Créer mon organisation**. En une seule action :
-  - crée la ligne `Organisations` (`Nom`) ;
-  - crée la première équipe dans `Equipes` (`Nom`, `id_Organisations`) ;
-  - met à jour le profil `Utilisateurs` : `ID_Organisations`, `ID_Equipe` = la première équipe, `Role` = `admin` [V1].
+  - crée la ligne `Organisations` (`Nom` = le nom saisi, ou « Mon organisation ») ;
+  - crée la première équipe dans `Equipes` (`Nom` = « Mon équipe », `id_Organisations`), renommable ensuite par l'admin ;
+  - met à jour le profil `Utilisateurs` : `ID_Organisations`, `ID_Equipe` = « Mon équipe », `Role` = `admin` [V1].
   
-  On va ensuite vers `/fiches`, prêt à créer une première fiche ;
-- **Actualiser**, pour vérifier si un admin nous a ajouté entre-temps (si oui, on va vers `/fiches`) ;
+  On va ensuite vers `/dashboard` ;
+- **Actualiser**, pour vérifier si un admin nous a ajouté entre-temps (si oui, on va vers `/dashboard`) ;
 - **Se déconnecter**.
 
-**Vers :** E4 Fiches, E1 Connexion.
+**Vers :** E4 Dashboard, E1 Connexion.
 
-### E4. Fiches (liste et recherche) — `/fiches`
+### E4. Dashboard — `/dashboard`
+
+**Accès :** membre, admin. C'est l'écran d'arrivée après la connexion : tout part de là.
+
+**Au centre, en grand : le cerveau 3D** [M9]
+- un point par fiche visible (`Fiches`), avec son `Titre` au survol ;
+- un trait par lien (`Liens`) ;
+- une taille de point qui grandit avec le nombre de liens de la fiche ;
+- une simulation physique : les fiches reliées se rapprochent ;
+- un style science-fiction avec effets néon ;
+- on peut tourner, zoomer et se déplacer ;
+- **un clic sur un point ouvre la fiche** (E8) ;
+- les filtres : tag, et équipe pour l'admin ;
+- le **sélecteur de couleurs** (couleur unie / par équipe / par tag) ;
+- un bouton **Agrandir** : ouvre le cerveau en plein écran (E5).
+
+**Panneau gauche : l'organisation et son cerveau**
+- le nom de l'organisation (`Organisations.Nom`) ;
+- le **nombre de fiches** visibles (`Fiches`) ;
+- le **nombre de liens** entre ces fiches (`Liens`) ;
+- le **nombre de mots** : la somme des mots des `Contenu` des fiches visibles ;
+- le **nombre de jours depuis la création** (voir § 5, point 3 : le modèle n'a pas de date de création d'organisation) ;
+- la **santé du cerveau** : le pourcentage de fiches visibles reliées à au moins une autre fiche (depuis `Liens`) ;
+- la **répartition** des fiches par tag (`Fiches.Tags`), et par équipe pour l'admin (`Equipes.Nom`).
+
+**Panneau droit : l'activité**
+- les **fiches créées par jour** (depuis `Fiches.created_at`) ;
+- la **série de jours** : le nombre de jours consécutifs, jusqu'à aujourd'hui, avec au moins une fiche créée ;
+- la **carte d'activité sur 18 semaines** : une case par jour, plus ou moins intense selon le nombre de fiches créées ce jour-là ;
+- la **répartition par source** : main / dictée / collé / vidéo (`Fiches.Source`) ;
+- les **dernières fiches** créées (`Titre`, `created_at`) : un clic ouvre la fiche ;
+- les **fiches isolées** : les fiches visibles sans aucun lien (absentes de `Liens`). Un clic ouvre la fiche, pour la relier.
+
+Tous ces chiffres sont **calculés à l'affichage, jamais stockés**. Ils portent sur les fiches visibles (celles de l'équipe pour un membre, celles de l'organisation pour l'admin) et suivent les filtres actifs.
+
+**Accès rapides**
+- **+ Nouvelle fiche** → E7 ;
+- **Rechercher** → E6, avec le curseur dans le champ de recherche ;
+- **Exporter** → E10.
+
+**Si aucune fiche :** le cerveau est vide, un message d'accueil s'affiche avec un bouton **Créer ma première fiche**, et les compteurs sont à zéro.
+
+**Vers :** E5 Cerveau plein écran, E6 Fiches, E7 Nouvelle fiche, E8 Fiche, E10 Exporter, et les écrans de la barre de navigation.
+
+### E5. Cerveau plein écran — `/cerveau`
+
+**Accès :** membre, admin.
+
+**On voit :** le même cerveau 3D que sur le Dashboard, sur tout l'écran, avec les filtres et le sélecteur de couleurs [M9]. Ouvert depuis une fiche (**Voir dans le cerveau**), il est centré sur cette fiche.
+
+**On peut :**
+- tourner, zoomer et se déplacer ;
+- filtrer par tag (et par équipe pour l'admin) ;
+- changer le mode de couleurs ;
+- **cliquer sur un point** : ouvre la fiche (E8) [M9] ;
+- **Réduire** : retour au Dashboard.
+
+**Vers :** E4 Dashboard, E8 Fiche.
+
+### E6. Fiches (liste et recherche) — `/fiches`
 
 **Accès :** membre, admin.
 
 **On voit :**
+- la **barre latérale des fiches** (par tag, et par équipe pour l'admin) ;
 - un champ de recherche ;
-- les filtres : **tag** (tous les tags des fiches visibles, à partir de `Fiches.Tags`), et **équipe** pour l'admin (`Equipes.Nom` de son organisation) ;
+- les filtres : tag, et équipe pour l'admin (`Equipes.Nom` de son organisation) ;
 - la liste des fiches visibles. Pour chaque fiche : `Titre`, le début du `Contenu`, les `Tags`, la `Source`, `created_at`, et le nom de l'équipe (`Equipes.Nom`, utile à l'admin) ;
 - le nombre de résultats ;
-- si rien ne correspond : un message « Aucune fiche ne correspond » [M8] ;
-- si l'équipe n'a encore aucune fiche : un message d'accueil et un bouton **Créer ma première fiche**.
+- si rien ne correspond : un message « Aucune fiche ne correspond » [M8].
 
 **On peut :**
 - taper une recherche : elle porte sur `Titre`, `Contenu` et `Tags` [M8] ;
 - filtrer par tag, et par équipe pour l'admin [M8, A3] ;
-- cliquer sur une fiche pour l'ouvrir ;
-- cliquer sur **Nouvelle fiche**.
+- cliquer sur une fiche (dans la liste ou dans la barre latérale) pour l'ouvrir ;
+- cliquer sur **+ Nouvelle fiche**.
 
-**Vers :** E5 Nouvelle fiche, E6 Fiche, et les écrans de la barre de navigation.
+**Vers :** E7 Nouvelle fiche, E8 Fiche, et les écrans de la barre de navigation.
 
-### E5. Nouvelle fiche — `/fiches/nouvelle`
+### E7. Nouvelle fiche — `/fiches/nouvelle`
 
 **Accès :** membre, admin.
 
-**On voit :** un formulaire.
+**On voit :** la **barre latérale des fiches**, et un formulaire :
 - **Titre** (obligatoire) ;
 - **Contenu** (grande zone de texte, qui accepte un long texte collé) ;
 - **Tags** : on en ajoute un ou plusieurs, et on peut en retirer ; enregistrés dans `Fiches.Tags` (liste de textes) ;
@@ -151,19 +242,20 @@ Après la connexion, on arrive sur **Fiches** (`/fiches`).
 **On peut :**
 - **Dicter** : lance la dictée du navigateur, le texte s'écrit dans le Contenu et la Source passe à `dictée` ; si le navigateur ne gère pas la dictée, un message le dit et on peut écrire à la main [M2] ;
 - coller un texte dans le Contenu et choisir la Source `collé` ou `vidéo` ; pour une vidéo, renseigner `url_source` [M3] ;
-- **Enregistrer** : crée la ligne `Fiches` (`Titre`, `Contenu`, `Tags`, `Source`, `url_source`, `ID_Equipe`, `Id_auteurs` = la personne connectée, `created_at`). On va ensuite vers la fiche créée (E6) ;
+- **Enregistrer** : crée la ligne `Fiches` (`Titre`, `Contenu`, `Tags`, `Source`, `url_source`, `ID_Equipe`, `Id_auteurs` = la personne connectée, `created_at`). On va ensuite vers la fiche créée (E8) ;
   - sans titre : un message le dit et rien n'est enregistré [M1] ;
   - titre déjà utilisé dans l'équipe : un message le dit et rien n'est enregistré [M1] ;
 - **Annuler** : retour à la page précédente.
 
-**Vers :** E6 Fiche, E4 Fiches.
+**Vers :** E8 Fiche, la page précédente.
 
-### E6. Fiche (détail, liens, suggestions) — `/fiches/[id]`
+### E8. Fiche (détail, liens, suggestions) — `/fiches/[id]`
 
 **Accès :** membre de l'équipe de la fiche, admin de l'organisation. Pour une fiche qu'on n'a pas le droit de voir : message « Fiche introuvable » et lien vers `/fiches`.
 
 **On voit :**
-- la fiche : `Titre`, `Contenu`, `Tags`, `Source`, `url_source` (lien cliquable, qui s'ouvre dans un nouvel onglet), `created_at`, l'auteur (`Utilisateurs.Mail` via `Fiches.Id_auteurs`) et l'équipe (`Equipes.Nom`) ;
+- la **barre latérale des fiches**, avec la fiche ouverte mise en évidence ;
+- la fiche : `Titre`, `Contenu`, `Tags`, `Source`, `url_source` (lien cliquable, qui s'ouvre dans un nouvel onglet), `created_at`, l'auteur (nom affiché, via `Fiches.Id_auteurs`) et l'équipe (`Equipes.Nom`) ;
 - **Fiches reliées** : les fiches liées à celle-ci, depuis `Liens` (là où elle est en `Fiche 1` ou en `Fiche 2`) [M6] ;
 - **Suggestions de liens** : des fiches de la même équipe qui ne sont pas encore reliées, chacune avec sa raison [M7] :
   - « Tag en commun : *x* » (au moins une valeur commune dans `Tags`) ;
@@ -178,47 +270,26 @@ Après la connexion, on arrive sur **Fiches** (`/fiches`).
 - **Retirer le lien** sur une fiche reliée : supprime la ligne `Liens` [M6] ;
 - cliquer sur une fiche reliée ou suggérée pour l'ouvrir ;
 - **Modifier** (membres de l'équipe et admin) [M4] ;
-- **Supprimer** (auteur et admin seulement ; le bouton n'apparaît pas pour les autres) : confirmation, puis suppression de la fiche et de ses liens en cascade. On revient ensuite à `/fiches` [M5, A5] ;
+- **Supprimer** (auteur et admin seulement ; le bouton n'apparaît pas pour les autres) : confirmation, puis suppression de la fiche et de ses liens en cascade. On revient ensuite au Dashboard [M5, A5] ;
 - **Dupliquer vers une autre équipe** (admin seulement) : une fenêtre propose la liste des autres équipes de l'organisation, puis **Dupliquer**. Une nouvelle ligne `Fiches` est créée dans l'équipe choisie, avec les mêmes `Titre`, `Contenu`, `Tags`, `Source` et `url_source`, sans ses liens. Le titre devient « Titre (copie) », puis « Titre (copie 2) »… s'il est déjà pris dans cette équipe. Un message confirme et propose d'ouvrir la nouvelle fiche [A6] ;
 - **Voir dans le cerveau** : ouvre `/cerveau` centré sur cette fiche.
 
-**Vers :** E7 Modifier, E6 (une autre fiche), E8 Cerveau, E4 Fiches.
+**Vers :** E9 Modifier, E8 (une autre fiche), E5 Cerveau plein écran, E4 Dashboard.
 
-### E7. Modifier une fiche — `/fiches/[id]/modifier`
+### E9. Modifier une fiche — `/fiches/[id]/modifier`
 
 **Accès :** membres de l'équipe de la fiche, admin. Pour les autres : message « Fiche introuvable ».
 
-**On voit :** le même formulaire que E5, déjà rempli. L'équipe n'est pas modifiable : une fiche ne change jamais d'équipe.
+**On voit :** la **barre latérale des fiches**, et le même formulaire que E7, déjà rempli. L'équipe n'est pas modifiable : une fiche ne change jamais d'équipe.
 
 **On peut :**
-- **Dicter**, comme dans E5 ;
-- **Enregistrer** : met à jour la ligne `Fiches`. Même règle de titre obligatoire et unique dans l'équipe [M1, M4]. On revient à la fiche (E6) ;
+- **Dicter**, comme dans E7 ;
+- **Enregistrer** : met à jour la ligne `Fiches`. Même règle de titre obligatoire et unique dans l'équipe [M1, M4]. On revient à la fiche (E8) ;
 - **Annuler** : retour à la fiche.
 
-**Vers :** E6 Fiche.
+**Vers :** E8 Fiche.
 
-### E8. Cerveau 3D — `/cerveau`
-
-**Accès :** membre, admin.
-
-**On voit :**
-- le cerveau en 3D, en plein écran, style science-fiction avec effets néon :
-  - un point par fiche visible (`Fiches`), avec son `Titre` au survol ;
-  - un trait par lien (`Liens`) ;
-  - une taille de point qui grandit avec le nombre de liens de la fiche (calculé à l'affichage depuis `Liens`) ;
-  - une simulation physique : les fiches reliées se rapprochent [M9] ;
-- les filtres, comme sur E4 : tag, et équipe pour l'admin ;
-- le nombre de fiches et de liens affichés ;
-- si aucune fiche : un message et un bouton **Créer ma première fiche**.
-
-**On peut :**
-- tourner, zoomer et se déplacer dans le cerveau [M9] ;
-- filtrer par tag (et par équipe pour l'admin) ;
-- **cliquer sur un point** : ouvre la fiche (E6) [M9].
-
-**Vers :** E6 Fiche, E5 Nouvelle fiche, et les écrans de la barre de navigation.
-
-### E9. Exporter — `/export`
+### E10. Exporter — `/export`
 
 **Accès :** membre, admin.
 
@@ -233,9 +304,9 @@ Après la connexion, on arrive sur **Fiches** (`/fiches`).
   - un fichier `.md` par fiche, nommé d'après son `Titre` ;
   - dans chaque fichier : `Titre`, `Contenu`, `Tags`, `Source`, `url_source` éventuelle, et la liste des fiches reliées au format `[[NomÉquipe/Titre]]` (depuis `Liens`).
 
-**Vers :** les écrans de la barre de navigation.
+**Vers :** E4 Dashboard, et les écrans de la barre de navigation.
 
-### E10. Équipes — `/admin/equipes`
+### E11. Équipes — `/admin/equipes`
 
 **Accès :** admin.
 
@@ -243,25 +314,25 @@ Après la connexion, on arrive sur **Fiches** (`/fiches`).
 
 **On peut :**
 - **Créer une équipe** : nom obligatoire et unique dans l'organisation [A1] ;
-- **Renommer** une équipe, y compris la première, avec la même règle de nom unique [A1] ;
+- **Renommer** une équipe, y compris « Mon équipe », avec la même règle de nom unique [A1] ;
 - **Supprimer** une équipe [A1] :
   - si elle contient des fiches ou des membres : la suppression est refusée, avec un message qui donne le nombre de fiches et de membres, et qui rappelle quoi faire : dupliquer les fiches à garder puis supprimer les originales ; changer l'équipe des membres ou les retirer ;
   - si c'est la dernière équipe de l'organisation : la suppression est refusée, avec un message ;
   - sinon : confirmation, puis suppression ;
 - cliquer sur une équipe : ouvre `/fiches` filtré sur cette équipe.
 
-**Vers :** E4 Fiches (filtré), E11 Membres.
+**Vers :** E6 Fiches (filtré), E12 Membres.
 
-### E11. Membres — `/admin/membres`
+### E12. Membres — `/admin/membres`
 
 **Accès :** admin.
 
-**On voit :** la liste des personnes de l'organisation (`Utilisateurs` où `ID_Organisations` = celle de l'admin), avec pour chacune son `Mail`, son équipe (`Equipes.Nom`) et son `Role`.
+**On voit :** la liste des personnes de l'organisation (`Utilisateurs` où `ID_Organisations` = celle de l'admin), avec pour chacune son nom affiché, son `Mail`, son équipe (`Equipes.Nom`) et son `Role`.
 
 **On peut :**
 - **Ajouter une personne** : saisir son e-mail et choisir son équipe, puis **Ajouter**. Cela met à jour son profil `Utilisateurs` : `ID_Organisations` et `ID_Equipe` [A2]. Messages possibles :
   - aucun compte avec cet e-mail : « Aucun compte n'existe avec cet e-mail. La personne doit d'abord s'inscrire » ;
-  - la personne appartient déjà à une organisation : un message le dit et rien n'est changé ;
+  - la personne appartient déjà à une autre organisation : « Cette personne appartient déjà à une autre organisation », et rien n'est changé ;
 - **Changer l'équipe** d'un membre : choisir une autre équipe de l'organisation [A2] ;
 - **Rendre admin** ou **Retirer le rôle admin** [A2] ;
 - **Retirer de l'organisation** : confirmation, puis `ID_Organisations` et `ID_Equipe` sont vidés. Les fiches de la personne restent dans leur équipe [A2] ;
@@ -269,7 +340,19 @@ Après la connexion, on arrive sur **Fiches** (`/fiches`).
   - on ne peut pas changer son propre rôle ;
   - le dernier admin ne peut ni perdre son rôle ni être retiré : un message dit qu'il faut d'abord nommer un autre admin.
 
-**Vers :** E10 Équipes.
+**Vers :** E11 Équipes.
+
+### E13. Mon profil — `/profil`
+
+**Accès :** membre, admin (chacun pour son propre profil).
+
+**On voit :** son e-mail (`Utilisateurs.Mail`, non modifiable ici), son prénom, son nom, son avatar, son équipe (`Equipes.Nom`) et son rôle (`Role`), ces deux derniers en lecture seule.
+
+**On peut :**
+- modifier **Prénom**, **Nom** et **Avatar**, puis **Enregistrer** (mise à jour de `Utilisateurs`) ;
+- laisser ces champs vides : c'est alors l'e-mail qui s'affiche.
+
+**Vers :** E4 Dashboard, et les écrans de la barre de navigation.
 
 ---
 
@@ -278,39 +361,40 @@ Après la connexion, on arrive sur **Fiches** (`/fiches`).
 ### Parcours 1 — Une personne seule s'inscrit et crée sa première fiche
 
 1. **E1 Connexion** : elle clique sur **Créer un compte**.
-2. **E2 Inscription** : elle saisit son e-mail et un mot de passe, puis clique sur **Créer mon compte**. Son profil est créé avec le rôle `membre`.
-3. **E3 Créer mon organisation** : elle saisit le nom de son organisation et clique sur **Créer mon organisation**. L'organisation et sa première équipe sont créées, et son rôle passe à `admin`.
-4. **E4 Fiches** : la liste est vide, un message d'accueil s'affiche. Elle clique sur **Créer ma première fiche**.
-5. **E5 Nouvelle fiche** : elle saisit un titre, un contenu et deux tags. L'équipe est déjà choisie (sa seule équipe). Elle clique sur **Enregistrer**.
-6. **E6 Fiche** : sa première fiche s'affiche. Il n'y a pas encore de fiche reliée ni de suggestion.
+2. **E2 Inscription** : elle saisit son e-mail et un mot de passe, ajoute son prénom (facultatif), puis clique sur **Créer mon compte**. Son profil est créé avec le rôle `membre`.
+3. **E3 Bienvenue** : elle saisit « Studio Lune » comme nom d'organisation et clique sur **Créer mon organisation**. L'organisation et l'équipe « Mon équipe » sont créées, et son rôle passe à `admin`.
+4. **E4 Dashboard** : le cerveau est vide et les compteurs sont à zéro. Elle clique sur **Créer ma première fiche**.
+5. **E7 Nouvelle fiche** : elle saisit un titre, un contenu et deux tags. L'équipe est déjà choisie (sa seule équipe). Elle clique sur **Enregistrer**.
+6. **E8 Fiche** : sa première fiche s'affiche. La barre latérale la montre sous ses deux tags.
+7. De retour sur le **Dashboard**, le cerveau a un premier point. Il y a 1 fiche et 0 lien, et la fiche apparaît dans « Fiches isolées ».
 
 ### Parcours 2 — Un admin ajoute un membre et choisit son équipe
 
-1. La future membre s'inscrit (**E2**), puis arrive sur **E3 Créer mon organisation**. Elle ne crée pas d'organisation et donne son e-mail à l'admin.
-2. L'admin, depuis la barre de navigation, ouvre **E11 Membres**.
+1. La future membre s'inscrit (**E2**), puis arrive sur **E3 Bienvenue**. Elle ne crée pas d'organisation et donne son e-mail à l'admin.
+2. L'admin, depuis la barre de navigation, ouvre **E12 Membres**.
 3. Il clique sur **Ajouter une personne**, saisit l'e-mail, choisit l'équipe « Marketing » et clique sur **Ajouter**.
 4. La personne apparaît dans la liste avec l'équipe « Marketing » et le rôle `membre`.
-5. De son côté, la membre clique sur **Actualiser** dans **E3** (ou se reconnecte) et arrive sur **E4 Fiches**, où elle voit les fiches de l'équipe « Marketing ».
+5. De son côté, la membre clique sur **Actualiser** dans **E3** (ou se reconnecte) et arrive sur le **Dashboard**, où elle voit le cerveau de l'équipe « Marketing ».
 
 ### Parcours 3 — Un membre crée une fiche à l'oral, puis la relie via une suggestion
 
-1. Depuis la barre de navigation, il clique sur **Nouvelle fiche** : **E5**.
+1. Sur le **Dashboard**, il clique sur **+ Nouvelle fiche** : **E7**.
 2. Il saisit le titre, puis clique sur **Dicter** et parle. Le texte s'écrit dans le contenu, et la source passe à `dictée`.
 3. Il corrige deux mots, ajoute le tag « prospection » et clique sur **Enregistrer**.
-4. **E6 Fiche** : la fiche s'affiche. Dans **Suggestions de liens**, il voit « Relances clients — Tag en commun : prospection ».
+4. **E8 Fiche** : la fiche s'affiche. Dans **Suggestions de liens**, il voit « Relances clients — Tag en commun : prospection ».
 5. Il clique sur **Relier**. La fiche « Relances clients » passe dans **Fiches reliées** et disparaît des suggestions.
 
 ### Parcours 4 — Un membre explore le cerveau 3D et ouvre une fiche
 
-1. Depuis la barre de navigation, il clique sur **Cerveau** : **E8**.
-2. Le cerveau s'affiche. Les points se placent selon la simulation physique, et les fiches très reliées apparaissent plus grosses.
-3. Il tourne et zoome, puis filtre sur le tag « prospection » : seules les fiches avec ce tag et leurs liens restent affichés.
-4. Il survole un point pour lire son titre, puis clique dessus.
-5. **E6 Fiche** : la fiche s'ouvre. Il peut revenir au cerveau avec **Voir dans le cerveau**.
+1. Il se connecte et arrive sur le **Dashboard** (**E4**). Le cerveau occupe le centre de l'écran.
+2. Les points se placent selon la simulation physique, et les fiches très reliées apparaissent plus grosses.
+3. Il choisit **Une couleur par tag** dans le sélecteur de couleurs, puis filtre sur le tag « prospection » : seules les fiches avec ce tag et leurs liens restent affichés.
+4. Il clique sur **Agrandir** pour passer en plein écran (**E5**), tourne et zoome, puis survole un point pour lire son titre et clique dessus.
+5. **E8 Fiche** : la fiche s'ouvre. Il peut revenir au cerveau avec **Voir dans le cerveau**.
 
 ### Parcours 5 — Un membre exporte le cerveau
 
-1. Depuis la barre de navigation, il clique sur **Exporter** : **E9**.
+1. Sur le **Dashboard**, il clique sur **Exporter** : **E10**.
 2. Il voit ce qui sera exporté : les fiches de son équipe et leurs liens.
 3. Il clique sur **Télécharger le .zip**.
 4. Il ouvre le dossier dans Obsidian : on y trouve un dossier au nom de son équipe et un fichier `.md` par fiche. Les liens `[[NomÉquipe/Titre]]` relient bien les fiches entre elles. Il peut aussi donner ces fichiers à son IA.
@@ -323,27 +407,35 @@ Après la connexion, on arrive sur **Fiches** (`/fiches`).
 |---|---|
 | V1 Créer mon compte et mon organisation | E2, E3 |
 | V2 Me connecter | E1, barre de navigation (déconnexion) |
-| M1 Créer une fiche à la main | E5 |
-| M2 Créer une fiche à l'oral | E5 (et E7) |
-| M3 Créer une fiche en collant un texte | E5 |
-| M4 Modifier une fiche | E6 → E7 |
-| M5 Supprimer une fiche | E6 |
-| M6 Relier des fiches à la main | E6 |
-| M7 Recevoir des suggestions de liens | E6 |
-| M8 Rechercher dans les fiches | E4 |
-| M9 Voir mon cerveau en 3D | E8 |
-| M10 Exporter mon cerveau | E9 |
-| A1 Gérer les équipes | E10 |
-| A2 Gérer les membres | E11 |
-| A3 Voir toutes les fiches de l'organisation | E4 (filtre équipe), E8, E9 |
-| A4 Créer une fiche dans n'importe quelle équipe | E5 (champ Équipe) |
-| A5 Supprimer n'importe quelle fiche | E6 |
-| A6 Dupliquer une fiche vers une autre équipe | E6 (fenêtre de duplication) |
+| M1 Créer une fiche à la main | E7 |
+| M2 Créer une fiche à l'oral | E7 (et E9) |
+| M3 Créer une fiche en collant un texte | E7 |
+| M4 Modifier une fiche | E8 → E9 |
+| M5 Supprimer une fiche | E8 |
+| M6 Relier des fiches à la main | E8 |
+| M7 Recevoir des suggestions de liens | E8 |
+| M8 Rechercher dans les fiches | E6 |
+| M9 Voir mon cerveau en 3D | E4 (au centre), E5 (plein écran) |
+| M10 Exporter mon cerveau | E10 |
+| A1 Gérer les équipes | E11 |
+| A2 Gérer les membres | E12 |
+| A3 Voir toutes les fiches de l'organisation | E4, E5, E6 (filtre équipe), E10 |
+| A4 Créer une fiche dans n'importe quelle équipe | E7 (champ Équipe) |
+| A5 Supprimer n'importe quelle fiche | E8 |
+| A6 Dupliquer une fiche vers une autre équipe | E8 (fenêtre de duplication) |
 
-**Résultat :** chaque user story a au moins un écran, et chaque écran sert au moins une user story.
+**Chaque user story a au moins un écran.**
+
+**Ce qui n'a pas encore de user story dans le brief** (voir § 5) :
+- les panneaux de statistiques et d'activité du Dashboard (E4) ;
+- l'écran Mon profil (E13) ;
+- la barre latérale des fiches par tag ;
+- le sélecteur de couleurs du cerveau.
 
 ## 5. Points à trancher
 
-1. **Nom, Prénom et Avatar** (`Utilisateurs`) : ces champs existent dans le modèle, mais aucune user story ne les remplit ni ne les affiche. Pour l'instant, l'auteur d'une fiche et les membres sont affichés par leur e-mail. Il faut choisir : les demander à l'inscription, ajouter un écran « Mon profil » (et donc une user story), ou les retirer du modèle.
-2. **Nom de la première équipe** : le brief dit qu'elle est créée automatiquement et renommable, mais pas comment elle s'appelle au départ. Il faut choisir : un nom par défaut (lequel ?), ou un champ « nom de ma première équipe » dans E3.
-3. **Personne déjà dans une autre organisation** : dans E11, j'ai prévu que l'admin ne peut pas ajouter quelqu'un qui appartient déjà à une organisation, puisqu'un compte n'appartient qu'à une organisation. Le brief ne le dit pas explicitement : à confirmer.
+1. **Brief à compléter** : le Dashboard (statistiques et activité), Mon profil (prénom, nom, avatar facultatifs et modifiables), la barre latérale par tag et le sélecteur de couleurs ne correspondent à aucune user story du brief. Il faut soit ajouter des user stories (avec leurs critères « C'est réussi si… »), soit les ranger en priorité 2.
+2. **Avatar** : le champ est de type `texte` dans le modèle. Est-ce l'adresse d'une image (on colle un lien), ou une image envoyée depuis l'ordinateur ? La deuxième option demande un espace de stockage de fichiers (Supabase Storage), que le brief ne prévoit pas.
+3. **« Jours depuis la création »** : la table `Organisations` n'a pas de champ `created_at`. On ne peut donc pas calculer depuis quand l'organisation existe. Il faut choisir : ajouter `created_at` à `Organisations` dans le modèle, ou compter à partir d'autre chose (la première fiche créée, ou la date d'inscription de l'admin qui a créé l'organisation).
+4. **Couleur par tag pour une fiche qui a plusieurs tags** : un point n'a qu'une couleur. Laquelle prendre : celle du premier tag de la fiche ? Et quelle couleur pour une fiche sans tag ?
+5. **Répartition « par équipe ou par tag »** (panneau gauche du Dashboard) : j'ai prévu la répartition par tag pour tout le monde, plus la répartition par équipe pour l'admin. À confirmer.
