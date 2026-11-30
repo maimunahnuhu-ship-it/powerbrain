@@ -35,12 +35,17 @@ create table public.equipes (
   nom             text   not null,
   id_organisation bigint not null references public.organisations (id_organisation),
 
-  -- Règle 2 : nom d'équipe unique dans une organisation
-  constraint equipes_nom_unique_par_organisation unique (id_organisation, nom),
+  -- Règle 2 (nom unique dans l'organisation, sans tenir compte des majuscules) : voir l'index juste après la table
 
   -- Sert à la règle 6 (voir profiles) : permet de vérifier « cette équipe est bien dans cette organisation »
   constraint equipes_equipe_organisation_unique unique (id_equipe, id_organisation)
 );
+
+-- Règle 2 : nom d'équipe unique dans une organisation, SANS tenir compte des majuscules
+-- (« Marketing » et « marketing » sont considérés comme le même nom).
+-- Une contrainte UNIQUE ne sait pas comparer des noms en minuscules : on utilise un index unique sur lower(nom).
+create unique index equipes_nom_unique_par_organisation
+  on public.equipes (id_organisation, lower(nom));
 
 
 -- -----------------------------------------------------------------------------
@@ -85,11 +90,14 @@ create table public.fiches (
   source     text        not null
                          constraint fiches_source_valeurs check (source in ('main', 'dictée', 'collé', 'vidéo')),
   url_source text,
-  created_at timestamptz not null default now(),
-
-  -- Règle 1 : titre unique dans une équipe
-  constraint fiches_titre_unique_par_equipe unique (id_equipe, titre)
+  created_at timestamptz not null default now()
 );
+
+-- Règle 1 : titre unique dans une équipe, SANS tenir compte des majuscules
+-- (« Roadmap T1 » et « roadmap t1 » sont considérés comme le même titre).
+-- Cet index sert aussi aux recherches des fiches d'une équipe.
+create unique index fiches_titre_unique_par_equipe
+  on public.fiches (id_equipe, lower(titre));
 
 
 -- -----------------------------------------------------------------------------
