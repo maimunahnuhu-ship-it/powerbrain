@@ -77,6 +77,71 @@
 
 `Liens` joue le rôle de table de jonction : elle porte la relation n – n « une fiche est reliée à plusieurs fiches ».
 
+## Diagramme
+
+Le même modèle, sous forme de diagramme Mermaid (GitHub et VS Code l'affichent directement).
+
+Pour respecter la syntaxe Mermaid, et seulement pour ça :
+- les noms avec un espace ou un accent sont écrits sans (`Utilisateurs` pour « Utilisateurs / Profil », `Fiche_1` pour « Fiche 1 », `Prenom` pour « Prénom »), et le nom exact est rappelé en commentaire ;
+- `Tags` a le type `liste_texte` (« liste texte » sur Whimsical, `text[]` dans la base) ;
+- `PK` = clé primaire, `FK` = clé étrangère, `UK` = unique ; « obligatoire » est indiqué en commentaire.
+
+Côté relations, `||` veut dire « exactement un » et `|o` veut dire « zéro ou un ». Les FK obligatoires donnent donc `||` et les FK facultatives (`Utilisateurs.ID_Equipe`, `Utilisateurs.ID_Organisations`) donnent `|o`. Le côté `o{` veut dire « zéro, un ou plusieurs ».
+
+```mermaid
+erDiagram
+    Organisations {
+        number Id_Organisation PK "obligatoire"
+        texte Nom "obligatoire"
+        timestamptz created_at "obligatoire, date du jour par défaut"
+    }
+
+    Equipes {
+        number Id_Equipe PK "obligatoire"
+        texte Nom "obligatoire"
+        number id_Organisations FK "obligatoire"
+    }
+
+    Utilisateurs {
+        uuid ID_Utilisateurs PK "obligatoire, = auth.users.id"
+        texte Nom
+        texte Prenom "Prénom"
+        texte Mail UK "obligatoire"
+        texte Role "obligatoire"
+        texte Avatar
+        timestamptz created_at "obligatoire, date du jour par défaut"
+        number ID_Equipe FK
+        number ID_Organisations FK
+    }
+
+    Fiches {
+        number ID_Fiches PK "obligatoire"
+        texte Titre "obligatoire"
+        texte Contenu
+        liste_texte Tags
+        number ID_Equipe FK "obligatoire"
+        uuid Id_auteurs FK "obligatoire"
+        texte Source "obligatoire"
+        texte url_source
+        timestamptz created_at "obligatoire, date du jour par défaut"
+    }
+
+    Liens {
+        number ID_Lien PK "obligatoire"
+        number Fiche_1 FK "Fiche 1, obligatoire"
+        number Fiche_2 FK "Fiche 2, obligatoire"
+        timestamptz created_at "obligatoire, date du jour par défaut"
+    }
+
+    Organisations ||--o{ Equipes : "id_Organisations"
+    Organisations |o--o{ Utilisateurs : "ID_Organisations"
+    Equipes |o--o{ Utilisateurs : "ID_Equipe"
+    Equipes ||--o{ Fiches : "ID_Equipe"
+    Utilisateurs ||--o{ Fiches : "Id_auteurs"
+    Fiches ||--o{ Liens : "Fiche 1"
+    Fiches ||--o{ Liens : "Fiche 2"
+```
+
 ## Règles appliquées plus tard dans la base
 
 Ces règles ne se voient pas dans le schéma Whimsical. Elles seront posées au moment de créer la base (contraintes, valeurs par défaut, vérifications).
