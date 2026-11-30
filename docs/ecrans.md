@@ -2,6 +2,7 @@
 
 > Écrit à partir de [brief.md](brief.md) et [modele.md](modele.md). Les noms de tables et de champs sont ceux du modèle.
 > Prototype cliquable de tous ces écrans : [prototype/index.html](../prototype/index.html).
+> Chaque écran fonctionne sur mobile (375 px), tablette (768 px) et ordinateur (1440 px) : voir [design-system.md](design-system.md), § 9, et la ligne « Sur mobile » de chaque écran.
 > Les numéros entre crochets renvoient aux user stories du brief (V = visiteur, M = membre, A = admin).
 
 ## 0. Règles communes
@@ -129,6 +130,8 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 
 **Vers :** E2 Inscription, E4 Dashboard, E3 Bienvenue.
 
+**Sur mobile :** le formulaire prend toute la largeur (marges de 20 px) ; le logo est plus petit. Rien d'autre ne change.
+
 ### E2. Inscription — `/inscription`
 
 **Accès :** visiteur.
@@ -143,6 +146,8 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 - cliquer sur **J'ai déjà un compte**.
 
 **Vers :** E1 Connexion, E3 Bienvenue.
+
+**Sur mobile :** les champs sont empilés : prénom et nom passent l'un sous l'autre. Le bouton « Créer mon compte » prend toute la largeur.
 
 ### E3. Bienvenue (créer mon organisation) — `/bienvenue`
 
@@ -165,6 +170,8 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 - **Se déconnecter**.
 
 **Vers :** E4 Dashboard, E1 Connexion.
+
+**Sur mobile :** le formulaire prend toute la largeur ; « Actualiser » et « Se déconnecter » restent sous le bouton principal.
 
 ### E4. Dashboard — `/dashboard`
 
@@ -220,6 +227,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 
 **Vers :** E5 Cerveau plein écran, E6 Fiches, E7 Nouvelle fiche, E8 Fiche, E10 Exporter, et les écrans de la barre de navigation.
 
+**Sur mobile :** une seule colonne. Le cerveau est en haut, sur toute la largeur (environ 55 % de la hauteur de l'écran), avec ses commandes (couleurs, filtres, Agrandir, Exporter) qui passent sur plusieurs lignes. En dessous, le panneau de chiffres, puis le panneau d'activité. On tourne le cerveau au doigt ; toucher un neurone ouvre sa carte (pas de bulle au survol). La navigation est dans le menu burger. Sur tablette : le cerveau en grand en haut, les deux panneaux côte à côte en dessous.
+
 ### E5. Cerveau plein écran — `/cerveau`
 
 **Accès :** membre, admin.
@@ -234,6 +243,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 - **Réduire** : retour au Dashboard.
 
 **Vers :** E4 Dashboard, E8 Fiche.
+
+**Sur mobile :** le cerveau occupe tout l'écran ; les commandes passent sur plusieurs lignes en haut. La carte d'un neurone prend presque toute la largeur.
 
 ### E6. Fiches (liste et recherche) — `/fiches`
 
@@ -254,6 +265,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 - cliquer sur **+ Nouvelle fiche**.
 
 **Vers :** E7 Nouvelle fiche, E8 Fiche, et les écrans de la barre de navigation.
+
+**Sur mobile :** la barre latérale est repliée au-dessus de la liste (un bouton « Mes fiches par tag » l'ouvre). Les filtres sont empilés. Dans chaque ligne de fiche, la source, la date et le nombre de liens passent sous le texte. Sur tablette, la barre latérale est aussi repliable.
 
 ### E7. Nouvelle fiche — `/fiches/nouvelle`
 
@@ -278,6 +291,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 - **Annuler** : retour à la page précédente.
 
 **Vers :** E8 Fiche, la page précédente.
+
+**Sur mobile :** un seul champ par ligne, sur toute la largeur. Le bouton « Dicter » reste à côté du libellé « Contenu ». Les boutons Annuler et Enregistrer prennent toute la largeur. La barre latérale est repliée.
 
 ### E8. Fiche (détail, liens, suggestions) — `/fiches/[id]`
 
@@ -311,6 +326,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 
 **Vers :** E9 Modifier, E8 (une autre fiche), E5 Cerveau plein écran, E4 Dashboard.
 
+**Sur mobile :** les boutons (Modifier, Voir dans le cerveau, Dupliquer, Supprimer) passent sur plusieurs lignes sous le titre. « Fiches reliées » et « Suggestions de liens » sont l'une sous l'autre. La fenêtre de duplication prend toute la largeur. La barre latérale est repliée.
+
 ### E9. Modifier une fiche — `/fiches/[id]/modifier`
 
 **Accès :** membres de l'équipe de la fiche, admin. Pour les autres : message « Fiche introuvable ».
@@ -323,6 +340,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 - **Annuler** : retour à la fiche.
 
 **Vers :** E8 Fiche.
+
+**Sur mobile :** comme E7.
 
 ### E10. Exporter — `/export`
 
@@ -341,6 +360,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 
 **Vers :** E4 Dashboard, et les écrans de la barre de navigation.
 
+**Sur mobile :** « Ce qui sera exporté » et « Aperçu du dossier » passent l'un sous l'autre. L'arborescence et l'exemple de fichier défilent dans leur boîte, pas la page. Le bouton « Télécharger le .zip » prend toute la largeur.
+
 ### E11. Équipes — `/admin/equipes`
 
 **Accès :** admin.
@@ -357,6 +378,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 - cliquer sur une équipe : ouvre `/fiches` filtré sur cette équipe.
 
 **Vers :** E6 Fiches (filtré), E12 Membres.
+
+**Sur mobile :** le tableau des équipes défile horizontalement dans sa boîte. Le formulaire « Nouvelle équipe » est empilé. Les fenêtres de refus et de confirmation prennent toute la largeur.
 
 ### E12. Membres — `/admin/membres`
 
@@ -377,6 +400,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 
 **Vers :** E11 Équipes.
 
+**Sur mobile :** le tableau des membres défile horizontalement dans sa boîte. Le formulaire d'ajout est empilé (e-mail, équipe, bouton). Les fenêtres prennent toute la largeur.
+
 ### E13. Mon profil — `/profil`
 
 **Accès :** membre, admin (chacun pour son propre profil).
@@ -388,6 +413,8 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 - laisser ces champs vides : c'est alors l'e-mail qui s'affiche, et la première lettre de l'e-mail dans l'avatar.
 
 **Vers :** E4 Dashboard, et les écrans de la barre de navigation.
+
+**Sur mobile :** prénom et nom passent l'un sous l'autre ; le bouton Enregistrer prend toute la largeur.
 
 ---
 

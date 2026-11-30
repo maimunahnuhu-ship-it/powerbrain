@@ -184,6 +184,7 @@
     h.innerHTML =
       '<a class="brand" href="dashboard.html" aria-label="PowerBrain, retour au Dashboard">' + PB.brandHTML(40) + '</a>' +
       '<span class="org-pill">' + PB.esc(PB.db.org.nom) + '</span>' +
+      '<div class="header-menu" id="pb-header-menu">' +
       '<nav class="nav" aria-label="Navigation principale">' +
       link('dashboard.html', 'Dashboard', 'dashboard') + link('fiches.html', 'Fiches', 'fiches') + link('export.html', 'Exporter', 'export') +
       (admin ? link('equipes.html', 'Équipes', 'equipes', 'nav-admin') + link('membres.html', 'Membres', 'membres', 'nav-admin') : '') +
@@ -196,11 +197,18 @@
       '<div class="header-actions">' +
       '<a class="btn btn-violet" href="fiche-nouvelle.html?dicter=1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Dicter</a>' +
       '<a class="btn btn-primary" href="fiche-nouvelle.html">+ Nouvelle fiche</a>' +
+      '</div></div>' +
       '<div class="avatar-wrap"><button type="button" class="avatar" aria-haspopup="true" aria-expanded="false" aria-label="Menu de ' + PB.esc(PB.displayName(me)) + '">' + PB.esc(PB.initials(me)) + '</button>' +
       '<div class="menu" role="menu"><div class="menu-head"><div style="font-weight:600">' + PB.esc(PB.displayName(me)) + '</div><div class="help">' + PB.esc(me.email) + '</div><div style="margin-top:6px">' + PB.badgeRole(me.role) + '</div></div>' +
       '<a role="menuitem" href="profil.html">Mon profil</a><a role="menuitem" href="connexion.html">Se déconnecter</a></div></div>' +
-      '</div>';
+      '<button type="button" class="burger" aria-expanded="false" aria-controls="pb-header-menu" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>';
     document.body.insertBefore(h, document.body.firstChild);
+    var burger = h.querySelector('.burger');
+    burger.addEventListener('click', function () {
+      var o = h.classList.toggle('open');
+      burger.setAttribute('aria-expanded', o ? 'true' : 'false');
+      burger.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu');
+    });
     var btn = h.querySelector('.avatar'), menu = h.querySelector('.menu');
     btn.addEventListener('click', function (e) { e.stopPropagation(); var o = menu.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     document.addEventListener('click', function () { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
@@ -219,8 +227,8 @@
     bar.setAttribute('aria-label', 'Commandes du prototype');
     bar.innerHTML = '<strong>PROTOTYPE</strong>' +
       '<div class="segmented" role="group" aria-label="Vue de démonstration">' +
-      '<button type="button" data-v="admin" aria-pressed="' + (v === 'admin') + '">Vue admin · Maimunah</button>' +
-      '<button type="button" data-v="membre" aria-pressed="' + (v === 'membre') + '">Vue membre · Léa (Marketing)</button></div>' +
+      '<button type="button" data-v="admin" aria-pressed="' + (v === 'admin') + '"><span class="l">Vue admin · Maimunah</span><span class="s">Admin</span></button>' +
+      '<button type="button" data-v="membre" aria-pressed="' + (v === 'membre') + '"><span class="l">Vue membre · Léa (Marketing)</span><span class="s">Membre · Léa</span></button></div>' +
       '<button type="button" class="linklike" data-more aria-expanded="false">Plus</button>' +
       '<span class="more"><a href="index.html">Sommaire</a><a href="design-system.html">Design system</a>' +
       '<button type="button" class="linklike" data-reset>Réinitialiser les données</button></span>';
@@ -306,7 +314,8 @@
       }
       return html;
     }
-    var html = '<h2>' + (admin ? 'Fiches par équipe et par tag' : 'Mes fiches par tag') + '</h2>';
+    /* Sur mobile et tablette, la barre latérale est repliable (design-system.md § 9) */
+    var html = '<h2><button type="button" class="sidebar-toggle" aria-expanded="false">' + (admin ? 'Fiches par équipe et par tag' : 'Mes fiches par tag') + '<span class="chev" aria-hidden="true">▾</span></button></h2><div class="sidebar-body">';
     if (!fiches.length) html += '<p class="help">Aucune fiche pour l\'instant.</p>';
     else if (admin) {
       var active = activeId ? PB.fiche(activeId) : null;
@@ -317,9 +326,12 @@
         html += '<details class="team-group"' + (open ? ' open' : '') + '><summary>' + PB.teamDot(t.id) + PB.esc(t.nom) + '<span class="count">' + list.length + '</span></summary><div>' + byTag(list) + '</div></details>';
       });
     } else html += byTag(fiches);
+    html += '</div>';
     el.classList.add('panel', 'violet', 'sidebar');
     el.setAttribute('aria-label', 'Fiches rangées par tag');
     el.innerHTML = html;
+    var tg = el.querySelector('.sidebar-toggle');
+    tg.addEventListener('click', function () { var o = el.classList.toggle('open'); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   };
 
   /* Démarrage commun */

@@ -711,3 +711,42 @@ Police JetBrains Mono 700, 11 px, en capitales, espacée, en pastille avec bordu
 - **Navigation :** liens Inter 500 en `#CFE0EC`. Le lien actif est en cyan, avec un fond `rgba(34,230,255,0.10)` et un trait cyan en bas. Les liens admin (Équipes, Membres) sont en violet clair.
 - **Menu de l'avatar :** une carte de verre sous l'avatar (nom, e-mail, badge de rôle), puis « Mon profil » et « Se déconnecter ».
 - **Barre « PROTOTYPE »** (prototype seulement, pas dans l'application) : une pastille à bordure violette pointillée, en bas à gauche, pour passer de la vue admin à la vue membre et réinitialiser les données.
+
+---
+
+## 9. Responsive : mobile, tablette, ordinateur
+
+L'application fonctionne sur les trois tailles. On la vérifie à **375 px** (mobile), **768 px** (tablette) et **1440 px** (ordinateur).
+
+### 9.1 Les trois tailles
+
+| Taille | Largeur | Dashboard | Navigation | Barre latérale des fiches |
+|---|---|---|---|---|
+| **Mobile** | moins de 768 px | **une colonne** : le cerveau en haut, sur toute la largeur (environ **55 % de la hauteur de l'écran**), puis le panneau de chiffres, puis le panneau d'activité, l'un sous l'autre | **menu burger** (☰) : la navigation, la recherche, Dicter et + Nouvelle fiche s'ouvrent dans un panneau sous l'en-tête | repliée par défaut, au-dessus de la liste |
+| **Tablette** | de 768 à 1199 px | le **cerveau en grand en haut** (environ 60 % de la hauteur), puis les **deux panneaux côte à côte** en dessous | en-tête complet sur deux lignes si besoin | **repliable** (un bouton l'ouvre ou la ferme), repliée par défaut |
+| **Ordinateur** | 1200 px et plus | la mise en page de la maquette : chiffres à gauche, cerveau au centre, activité à droite | en-tête complet sur une ligne | toujours ouverte, à gauche |
+
+### 9.2 Règles communes
+
+- **Zones cliquables :** au moins **44 × 44 px** sur mobile (boutons, liens de navigation, cases à cocher, lignes de liste, bouton ✕ des fenêtres).
+- **Le cerveau au doigt :**
+  - glisser pour tourner ;
+  - toucher un neurone pour ouvrir sa carte, puis « Ouvrir la fiche » ;
+  - **pas de survol sur mobile** : le titre apparaît dans la carte, pas dans une bulle ;
+  - la zone de toucher d'un neurone est plus large au doigt qu'à la souris (environ 26 px au lieu de 16) ;
+  - sur le cerveau, le glissement tourne le cerveau. Pour faire défiler la page, on glisse en dehors du cerveau (sur les panneaux).
+- **Pas de défilement horizontal de la page :** les tableaux et les listes larges (tableaux Équipes et Membres, arborescence de l'export) défilent **dans leur boîte**, jamais la page entière en largeur. Les textes longs (titres, URL) passent à la ligne ou sont coupés avec « … ».
+- **Fenêtres** (confirmation, duplication, refus) : sur mobile, elles prennent **toute la largeur** de l'écran (avec 12 px de marge), et leurs boutons passent l'un sous l'autre si besoin.
+- **Formulaires :** sur mobile, les champs sont empilés (un par ligne) et occupent toute la largeur. Les boutons d'action principale prennent toute la largeur.
+- **Textes :** pas plus petits que 12 px. Les contrastes du § 7.8 restent valables.
+- **Barre « PROTOTYPE »** (prototype seulement) : plus compacte sur mobile.
+
+### 9.3 Points de rupture (CSS)
+
+| Nom | Règle |
+|---|---|
+| Mobile | `@media (max-width: 767px)` |
+| Tablette | `@media (min-width: 768px) and (max-width: 1199px)` |
+| Ordinateur | `@media (min-width: 1200px)` |
+
+Avec Tailwind, on écrit d'abord pour le mobile, puis on ajoute `md:` (768 px) et `xl:` (1200 px, à régler dans le thème, car Tailwind met `xl` à 1280 px par défaut).

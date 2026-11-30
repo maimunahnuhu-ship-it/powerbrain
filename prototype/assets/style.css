@@ -318,6 +318,7 @@ h1, h2, h3 { margin: 0; }
   border: 1px dashed rgba(196, 141, 255, 0.55); backdrop-filter: blur(12px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
   font-size: 12px; color: var(--text-2); max-width: calc(100vw - 32px);
 }
+.demo-bar .s { display: none; }
 .demo-bar .more { display: none; gap: 4px; align-items: center; }
 .demo-bar.open .more { display: flex; }
 .demo-bar strong { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; color: var(--violet-light); }
@@ -330,3 +331,89 @@ h1, h2, h3 { margin: 0; }
 .auth .panel { width: min(440px, 100%); }
 .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 22px; text-align: center; }
 .auth-brand .brand-name { font-size: 26px; }
+
+/* =====================================================================
+   Responsive (docs/design-system.md § 9)
+   Mobile < 768 px · Tablette 768–1199 px · Ordinateur ≥ 1200 px
+   ===================================================================== */
+.header-menu { display: contents; }
+.burger { display: none; }
+.sidebar-toggle {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: default;
+}
+.sidebar-toggle .chev { display: none; color: var(--link); transition: transform .15s; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap .table { min-width: 640px; }
+.content, .fiche-row h3, .fiche-row p { overflow-wrap: anywhere; }
+a[href^="http"] { overflow-wrap: anywhere; }
+
+/* En-tête : sur les écrans moyens, la recherche se fait plus étroite pour garder une seule ligne */
+@media (max-width: 1520px) { .header-search { max-width: 230px; flex-basis: 120px; } .header-search .kbd { display: none; } }
+
+/* Tablette et mobile : barre latérale repliable */
+@media (max-width: 1199px) {
+  .layout-sidebar { grid-template-columns: 1fr; }
+  .sidebar { position: static; max-height: none; }
+  .sidebar-toggle { cursor: pointer; min-height: 44px; }
+  .sidebar-toggle .chev { display: inline; }
+  .sidebar.open .sidebar-toggle .chev { transform: rotate(180deg); }
+  .sidebar:not(.open) .sidebar-body { display: none; }
+  .sidebar h2 { margin-bottom: 0; }
+  .sidebar.open h2 { margin-bottom: 10px; }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  body { padding-bottom: 96px; }
+  .pb-header { padding: 8px 12px; gap: 8px; }
+  .org-pill { display: none; }
+  .brand-sub { display: none; }
+  .avatar-wrap { margin-left: auto; }
+  .avatar { width: 44px; height: 44px; }
+  .burger {
+    display: grid; place-content: center; gap: 4px; width: 44px; height: 44px; border-radius: 12px;
+    border: 1px solid rgba(110, 220, 255, 0.25); background: var(--field); cursor: pointer; padding: 0;
+  }
+  .burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--link); transition: transform .15s, opacity .15s; }
+  .pb-header.open .burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .pb-header.open .burger span:nth-child(2) { opacity: 0; }
+  .pb-header.open .burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .header-menu { display: none; }
+  .pb-header.open .header-menu { display: flex; flex-direction: column; gap: 10px; flex-basis: 100%; padding: 8px 0 6px; order: 10; }
+  .pb-header .nav { flex-direction: column; gap: 2px; }
+  .pb-header .nav a { min-height: 44px; display: flex; align-items: center; padding: 0 12px; }
+  .pb-header .header-search { max-width: none; flex: none; min-height: 44px; }
+  .pb-header .header-search .kbd { display: none; }
+  .header-actions { margin-left: 0; }
+  .header-actions .btn { flex: 1 1 0; }
+  .menu { right: -52px; }
+
+  .page, .page-narrow { padding: 16px 12px; }
+  .layout-sidebar { padding: 12px 12px 96px; gap: 14px; }
+  .panel { padding: 16px; }
+  .page-title { font-size: 17px; }
+  .field { flex: 1 1 100% !important; }
+  .input, .select { min-height: 44px; }
+  form .row > .btn, form .row > a.btn { flex: 1 1 100%; }
+  .btn-sm { min-height: 44px; }
+  .segmented button { min-height: 44px; }
+  .select-pill { min-height: 44px; }
+
+  .fiche-row { grid-template-columns: 6px minmax(0, 1fr); gap: 12px; }
+  .fiche-row .meta { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: center; text-align: left; white-space: normal; }
+
+  .modal-backdrop { padding: 12px; place-items: end center; }
+  .modal { width: 100%; padding: 18px; }
+  .modal .actions .btn { flex: 1 1 100%; }
+  .toast-zone { left: 12px; right: 12px; bottom: 96px; }
+  .toast { min-width: 0; max-width: none; }
+
+  .demo-bar { left: 8px; right: 8px; bottom: 8px; border-radius: 16px; padding: 6px; gap: 4px; max-width: none; }
+  .demo-bar strong { display: none; }
+  .demo-bar .segmented { flex: 1 1 auto; }
+  .demo-bar .segmented button { flex: 1 1 0; min-height: 36px; padding: 0 6px; font-size: 11px; }
+  .demo-bar .l { display: none; }
+  .demo-bar .s { display: inline; }
+  .demo-bar.open .more { flex-basis: 100%; justify-content: center; }
+}

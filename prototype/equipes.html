@@ -27,7 +27,7 @@
       '<div class="row-between"><div class="stack-sm" style="gap:4px"><span class="eyebrow">Administration</span><h1 class="page-title" id="titre">Équipes</h1></div></div>' +
       '<form class="panel stack-sm" id="create" novalidate><div class="row" style="align-items:flex-end"><div class="field" id="f-nom" style="flex:1 1 280px"><label for="nom">Nouvelle équipe</label><input class="input" id="nom" placeholder="Ex. : Support client" autocomplete="off"><span class="field-error" id="nom-err" role="alert"></span></div><button class="btn btn-primary" type="submit">Créer l\'équipe</button></div>' +
       '<span class="help">Chaque équipe occupe un lobe du cerveau, calculé à partir de son id (id modulo 8).</span></form>' +
-      '<div class="panel"><table class="table"><thead><tr><th>Équipe</th><th>Lobe du cerveau</th><th>Fiches</th><th>Membres</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' +
+      '<div class="panel table-wrap"><table class="table"><thead><tr><th>Équipe</th><th>Lobe du cerveau</th><th>Fiches</th><th>Membres</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' +
       teams.map(function (t) {
         var nf = PB.db.fiches.filter(function (f) { return f.teamId === t.id; }).length;
         var nm = PB.db.users.filter(function (u) { return u.teamId === t.id && u.orgId === PB.db.org.id; }).length;

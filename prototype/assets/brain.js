@@ -194,8 +194,9 @@
     var ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
     if (ro) ro.observe(canvas); else window.addEventListener('resize', resize);
 
+    var touch = false; /* au doigt, la zone de toucher d'un neurone est plus large (design-system.md § 9) */
     function pick(x, y) {
-      var best = -1, bd = 16 * 16;
+      var R = touch ? 26 : 16, best = -1, bd = R * R;
       nodes.forEach(function (n, i) {
         if (!passes(n)) return;
         var d = Math.pow(n.sx - x, 2) + Math.pow(n.sy - y, 2);
@@ -213,7 +214,7 @@
     }
     var drag = null;
     function pos(e) { var r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-    canvas.addEventListener('pointerdown', function (e) { var p = pos(e); drag = { x: p[0], y: p[1], moved: 0 }; idleUntil = performance.now() + 2500; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+    canvas.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; var p = pos(e); drag = { x: p[0], y: p[1], moved: 0 }; idleUntil = performance.now() + 2500; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
     canvas.addEventListener('pointermove', function (e) {
       var p = pos(e);
       if (drag) {
@@ -221,13 +222,14 @@
         drag.moved += Math.abs(dx) + Math.abs(dy);
         rotY += dx * 0.008; rotX = Math.max(-1.2, Math.min(1.2, rotX + dy * 0.006));
         drag.x = p[0]; drag.y = p[1]; idleUntil = performance.now() + 2500;
-      } else { hover = pick(p[0], p[1]); canvas.style.cursor = hover >= 0 ? 'pointer' : 'grab'; }
+      } else if (e.pointerType !== 'touch') { touch = false; hover = pick(p[0], p[1]); canvas.style.cursor = hover >= 0 ? 'pointer' : 'grab'; }
     });
     canvas.addEventListener('pointerup', function (e) {
       if (!drag) return;
       var p = pos(e);
       if (drag.moved < 5) { var i = pick(p[0], p[1]); self.select(i >= 0 ? nodes[i].id : null, true); }
       drag = null; canvas.style.cursor = 'grab';
+      if (touch) hover = -1; /* pas de survol au doigt */
     });
     canvas.addEventListener('pointercancel', function () { drag = null; });
     canvas.addEventListener('pointerleave', function () { if (!drag) hover = -1; });

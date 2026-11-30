@@ -14,6 +14,7 @@
   .brand-mini { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
   #center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(420px, 92vw); }
   .bottom { position: absolute; bottom: 80px; left: 0; right: 0; display: flex; justify-content: center; z-index: 2; }
+  @media (max-width: 767px) { .top { flex-direction: column; left: 12px; right: 12px; top: 12px; } .top .left { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } .top .left > * { flex-shrink: 0; } .top > a { align-self: flex-end; min-height: 44px; } #center { width: calc(100vw - 24px); } }
   .selcard { padding: 18px; border-radius: 18px; background: var(--card); backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px; }
   .selcard .close { width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(110,220,255,0.2); background: transparent; color: var(--text-3); cursor: pointer; font-size: 18px; }
 </style>
@@ -33,7 +34,7 @@
     <a class="glass-pill" href="dashboard.html" style="text-decoration:none;color:#7FF0FF">⤡ Réduire</a>
   </div>
   <div id="center"></div>
-  <div class="bottom"><span class="glass-pill" style="font-size:12px;color:var(--help)">Glisse pour tourner autour du cerveau · survole ou clique un neurone</span></div>
+  <div class="bottom"><span class="glass-pill" style="font-size:12px;color:var(--help)" id="hint">Glisse pour tourner autour du cerveau · survole ou clique un neurone</span></div>
 </main>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
@@ -41,6 +42,7 @@
 <script>
 (function () {
   PB.demoBar();
+  if (window.matchMedia('(max-width: 767px)').matches) document.getElementById('hint').textContent = 'Glisse pour tourner · touche un neurone';
   var admin = PB.isAdmin(), fiches = PB.visibleFiches();
   var state = { mode: localStorage.getItem('pb-brain-mode') || 'equipe', tag: '', team: '' };
   var tags = {}; fiches.forEach(function (f) { (f.tags || []).forEach(function (t) { tags[t] = 1; }); });
