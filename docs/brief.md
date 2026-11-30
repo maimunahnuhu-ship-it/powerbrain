@@ -43,7 +43,7 @@ Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir da
 - Une fiche appartient à **une seule équipe**.
 - Chaque utilisateur a **un rôle obligatoire** : « membre » par défaut, ou « admin ».
 - À l'inscription, la personne crée son organisation et son rôle passe à **« admin »**. Une **première équipe** est créée automatiquement (l'admin peut la renommer) : une personne seule (indépendant, projet perso) peut créer des fiches sans rien configurer.
-- Pour ajouter quelqu'un, la personne s'inscrit d'abord, puis l'admin l'ajoute à son organisation grâce à son e-mail et **choisit son équipe**. Si quelqu'un se connecte sans avoir été ajouté à une organisation, on lui propose de créer la sienne. Il n'y a pas d'invitation par e-mail dans le MVP.
+- Pour ajouter quelqu'un, la personne s'inscrit d'abord, puis l'admin l'ajoute à son organisation grâce à son e-mail et **choisit son équipe**. L'admin peut ensuite **changer l'équipe** d'un membre. Si quelqu'un se connecte sans avoir été ajouté à une organisation, on lui propose de créer la sienne. Il n'y a pas d'invitation par e-mail dans le MVP.
 - Pour partager une fiche avec une autre équipe, l'admin la **duplique** vers cette équipe (voir A6).
 
 ### Rôles
@@ -181,6 +181,7 @@ En tant qu'admin, je veux créer, renommer et supprimer des équipes, pour organ
 C'est réussi si…
 - je peux créer une équipe en lui donnant un nom, et la renommer (y compris la première équipe créée à l'inscription) ;
 - je peux supprimer une équipe seulement si elle ne contient ni fiche ni membre : sinon, un message m'indique combien de fiches et de membres elle contient ;
+- pour vider une équipe de ses membres, je change leur équipe (voir A2) ou je les retire de l'organisation ;
 - pour garder des fiches d'une équipe à supprimer, je les duplique d'abord vers une autre équipe (voir A6), puis je supprime les originales ;
 - la dernière équipe de l'organisation ne peut pas être supprimée ;
 - la suppression d'une équipe vide demande une confirmation ;
@@ -191,6 +192,8 @@ En tant qu'admin, je veux ajouter des personnes à mon organisation, pour partag
 C'est réussi si…
 - j'ajoute à mon organisation une personne déjà inscrite grâce à son e-mail, et je choisis son équipe ;
 - si aucun compte n'existe avec cet e-mail, un message clair me le dit ;
+- je peux changer l'équipe d'un membre, en choisissant une autre équipe de mon organisation ;
+- après un changement d'équipe, le membre voit les fiches de sa nouvelle équipe et ne voit plus celles de l'ancienne ; les fiches qu'il a écrites restent dans l'ancienne équipe ;
 - je peux retirer un membre de l'organisation ;
 - je peux donner le rôle admin à un membre, ou le lui retirer ;
 - un membre ne peut pas changer son propre rôle ;
@@ -231,7 +234,7 @@ C'est réussi si…
 4. **Recherche** dans le titre, le contenu et les tags, avec un filtre par tag (et par équipe pour l'admin).
 5. **Cerveau 3D** : un point par fiche, un trait par lien, une simulation physique, une taille selon le nombre de liens, des effets néon, un clic sur un point pour ouvrir la fiche, et les mêmes filtres que la recherche.
 6. **Export** du cerveau en .zip de fichiers Markdown (un dossier par équipe), avec les liens au format `[[NomÉquipe/Titre]]`, compatible Obsidian. L'export contient toutes les fiches visibles ; l'admin peut le limiter à une équipe.
-7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite, avec choix de son équipe), création de fiches dans n'importe quelle équipe, duplication d'une fiche vers une autre équipe.
+7. **Administration** : gestion des équipes et des membres (ajout par e-mail d'une personne déjà inscrite, avec choix de son équipe, puis changement d'équipe possible), création de fiches dans n'importe quelle équipe, duplication d'une fiche vers une autre équipe.
 
 ## 7. Priorité 2 (si le temps le permet)
 
@@ -265,7 +268,7 @@ C'est réussi si…
 
 ## 10. Règles décidées
 
-- **Une équipe par membre** : chaque membre appartient à une seule équipe, choisie par l'admin quand il l'ajoute à l'organisation.
+- **Une équipe par membre** : chaque membre appartient à une seule équipe, choisie par l'admin quand il l'ajoute à l'organisation. L'admin peut ensuite changer l'équipe d'un membre ; les fiches restent dans leur équipe.
 - **Première équipe** : à l'inscription, une première équipe est créée automatiquement. Elle n'a rien de spécial : l'admin peut la renommer, et elle suit les mêmes règles que les autres.
 - **Rôle** : obligatoire, « membre » par défaut. Il passe à « admin » quand la personne crée son organisation à l'inscription.
 - **Vocabulaire** : le lien web d'une fiche (vidéo, article…) s'appelle `url_source`, pour ne pas le confondre avec les liens entre fiches.

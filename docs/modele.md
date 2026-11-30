@@ -24,7 +24,7 @@
 
 | Champ | Clé | Type | Unique | Obligatoire |
 |---|---|---|---|---|
-| ID_Utilisateurs | PK | UUID | x | x |
+| ID_Utilisateurs | PK (= id du compte `auth.users`) | UUID | x | x |
 | Nom | | Texte | | |
 | Prénom | | Texte | | |
 | Mail | | Texte | x | x |
@@ -34,6 +34,8 @@
 | ID_Equipe | FK → Equipes | Number | | |
 | ID_Organisations | FK → Organisations | Number | | |
 
+> `ID_Utilisateurs` est l'id du compte de connexion Supabase (`auth.users.id`) : chaque profil correspond à un compte, avec le même uuid.
+
 ### Fiches
 
 | Champ | Clé | Type | Unique | Obligatoire |
@@ -41,7 +43,7 @@
 | ID_Fiches | PK | number | x | x |
 | Titre | | texte | | x |
 | Contenu | | texte | | |
-| Tags | | texte | | |
+| Tags | | text[] (liste de textes) | | |
 | ID_Equipe | FK → Equipes | number | | x |
 | Id_auteurs | FK → Utilisateurs / Profil | UUID | | x |
 | Source | | texte | | x |
@@ -82,3 +84,5 @@ Ces règles ne se voient pas dans le schéma Whimsical. Elles seront posées au 
 6. **L'équipe d'un utilisateur appartient à son organisation** : l'équipe `Utilisateurs.ID_Equipe` a pour organisation `Utilisateurs.ID_Organisations`.
 7. **Valeurs possibles de `Role`** : `admin` ou `membre`, avec `membre` par défaut.
 8. **Valeurs possibles de `Source`** : `main`, `dictée`, `collé` ou `vidéo`.
+9. **Ordre des fiches dans un lien** : `Fiche 1` < `Fiche 2` (le plus petit id en premier). Avec la règle 3, un même lien ne peut pas exister deux fois, ni sous la forme (A, B) ni sous la forme (B, A).
+10. **Suppression en cascade des liens** : quand une fiche est supprimée, tous ses liens sont supprimés avec elle, qu'elle soit en `Fiche 1` ou en `Fiche 2`.
