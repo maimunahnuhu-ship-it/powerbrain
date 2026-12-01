@@ -93,22 +93,22 @@ Pour les liens, le trigger `liens_meme_equipe` (migration 0001) empêche toujour
 
 ## 5. Tests réalisés
 
-À faire avec **deux comptes** (un admin, un membre d'une autre équipe), puis un compte d'une **autre organisation**, en **rechargeant la page** à chaque fois (un refus de la RLS est souvent silencieux).
+Faits par Maimunah en préprod le 1er décembre 2026, après la migration 0007. Méthode : **deux comptes** (un admin, un membre d'une autre équipe), puis un compte d'une **autre organisation**, en **rechargeant la page** à chaque fois (un refus de la RLS est souvent silencieux).
 
 | # | Scénario | Attendu | Résultat |
 |---|---|---|---|
-| 1 | Membre : liste des fiches | Seulement les fiches de son équipe | |
-| 2 | Membre : ouvrir `/fiches/{id}` d'une autre équipe | « Fiche introuvable » | |
-| 3 | Membre : créer, modifier une fiche de son équipe | Accepté | |
-| 4 | Membre : supprimer la fiche d'un collègue | Refusé | |
-| 5 | Membre : relier, délier deux fiches de son équipe | Accepté | |
-| 6 | Membre : ouvrir `/admin/equipes` | Renvoyé au Dashboard | |
-| 7 | Membre : export | Seulement son équipe | |
-| 8 | Admin : liste, export, cerveau | Toutes les équipes de l'organisation | |
-| 9 | Admin : dupliquer une fiche vers une autre équipe | Accepté | |
-| 10 | Admin : équipes et membres (créer, renommer, supprimer, rôle, retirer) | Règles respectées | |
-| 11 | Autre organisation : aucune donnée de la première organisation visible | Rien | |
-| 12 | Mon profil : modifier prénom et nom | Accepté | |
+| 1 | Membre : liste des fiches | Seulement les fiches de son équipe | ✅ OK |
+| 2 | Membre : ouvrir `/fiches/{id}` d'une autre équipe | « Fiche introuvable » | ✅ OK |
+| 3 | Membre : créer, modifier une fiche de son équipe | Accepté | ✅ OK |
+| 4 | Membre : supprimer la fiche d'un collègue | Refusé | ✅ OK |
+| 5 | Membre : relier, délier deux fiches de son équipe | Accepté | ✅ OK |
+| 6 | Membre : ouvrir `/admin/equipes` | Renvoyé au Dashboard | ✅ OK |
+| 7 | Membre : export | Seulement son équipe | ✅ OK |
+| 8 | Admin : liste, export, cerveau | Toutes les équipes de l'organisation | ✅ OK |
+| 9 | Admin : dupliquer une fiche vers une autre équipe | Accepté | ✅ OK |
+| 10 | Admin : équipes et membres (créer, renommer, supprimer, rôle, retirer) | Règles respectées | ✅ OK |
+| 11 | Autre organisation : aucune donnée de la première organisation visible | Rien | ✅ OK |
+| 12 | Mon profil : modifier prénom et nom | Accepté | ✅ OK |
 
 ## 6. Attaques testées
 
@@ -116,13 +116,13 @@ Tests faits **hors de l'interface**, directement contre l'API Supabase (clé pub
 
 | # | Attaque | Attendu | Résultat |
 |---|---|---|---|
-| A1 | Visiteur (sans connexion) : lire `fiches`, `profiles` | Refusé | |
-| A2 | Membre : lire les fiches d'une autre équipe ou organisation | 0 ligne | |
-| A3 | Membre : changer son `role` en `admin` | Refusé | |
-| A4 | Membre : changer l'`id_equipe` d'une fiche | Refusé | |
-| A5 | Membre : créer une fiche dans une autre équipe | Refusé | |
-| A6 | Membre : créer une fiche au nom d'un autre auteur | Refusé | |
-| A7 | Membre : supprimer la fiche d'un autre | 0 ligne | |
-| A8 | Membre : appeler `creer_equipe` ou `changer_role` | Refusé (« Réservé aux admins ») | |
-| A9 | Admin : lire les profils d'une autre organisation | 0 ligne | |
-| A10 | Lien entre deux fiches de deux équipes | Refusé | |
+| A1 | Visiteur (sans connexion) : lire `fiches`, `profiles` | Refusé | ✅ OK (5 tables : « permission denied » ; `creer_equipe` refusée) |
+| A2 | Membre : lire les fiches d'une autre équipe ou organisation | 0 ligne | À faire |
+| A3 | Membre : changer son `role` en `admin` | Refusé | À faire |
+| A4 | Membre : changer l'`id_equipe` d'une fiche | Refusé | À faire |
+| A5 | Membre : créer une fiche dans une autre équipe | Refusé | À faire |
+| A6 | Membre : créer une fiche au nom d'un autre auteur | Refusé | À faire |
+| A7 | Membre : supprimer la fiche d'un autre | 0 ligne | À faire |
+| A8 | Membre : appeler `creer_equipe` ou `changer_role` | Refusé (« Réservé aux admins ») | À faire |
+| A9 | Admin : lire les profils d'une autre organisation | 0 ligne | À faire |
+| A10 | Lien entre deux fiches de deux équipes | Refusé | À faire |
