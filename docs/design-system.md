@@ -642,7 +642,7 @@ Ratios WCAG. Le pire cas place le verre sur un halo lumineux (couleur de lobe à
 
 ## 8. Composants des autres écrans (prototype)
 
-> Ajoutés avec le prototype ([prototype/](../prototype/)). Ils suivent les valeurs du § 7. Source : `prototype/assets/style.css`. Page visuelle : [prototype/design-system.html](../prototype/design-system.html).
+> Ajoutés avec le prototype ([prototype/](../prototype/)). Ils suivent les valeurs du § 7. Source : `prototype/assets/style.css`, repris dans l'application dans `app/globals.css`. Page visuelle : [prototype/design-system.html](../prototype/design-system.html).
 
 ### 8.1 Formulaires
 
@@ -655,8 +655,8 @@ Ratios WCAG. Le pire cas place le verre sur un halo lumineux (couleur de lobe à
 | Lecture seule | texte `#A9C0D1`, fond plus transparent `rgba(8,20,36,0.35)` |
 | Aide | `#8FA9BC`, 12 px, sous le champ |
 | Saisie de tags | une boîte comme un champ ; chaque tag est une pastille (point de la couleur du tag + nom + ×) ; Entrée ou virgule ajoute, Retour arrière retire le dernier |
-| Choix de la source | pastilles radio (« À la main », « Dictée », « Collé », « Vidéo »), chacune avec un point de la couleur de la source ; choisie = bordure cyan et fond `rgba(34,230,255,0.12)` |
-| Bouton « Dicter » | bouton violet ; pendant la dictée, il devient « Arrêter la dictée » avec un halo violet |
+| Façon d'écrire (source) | contrôle segmenté **« Écrire / Dicter / Coller »** au-dessus du contenu (bouton choisi = bordure cyan et fond cyan léger, `aria-pressed`). La source n'est pas choisie à la main : elle est **déduite du mode** (vidéo si l'`url_source` est un lien YouTube) et affichée sous le contenu, « Source enregistrée : » suivi du **badge de source** (§ 8.6) |
+| Bouton « Dicter » | en mode Dicter, un bouton violet à côté du sélecteur ; pendant la dictée, il devient « Arrêter la dictée » avec un halo violet (« Reprendre la dictée » ensuite) |
 
 ### 8.2 Liste de fiches
 
@@ -664,6 +664,7 @@ Ratios WCAG. Le pire cas place le verre sur un halo lumineux (couleur de lobe à
 - Au centre : le titre (Space Grotesk 600, 16 px), le début du contenu (2 lignes au maximum, `#A9C0D1`) et les tags.
 - À droite : le badge de source, l'équipe (vue admin), la date relative, puis le nombre de liens ou le badge « Isolée ».
 - **Survol :** bordure cyan à 45 %.
+- **Filtres :** recherche, tag, **source**, « Isolées » (case à cocher) et équipe (admin), avec « Effacer les filtres ».
 - **Liste vide** et **aucun résultat :** un bloc centré à bordure pointillée `rgba(110,220,255,0.25)`, avec un titre, une phrase d'aide et une action (« Créer ma première fiche » ou « Effacer les filtres »).
 
 ### 8.3 Barre latérale des fiches
@@ -715,7 +716,15 @@ Police JetBrains Mono 700, 11 px, en capitales, espacée, en pastille avec bordu
 - **Barre « PROTOTYPE »** (prototype seulement, pas dans l'application) : une pastille à bordure violette pointillée, en bas à gauche, pour passer de la vue admin à la vue membre et réinitialiser les données.
 - **Bouton « ? »** (visite guidée) : le même rond que le bouton soleil/lune (40 px, 44 px sur mobile), avec un « ? » en Space Grotesk cyan, juste à sa gauche. Sur tablette (768 à 1023 px), il passe sur la 2e ligne, avant « Dicter une fiche » ; sur mobile, il devient la ligne « Revoir la visite guidée » du menu burger.
 
-### 8.8 Visite guidée (Lot 7)
+### 8.8 Autres éléments de l'application
+
+- **Écran de chargement :** pendant le chargement d'une page, le texte « Chargement… » (style `muted`, `role="status"`) s'affiche tout de suite dans la zone de la page (`app/(app)/loading.tsx`).
+- **Suggestions de liens :** chaque suggestion a deux petits boutons ronds : **✓** (principal cyan, « Relier ») et **✕** (fantôme, « Masquer la suggestion »). La raison s'affiche dessous (point de la couleur du tag, ou « ↳ »).
+- **Retirer un lien :** le ✕ d'une fiche reliée ouvre une confirmation légère en ligne : « Retirer ? » avec **Oui** (rouge) et **Non** (fantôme).
+- **Recherche dans le cerveau :** sur le Dashboard, une pastille de verre en haut du cerveau indique le nombre de fiches trouvées, avec un ✕ pour effacer ; les neurones trouvés s'illuminent.
+- **Mise en valeur d'une équipe (vue admin) :** un clic sur une équipe de la légende rend sa zone plus lumineuse ; l'étiquette du panneau de chiffres devient « Vue admin · département X ».
+
+### 8.9 Visite guidée (Lot 7)
 
 - **Voile :** le reste de l'écran est légèrement assombri avec le token `--backdrop` (à 80 %), dans les deux modes.
 - **Zone mise en valeur :** un cadre arrondi (16 px) autour de la zone, contour `--cyan-line` qui pulse doucement vers `--cyan`, et un halo cyan (réglé par `--glow` : fort en sombre, discret en clair). Le cadre glisse d'une zone à l'autre (0,35 s).
@@ -760,7 +769,17 @@ L'application fonctionne sur les trois tailles. On la vérifie à **375 px** (mo
 | Tablette | `@media (min-width: 768px) and (max-width: 1199px)` |
 | Ordinateur | `@media (min-width: 1200px)` |
 
-Avec Tailwind, on écrit d'abord pour le mobile, puis on ajoute `md:` (768 px) et `xl:` (1200 px, à régler dans le thème, car Tailwind met `xl` à 1280 px par défaut).
+Dans l'application, ces règles sont écrites en **CSS à classes** dans `app/globals.css` (et non avec les préfixes `md:` / `xl:` de Tailwind).
+
+**Points de rupture secondaires** (ajustements d'un composant, en plus des trois tailles) :
+
+| Largeur | Ce qui change |
+|---|---|
+| jusqu'à 900 px | l'export passe sur une colonne ; la mise en page avec barre latérale passe sur une colonne |
+| jusqu'à 1100 px | sur une fiche, « Connexions » et « Suggestions » passent l'une sous l'autre |
+| de 768 à 1023 px | en-tête de tablette : le sous-titre du logo est masqué, la pastille de l'organisation passe sur la 2e ligne |
+| jusqu'à 1520 px, et de 1520 à 1919 px | le champ de recherche de l'en-tête se réduit et le raccourci « Ctrl K » est masqué |
+| 1920 px et plus | grands écrans : le Dashboard est centré (2 400 px au maximum) avec des marges plus larges |
 
 ---
 
@@ -770,13 +789,18 @@ Le mode sombre (§ 7) reste la direction principale. Le **mode clair** est ajout
 
 ### 10.1 Les tokens : une couleur = une variable
 
-- **Toutes les couleurs de l'interface sont des variables CSS (tokens)**, définies **une seule fois**, dans `prototype/assets/style.css` (et plus tard dans le CSS global de l'application) :
+- **Toutes les couleurs de l'interface sont des variables CSS (tokens)**, définies **une seule fois** : dans `prototype/assets/style.css` pour le prototype, et dans **`app/globals.css`** pour l'application :
   - `:root { … }` : valeurs du **mode sombre** (par défaut) ;
   - `:root[data-theme="light"] { … }` : valeurs du **mode clair**.
 - **Aucune couleur n'est écrite en dur dans un composant** : ni dans le CSS, ni dans le HTML, ni dans le JavaScript. Un composant écrit `var(--text)`, `var(--lobe-3)`… jamais `#E8F6FF`.
 - Pour une couleur avec de la transparence, on mélange un token avec du transparent : `color-mix(in srgb, var(--cyan) 45%, transparent)`. La transparence suit donc le mode tout seul.
 - Les halos colorés (points de tag, barres de répartition, carte d'un neurone) passent par le token `--glow` : 100 % en sombre, 30 % en clair.
 - Le cerveau (Canvas 2D) ne lit pas le CSS directement : le code lit la valeur des tokens au démarrage (`getComputedStyle`), et les relit quand on change de mode.
+- **Autres tokens de l'application** (`app/globals.css`, hors couleurs) :
+  - arrondis : `--r-panel` (20 px), `--r-card` (18 px), `--r-tile` (14 px), `--r-btn` (12 px), `--r-small` (10 px) ;
+  - polices : `--font-title` (Orbitron), `--font-head` (Space Grotesk), `--font-text` (Inter), `--font-mono` (JetBrains Mono) ;
+  - `--h-entete` : hauteur de l'en-tête (61 px sur mobile, 122 px à partir de 768 px), pour placer les éléments collés en haut ;
+  - le **pont shadcn/ui** : `--color-background`, `--color-primary`, `--color-border`… et `--radius-*` renvoient vers les tokens ci-dessus, pour que les composants shadcn suivent les deux modes.
 - La carte d'activité utilise `--heat-0` à `--heat-4`, calculés à partir des tokens (`--line-base`, `--violet-deep`, `--lobe-6`, `--cyan`) : elle suit le mode sans valeur à part.
 
 ### 10.2 Choisir le mode

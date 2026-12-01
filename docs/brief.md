@@ -90,6 +90,8 @@ C'est réussi si…
 En tant que membre, je veux écrire une fiche, pour noter une idée.
 C'est réussi si…
 - une fiche a un titre, un contenu, un ou plusieurs tags, une source (main / dictée / collé / vidéo) et, si je veux, un lien web (`url_source` : vidéo, article…) ;
+- je ne choisis pas la source à la main : je choisis une façon d'écrire, **Écrire / Dicter / Coller**, et la source en est déduite (Écrire → main, Dicter → dictée, Coller → collé, ou vidéo si l'`url_source` est un lien YouTube). La source enregistrée est affichée sous le contenu ;
+- les tags sont rangés en minuscules, sans « # » ni doublon ;
 - la fiche est créée dans mon équipe ;
 - une fiche sans titre ne peut pas être enregistrée, et un message me le dit ;
 - deux fiches d'une même équipe ne peuvent pas avoir le même titre : si le titre existe déjà dans l'équipe, un message me le dit (la même règle s'applique quand je modifie le titre) ;
@@ -107,8 +109,8 @@ C'est réussi si…
 En tant que membre, je veux coller un texte (une conversation avec l'IA ou la transcription d'une vidéo), pour garder ce que j'ai appris.
 C'est réussi si…
 - je peux coller un long texte dans le contenu ;
-- je choisis la source « collé » ou « vidéo » ;
-- pour une vidéo, je peux renseigner son adresse dans `url_source` (dans le MVP, c'est moi qui colle la transcription).
+- en mode « Coller » (ou en collant un texte dans une fiche vide), la source est « collé » ;
+- pour une vidéo, je renseigne son adresse dans `url_source` : si c'est un lien YouTube, la source devient « vidéo » (dans le MVP, c'est moi qui colle la transcription).
 
 **M4. Modifier une fiche**
 En tant que membre, je veux modifier une fiche de mon équipe, pour la tenir à jour.
@@ -143,7 +145,8 @@ C'est réussi si…
   - B est dans la même équipe que A ;
   - B n'est pas déjà reliée à A ;
   - B n'est pas A ;
-- chaque suggestion affiche sa raison (ex. : « même tag : marketing », « citée dans le contenu », « même vidéo ») ;
+- chaque suggestion affiche sa raison (« même tag : marketing », « citée dans le contenu », « cite cette fiche », « même vidéo » ou « même page ») ; les suggestions qui ont le plus de raisons passent en premier ;
+- je peux masquer une suggestion (✕) : ce choix est gardé dans mon navigateur, pas dans la base ;
 - ces suggestions sont calculées à l'affichage, par ces règles simples, sans IA ;
 - rien n'est enregistré tant que je ne valide pas : un clic sur « Relier » crée le lien, et la fiche n'est plus suggérée.
 
@@ -151,7 +154,8 @@ C'est réussi si…
 En tant que membre, je veux rechercher dans mes fiches, pour retrouver vite ce que je sais.
 C'est réussi si…
 - la recherche porte sur le titre, le contenu et les tags ;
-- je peux filtrer par tag (et par équipe pour l'admin, qui voit plusieurs équipes) ;
+- la recherche ne tient compte ni des majuscules ni des accents (« strategie » trouve « Stratégie ») ;
+- je peux filtrer par tag, par source, n'afficher que les fiches isolées (et filtrer par équipe pour l'admin, qui voit plusieurs équipes) ;
 - je ne vois dans les résultats que les fiches que j'ai le droit de voir ;
 - un message s'affiche quand rien ne correspond.
 
@@ -180,8 +184,10 @@ C'est réussi si…
 - je télécharge un fichier .zip qui contient un fichier .md par fiche ;
 - l'export contient toutes les fiches que je peux voir (l'admin peut le limiter à une équipe) ;
 - chaque fichier contient le titre, le contenu, les tags, la source et l'`url_source` éventuelle ;
-- le .zip contient un dossier par équipe, et chaque fichier porte le titre de sa fiche (unique dans son équipe) ;
-- les liens vers les autres fiches sont écrits au format `[[NomÉquipe/Titre]]`, pour rester justes même si deux équipes ont une fiche du même titre ;
+- chaque fichier commence par un en-tête YAML (titre, équipe, tags, source, url_source, auteur, date de création), puis le titre, le contenu et une section « Liens » ;
+- le .zip contient un `README.md` à la racine (ce que contient l'export, comment l'ouvrir dans Obsidian ou le donner à une IA) et un dossier par équipe ; chaque fichier porte le titre de sa fiche ;
+- les noms de dossiers et de fichiers sont rendus sûrs pour Windows, macOS, Linux et Obsidian : les caractères `< > : " / \ | ? * # ^ [ ]` deviennent « - », 100 caractères au plus, pas de nom réservé (CON, NUL…) ; si deux noms se retrouvent identiques, le second prend « (2) » ;
+- les liens vers les autres fiches sont écrits au format `[[NomÉquipe/Titre]]` (avec ces noms sûrs), pour rester justes même si deux équipes ont une fiche du même titre ;
 - le dossier s'ouvre dans Obsidian, qui y affiche bien les liens entre les fiches.
 
 **M11. Voir mon Dashboard**
@@ -194,18 +200,19 @@ C'est réussi si…
   - le nombre de fiches, de liens et de mots (dans le contenu des fiches) ;
   - le nombre de jours depuis la création de l'organisation ;
   - la santé du cerveau : le pourcentage de fiches reliées à au moins une autre fiche ;
-  - la répartition des fiches par tag, et en plus par équipe pour l'admin ;
+  - la répartition des fiches : par tag pour un membre, par équipe pour l'admin ;
 - un panneau droit affiche :
   - le nombre de fiches créées par jour ;
   - ma série de jours consécutifs avec au moins une fiche créée ;
   - une carte d'activité sur 18 semaines ;
   - la répartition des fiches par source (main / dictée / collé / vidéo) ;
   - les dernières fiches créées ;
-  - les fiches isolées, sans aucun lien ;
+  - le nombre de fiches isolées (sans aucun lien), avec un bouton « Relier n neurones isolés → » qui ouvre la liste filtrée sur les fiches isolées ;
 - tous ces chiffres portent sur les fiches que je peux voir, sont calculés à l'affichage et ne sont jamais stockés ;
-- un clic sur une fiche (dernières fiches, fiches isolées) l'ouvre ;
-- des accès rapides « + Nouvelle fiche », « Rechercher » et « Exporter » m'emmènent directement à ces écrans ;
-- si je n'ai encore aucune fiche, les compteurs sont à zéro et un bouton m'invite à créer ma première fiche.
+- un clic sur une des dernières fiches l'ouvre ;
+- des accès rapides m'emmènent directement aux écrans : « + Nouvelle fiche », « Dicter » et la recherche dans l'en-tête, « Exporter » et « Agrandir » au-dessus du cerveau ;
+- la recherche de l'en-tête illumine dans le cerveau les fiches trouvées, pendant la frappe ;
+- si je n'ai encore aucune fiche, les compteurs sont à zéro et le cerveau affiche « Ton cerveau attend sa première idée » avec un bouton « + Nouvelle fiche ».
 
 **M12. Gérer mon profil**
 En tant que membre, je veux renseigner mon prénom et mon nom, pour que les autres me reconnaissent.
@@ -291,7 +298,7 @@ C'est réussi si…
 ## 6. MVP (priorité 1)
 
 1. **Connexion** avec un compte (e-mail + mot de passe). À l'inscription, création de l'organisation et d'une première équipe (renommable), et passage du rôle à « admin ».
-2. **Création de fiches** à la main, à l'oral (dictée du navigateur) ou en collant un texte. Chaque fiche a un titre, un contenu, un ou plusieurs tags, une source (main / dictée / collé / vidéo) et une `url_source` éventuelle.
+2. **Création de fiches** à la main, à l'oral (dictée du navigateur) ou en collant un texte (modes Écrire / Dicter / Coller). Chaque fiche a un titre, un contenu, un ou plusieurs tags, une source (main / dictée / collé / vidéo, **déduite du mode** : vidéo si l'`url_source` est un lien YouTube collé) et une `url_source` éventuelle.
 3. **Liens entre fiches** posés à la main, sans limite de nombre, sans sens, uniquement à l'intérieur d'une même équipe. Plus des **suggestions de liens** par des règles simples, sans IA : même tag, titre cité (en mots entiers, sans tenir compte des majuscules), même `url_source` non vide ; toujours dans la même équipe, jamais une fiche déjà reliée ni la fiche elle-même. Chaque suggestion affiche sa raison. Les suggestions sont calculées à l'affichage, et un lien n'est enregistré que si je le valide.
 4. **Recherche** dans le titre, le contenu et les tags, avec un filtre par tag (et par équipe pour l'admin).
 5. **Cerveau 3D**, rendu comme dans la maquette validée : une vraie forme de cerveau en 8 lobes de couleur fixe (une zone par équipe, `Id_Equipe` modulo 8), un neurone par fiche, une synapse par lien, une taille selon le nombre de liens, des animations vivantes (respiration, neurotransmetteurs, décharges en étoile, rotation lente), la rotation à la souris, un titre au survol et une carte de la fiche au clic. Pour un membre, les 7 autres lobes sont décoratifs (aucune donnée de la base). Les finitions supplémentaires de la coque holographique passent en priorité 2.
@@ -305,11 +312,13 @@ C'est réussi si…
 
 ## 7. Priorité 2 (si le temps le permet)
 
-- **« Apprendre cette vidéo »** : je colle un lien YouTube, une transcription est récupérée via un service externe, l'IA propose 5 à 8 fiches, et je coche celles que je garde.
-- **« Découper avec l'IA »** : l'IA propose de découper un long texte collé en plusieurs fiches, et je choisis celles que je garde.
-- **Vidéo YouTube intégrée** dans la fiche, quand son `url_source` est un lien YouTube.
-- **Photo de profil** : envoi d'une photo comme avatar (Supabase Storage), à la place des initiales.
-- **Finitions de la coque holographique du cerveau** : reflets irisés qui changent selon l'angle, bordure arc-en-ciel froid, effets de matière, au-delà du rendu de la maquette. Le MVP reprend exactement le rendu de la maquette validée.
+> **État au rendu : rien de cette liste n'est construit.** Ces fonctions sont prévues pour une V2.
+
+- **Non construit (V2)** — **« Apprendre cette vidéo »** : je colle un lien YouTube, une transcription est récupérée via un service externe, l'IA propose 5 à 8 fiches, et je coche celles que je garde.
+- **Non construit (V2)** — **« Découper avec l'IA »** : l'IA propose de découper un long texte collé en plusieurs fiches, et je choisis celles que je garde.
+- **Non construit (V2)** — **Vidéo YouTube intégrée** dans la fiche, quand son `url_source` est un lien YouTube.
+- **Non construit (V2)** — **Photo de profil** : envoi d'une photo comme avatar (Supabase Storage), à la place des initiales.
+- **Non construit (V2)** — **Finitions de la coque holographique du cerveau** : reflets irisés qui changent selon l'angle, bordure arc-en-ciel froid, effets de matière, au-delà du rendu de la maquette. Le MVP reprend exactement le rendu de la maquette validée.
 
 ## 8. Hors périmètre
 
@@ -327,7 +336,10 @@ C'est réussi si…
 ## 9. Contraintes
 
 - **Stack :** Next.js, Supabase (authentification + RLS), Vercel.
-- **Environnements :** une préprod et une prod.
+- **Environnements :** une préprod et une prod, chacune avec son projet Supabase et son déploiement Vercel.
+  - **Prod :** https://powerbrain-gamma.vercel.app (projet Supabase `powerbrain-prod`, migrations 0001 à 0008, comptes de démonstration et données Studio Nova chargés).
+  - **Préprod :** un second projet Supabase et le déploiement de préprod Vercel ; c'est là que tournent les tests E2E.
+- **Tests :** tests unitaires (Vitest, `npm test`) et tests E2E (Playwright, `npm run test:e2e`, préprod uniquement).
 - **Sécurité :**
   - l'isolement entre organisations, entre équipes et entre rôles est garanti par la RLS de Supabase, pas seulement par l'interface ;
   - le rôle est lu en base, jamais décidé par le front ;
@@ -358,5 +370,6 @@ C'est réussi si…
 - **Confidentialité du cerveau** : un membre voit tout le cerveau en couleur ; sa zone est plus lumineuse et contient ses vraies fiches ; les 7 autres lobes sont décoratifs, générés par le code, sans aucune donnée de la base. Il ne peut rien savoir des autres équipes. La RLS ne change pas.
 - **Couleur d'un tag** : calculée à partir du nom du tag, modulo 8 ; un tag a toujours la même couleur.
 - **Lobe partagé** : deux équipes dans le même lobe se le partagent en deux, avant et arrière (vue admin).
+- **Limites de saisie** : titre 140 caractères ; contenu 100 000 ; 20 tags de 40 caractères au plus ; `url_source` 2 000 ; nom d'équipe 60 ; nom d'organisation 80 ; prénom et nom 60 ; mot de passe 8 caractères au minimum.
 - **Navigation** : Dashboard · Fiches · Exporter, plus Équipes · Membres pour l'admin ; Mon profil et Se déconnecter dans le menu de l'avatar. Exporter est aussi en accès rapide sur le Dashboard.
 - **Identité** : le logo est un cerveau (un hémisphère à plis, un hémisphère en circuits). Le nom « POWERBRAIN » est en Orbitron, avec « BRAIN » en cyan lumineux, et le sous-titre « SYSTÈME NEURONAL DE SAVOIR ».

@@ -95,6 +95,14 @@ Ce choix est une **préférence d'affichage enregistrée dans le navigateur, pas
 
 Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des neurones…) sont **calculés à l'affichage** à partir des tables `Fiches`, `Liens`, `Equipes` et `Utilisateurs`. **Aucun n'est stocké** dans la base.
 
+### Chargement d'une page
+
+Pendant qu'une page de l'application se charge, un écran « Chargement… » s'affiche tout de suite (`app/(app)/loading.tsx`) : on voit que le clic a été pris en compte.
+
+### Limites de saisie
+
+Titre 140 caractères ; contenu 100 000 ; 20 tags de 40 caractères au plus ; `url_source` 2 000 ; nom d'équipe 60 ; nom d'organisation 80 ; prénom et nom 60 ; mot de passe 8 caractères au minimum. Un message clair s'affiche si une limite est dépassée.
+
 ---
 
 ## 1. Liste des écrans
@@ -114,6 +122,14 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 | E11 | Équipes | `/admin/equipes` | Admin | A1 |
 | E12 | Membres | `/admin/membres` | Admin | A2 |
 | E13 | Mon profil | `/profil` | Membre, admin | M12 |
+
+**Routes techniques** (pas des écrans) :
+
+| URL | Rôle |
+|---|---|
+| `/` | renvoie vers `/dashboard` (ou vers `/connexion` si personne n'est connecté) |
+| `/auth/callback` | lien de confirmation reçu par e-mail, quand la confirmation d'e-mail est activée dans Supabase |
+| `/export/telecharger` | fabrique et télécharge le .zip de l'export (E10) ; `?equipe=id` le limite à une équipe |
 
 ---
 
@@ -146,6 +162,8 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 **On peut :**
 - **Créer mon compte** : crée le compte de connexion (`auth.users`) et le profil `Utilisateurs` (`ID_Utilisateurs` = id du compte, `Mail`, `Prénom` et `Nom` s'ils sont remplis, `Role` = `membre` par défaut, `created_at`). On va ensuite vers `/bienvenue` ;
 - si l'e-mail est déjà utilisé, un message le dit et aucun compte n'est créé [V1] ;
+- le mot de passe doit faire au moins 8 caractères (sinon un message sous le champ) ;
+- si la confirmation d'e-mail est activée dans Supabase (prévu en V2), le message « Compte créé. Ouvre le lien reçu par e-mail pour confirmer ton adresse » s'affiche au lieu d'aller vers `/bienvenue` ; le lien ramène sur PowerBrain (`/auth/callback`). Dans le MVP, la confirmation est désactivée : on arrive directement sur `/bienvenue` ;
 - cliquer sur **J'ai déjà un compte**.
 
 **Vers :** E1 Connexion, E3 Bienvenue.
@@ -185,7 +203,7 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 **En-tête**
 - le logo, `POWERBRAIN` et le sous-titre « SYSTÈME NEURONAL DE SAVOIR » ;
 - le nom de l'organisation (`Organisations.Nom`) dans une pastille ;
-- un **champ de recherche** (« Rechercher une fiche, un tag, un contenu… », raccourci **Ctrl K**) → E6 avec la recherche saisie ;
+- un **champ de recherche** (« Rechercher une fiche », raccourci **Ctrl K**) : sur le Dashboard, **chaque lettre tapée illumine dans le cerveau les fiches trouvées** (une pastille avec le nombre de fiches trouvées permet d'effacer la recherche) ; **Entrée** ouvre E6 avec la recherche saisie ;
 - un bouton **Dicter** → E7, avec la dictée lancée ;
 - un bouton **+ Nouvelle fiche** → E7 ;
 - l'avatar (initiales) de la personne connectée.
@@ -199,7 +217,8 @@ Tous les chiffres affichés (compteurs, santé du cerveau, activité, taille des
 - une synapse par lien, parcourue en continu par des **neurotransmetteurs** ; des **décharges en étoile** se propagent aux voisins ;
 - **survol** d'un neurone : une bulle avec son `Titre`, son équipe et son nombre de synapses ;
 - **clic** sur un neurone : la **carte de la fiche** s'ouvre au centre. Elle affiche « Neurone · Équipe », le `Titre`, les `Tags`, la `Source`, le nombre de mots, la date (`created_at`), et « n synapses vers : » avec les titres des fiches reliées (5 au maximum). Elle propose **Ouvrir la fiche** (→ E8), **Relier à…** (→ E8, sur la partie « Relier une fiche ») et ✕ pour fermer ;
-- en bas, la **légende** : pour l'admin, une pastille par équipe (couleur, nom, lobe) ; pour un membre, « Ton équipe · ta zone » et « 7 autres lobes · non accessibles » ;
+- en bas, la **légende** : pour l'admin, une pastille par équipe (couleur, nom, lobe) ; pour un membre, « Ton équipe · ta zone » et « 7 autres lobes · non accessibles ». En mode « Par tag », la légende montre les 8 premiers tags (ordre alphabétique) ;
+- **vue admin** : un clic sur une équipe de la légende **met sa zone en valeur** (plus lumineuse) et **limite les chiffres** à cette équipe (« Vue admin · département X ») ; « Tous les départements » revient à toute l'organisation ;
 - une aide : « Glisse pour tourner autour du cerveau · survole ou clique un neurone ».
 
 **Panneau gauche : chiffres du cerveau**
@@ -222,11 +241,11 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 
 **Accès rapides**
 - **+ Nouvelle fiche** → E7 ;
-- **Rechercher** : le champ de recherche → E6 ;
+- **Rechercher** : le champ de recherche de l'en-tête (illumine le cerveau, Entrée → E6) ;
 - **Dicter** → E7, avec la dictée lancée ;
 - **Exporter** → E10 : dans la navigation, et en bouton d'accès rapide sur le Dashboard, à côté du bouton Agrandir.
 
-**Si aucune fiche :** le cerveau est vide, un message d'accueil s'affiche avec un bouton **Créer ma première fiche**, et les compteurs sont à zéro.
+**Si aucune fiche :** le cerveau est vide, le message « Ton cerveau attend sa première idée » s'affiche avec un bouton **+ Nouvelle fiche**, et les compteurs sont à zéro.
 
 **Vers :** E5 Cerveau plein écran, E6 Fiches, E7 Nouvelle fiche, E8 Fiche, E10 Exporter, et les écrans de la barre de navigation.
 
@@ -270,14 +289,14 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 **On voit :**
 - la **barre latérale des fiches** (par tag, et par équipe pour l'admin) ;
 - un champ de recherche ;
-- les filtres : tag, et équipe pour l'admin (`Equipes.Nom` de son organisation) ;
+- les filtres : tag, source, « Isolées », et équipe pour l'admin (`Equipes.Nom` de son organisation) ;
 - la liste des fiches visibles. Pour chaque fiche : `Titre`, le début du `Contenu`, les `Tags`, la `Source`, `created_at`, et le nom de l'équipe (`Equipes.Nom`, utile à l'admin) ;
 - le nombre de résultats ;
 - si rien ne correspond : un message « Aucune fiche ne correspond » [M8].
 
 **On peut :**
-- taper une recherche : elle porte sur `Titre`, `Contenu` et `Tags` [M8] ;
-- filtrer par tag, par équipe pour l'admin [M8, A3], et sur « Isolées » (fiches sans aucun lien) ;
+- taper une recherche : elle porte sur `Titre`, `Contenu` et `Tags`, sans tenir compte des majuscules ni des accents [M8] ;
+- filtrer par tag, par source, par équipe pour l'admin [M8, A3], et sur « Isolées » (fiches sans aucun lien) ;
 - cliquer sur une fiche (dans la liste ou dans la barre latérale) pour l'ouvrir ;
 - cliquer sur **+ Nouvelle fiche**.
 
@@ -292,16 +311,16 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 **On voit :** la **barre latérale des fiches**, et un formulaire :
 - **Titre** (obligatoire) ;
 - **Contenu** (grande zone de texte, qui accepte un long texte collé) ;
-- **Tags** : on en ajoute un ou plusieurs, et on peut en retirer ; enregistrés dans `Fiches.Tags` (liste de textes) ;
-- **Source** : main / dictée / collé / vidéo (`main` par défaut) ;
+- **Tags** : on en ajoute un ou plusieurs (Entrée ou virgule), et on peut en retirer ; ils sont rangés en minuscules, sans « # » ni doublon, dans `Fiches.Tags` (liste de textes) ;
+- **Façon d'écrire** : un sélecteur **Écrire / Dicter / Coller** au-dessus du Contenu (Écrire par défaut). **La Source n'est pas choisie à la main : elle est déduite du mode** et affichée sous le Contenu (« Source enregistrée ») : Écrire → `main`, Dicter → `dictée`, Coller → `collé`, ou `vidéo` si l'`url_source` est un lien YouTube. Coller un texte dans une fiche vide en mode Écrire passe en mode Coller ;
 - **url_source** (facultatif) : adresse d'une vidéo, d'un article… ;
 - **Équipe** :
   - pour un membre, ce champ n'apparaît pas : la fiche va dans son équipe (`Utilisateurs.ID_Equipe`) [M1] ;
   - pour l'admin, une liste de toutes les équipes de son organisation (`Equipes`) [A4].
 
 **On peut :**
-- **Dicter** : lance la dictée du navigateur, le texte s'écrit dans le Contenu et la Source passe à `dictée` ; si le navigateur ne gère pas la dictée, un message le dit et on peut écrire à la main [M2] ;
-- coller un texte dans le Contenu et choisir la Source `collé` ou `vidéo` ; pour une vidéo, renseigner `url_source` [M3] ;
+- **Dicter** : lance la dictée du navigateur, le texte s'écrit dans le Contenu et la Source passe à `dictée` ; si le navigateur ne gère pas la dictée (ou si le micro est refusé), un message le dit et on peut écrire à la main [M2] ;
+- **Coller** un texte dans le Contenu (Source `collé`) ; pour une vidéo, renseigner son adresse dans `url_source` : un lien YouTube fait passer la Source à `vidéo` [M3] ;
 - **Enregistrer** : crée la ligne `Fiches` (`Titre`, `Contenu`, `Tags`, `Source`, `url_source`, `ID_Equipe`, `Id_auteurs` = la personne connectée, `created_at`). On va ensuite vers la fiche créée (E8) ;
   - sans titre : un message le dit et rien n'est enregistré [M1] ;
   - titre déjà utilisé dans l'équipe : un message le dit et rien n'est enregistré [M1] ;
@@ -329,12 +348,13 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
   - B n'est pas déjà reliée à A (absente de `Liens` avec A) ;
   - B n'est pas A.
   
-  Chaque suggestion affiche sa raison, par exemple « même tag : marketing », « citée dans le contenu », « même vidéo ». Les suggestions sont calculées à l'affichage, rien n'est enregistré.
+  Chaque suggestion affiche sa raison : « même tag : marketing », « citée dans le contenu » (le titre de B est dans A), « cite cette fiche » (le titre de A est dans B), « même vidéo » ou « même page ». Les suggestions qui ont le plus de raisons passent en premier, puis par titre. Elles sont calculées à l'affichage, rien n'est enregistré.
 
 **On peut :**
 - **Relier** une suggestion : crée la ligne `Liens` (la fiche avec le plus petit id en `Fiche 1`) ; la fiche passe dans « Fiches reliées » et disparaît des suggestions [M7] ;
 - **Relier une fiche…** : une recherche par titre parmi les fiches de la même équipe qui ne sont pas encore reliées, puis **Relier** [M6] ;
-- **Retirer le lien** sur une fiche reliée : supprime la ligne `Liens` [M6] ;
+- **Masquer une suggestion** (✕) : elle disparaît pour cette fiche ; ce choix est gardé dans le navigateur, pas dans la base ;
+- **Retirer le lien** sur une fiche reliée (avec une petite confirmation « Retirer ? Oui / Non ») : supprime la ligne `Liens` [M6] ;
 - cliquer sur une fiche reliée ou suggérée pour l'ouvrir ;
 - **Modifier** (membres de l'équipe et admin) [M4] ;
 - **Supprimer** (auteur et admin seulement ; le bouton n'apparaît pas pour les autres) : confirmation, puis suppression de la fiche et de ses liens en cascade. On revient ensuite au Dashboard [M5, A5] ;
@@ -371,9 +391,11 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 
 **On peut :**
 - **Télécharger le .zip** [M10]. Le fichier contient :
-  - un dossier par équipe (`Equipes.Nom`) ;
+  - un `README.md` à la racine : ce que contient l'export (nombre de fiches, de liens et d'équipes), comment l'ouvrir dans Obsidian ou le donner à une IA ;
+  - un dossier par équipe qui a des fiches (`Equipes.Nom`) ;
   - un fichier `.md` par fiche, nommé d'après son `Titre` ;
-  - dans chaque fichier : `Titre`, `Contenu`, `Tags`, `Source`, `url_source` éventuelle, et la liste des fiches reliées au format `[[NomÉquipe/Titre]]` (depuis `Liens`).
+  - dans chaque fichier : un **en-tête YAML** (`titre`, `equipe`, `tags`, `source`, `url_source`, `auteur`, `cree_le`), puis `# Titre`, le `Contenu`, et une section **Liens** avec les fiches reliées au format `[[NomÉquipe/Titre]]` (depuis `Liens`) ;
+  - des **noms sûrs** pour Windows, macOS, Linux et Obsidian : les caractères `< > : " / \ | ? * # ^ [ ]` deviennent « - », 100 caractères au plus, pas d'espace ni de point à la fin, pas de nom réservé (CON, NUL…) ; deux noms identiques (sans tenir compte des majuscules) : le second prend « (2) », la fiche la plus ancienne garde le nom sans numéro. Les liens `[[…]]` utilisent ces noms sûrs.
 
 **Vers :** E4 Dashboard, et les écrans de la barre de navigation.
 
@@ -411,6 +433,7 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 - **Changer l'équipe** d'un membre : choisir une autre équipe de l'organisation [A2] ;
 - **Rendre admin** ou **Retirer le rôle admin** [A2] ;
 - **Retirer de l'organisation** : confirmation, puis `ID_Organisations` et `ID_Equipe` sont vidés. Les fiches de la personne restent dans leur équipe [A2] ;
+- **Quitter l'organisation** : sur sa propre ligne, l'admin peut se retirer lui-même (fenêtre « Quitter l'organisation ? »), s'il n'est pas le dernier admin ;
 - règles affichées et appliquées :
   - on ne peut pas changer son propre rôle ;
   - le dernier admin ne peut ni perdre son rôle ni être retiré : un message dit qu'il faut d'abord nommer un autre admin.

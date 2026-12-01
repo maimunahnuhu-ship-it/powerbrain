@@ -1,6 +1,6 @@
 # PowerBrain — Sécurité
 
-> Étape 6 « Sécuriser ». Ce document décrit **qui peut faire quoi**, comment la base l'impose (RLS, migration `supabase/migrations/0007_securite_rls.sql`), les limites connues et les tests réalisés.
+> Étape 6 « Sécuriser ». Ce document décrit **qui peut faire quoi**, comment la base l'impose (RLS, migrations `supabase/migrations/0007_securite_rls.sql` et `0008_revoke_fonctions_trigger.sql`), les limites connues, les tests réalisés (manuels, E2E et unitaires) et l'état de la prod.
 
 ## 1. Les profils
 
@@ -40,16 +40,18 @@ Le rôle, l'équipe et l'organisation sont **toujours lus en base** (`profiles`)
 
 « Toutes » veut toujours dire : toutes celles **de son organisation**.
 
-## 3. Comment la base l'impose (migration 0007)
+## 3. Comment la base l'impose (migrations 0003 à 0008)
 
-Trois protections s'ajoutent les unes aux autres :
+Avant la base, un **premier filtre** dans l'application : `proxy.ts` passe avant chaque page, rafraîchit la session Supabase et renvoie vers `/connexion` toute personne non connectée qui ouvre une page privée (pages publiques : `/connexion`, `/inscription`, `/auth/callback`). Ce n'est qu'un confort : chaque page et chaque action revérifient la personne côté serveur (`lib/auth.ts`), et la base décide.
+
+Dans la base, trois protections s'ajoutent les unes aux autres :
 
 1. **Les droits de base (GRANT)**, posés aux migrations 0003 à 0005 :
    - aucun droit pour le visiteur (`anon`) ;
    - sur `profiles`, seuls le prénom et le nom sont modifiables ;
    - sur `fiches`, seuls le titre, le contenu, les tags, la source et l'URL sont modifiables : l'équipe et l'auteur ne changent jamais ;
    - aucune écriture directe dans `organisations` ni `equipes`.
-2. **La RLS (row level security)**, activée sur les 5 tables : tout est fermé, puis une policy ouvre chaque porte du tableau.
+2. **La RLS (row level security)**, activée sur les 5 tables (migration 0007) : tout est fermé, puis une policy ouvre chaque porte du tableau. La migration 0008 retire en plus le droit d'appeler directement les 2 fonctions de trigger (§ 7.4).
 3. **Les fonctions d'admin** (migrations 0002 et 0006, `security definer`) : créer une organisation, gérer les équipes, ajouter ou retirer un membre, changer un rôle ou une équipe. Chacune vérifie elle-même le rôle admin lu dans `profiles` et applique les règles :
    - pas la dernière équipe ;
    - pas d'équipe avec des fiches ou des membres ;
@@ -157,6 +159,7 @@ Chaque action serveur relit la personne avec `lireProfil()` (rôle lu dans `prof
 |---|---|---|---|
 | `seConnecter`, `sInscrire` | (pages publiques) | Supabase Auth | — |
 | `seDeconnecter` | — | Session | — |
+| Route `GET /auth/callback` | (page publique) | Échange le code du lien de confirmation d'e-mail contre une session Supabase | Supabase Auth |
 | `creerOrganisation` | Écran Bienvenue seulement si pas d'organisation | Connecté et sans organisation | `creer_organisation` : `auth.uid()`, refuse si déjà dans une organisation |
 | `actualiserBienvenue` | — | Connecté | — |
 | `enregistrerProfil` | — | Connecté ; met à jour **son** id seulement | Policy « modifier le sien » ; GRANT prénom et nom seulement |
@@ -207,8 +210,8 @@ Les actions d'admin ne revérifient pas le rôle en TypeScript avant d'appeler l
 
 ### 7.7 Hors de cette revue
 
-- Les réglages Auth du tableau de bord Supabase : confirmation d'e-mail, longueur minimale des mots de passe, protection contre les mots de passe divulgués. À vérifier par Maimunah dans Supabase → Authentication, et avec le **Security Advisor** (Advisors → Security).
-- Les attaques A2 à A10 : avec les tests E2E.
+- Les réglages Auth du tableau de bord Supabase : confirmation d'e-mail, longueur minimale des mots de passe, protection contre les mots de passe divulgués. **Faits depuis** par Maimunah : voir § 8 et § 10.
+- Les attaques A2 à A10 : **faites depuis** avec les tests E2E (§ 6 et § 9).
 
 ## 8. Security Advisor de Supabase
 
@@ -221,3 +224,41 @@ Les actions d'admin ne revérifient pas le rôle en TypeScript avant d'appeler l
 | **Fonctions d'aide de la RLS** : `mon_organisation`, `mon_equipe`, `est_admin`, `equipes_visibles` | **Nécessaires aux policies.** Elles ne renvoient que les informations de la personne connectée et ne sont pas appelables sans connexion. |
 | **Leaked Password Protection** (refuser les mots de passe connus comme divulgués) | **Réservé au plan payant** de Supabase : prévu en V2. |
 | **Mot de passe et confirmation d'e-mail** | Mot de passe : **8 caractères minimum** (réglage Supabase, revérifié par l'application à l'inscription). Confirmation d'e-mail : **désactivée pour le MVP**, à cause de la limite d'envoi d'e-mails du service gratuit. À **réactiver en V2** avec un vrai service d'e-mails. L'application gère déjà les deux cas : sans confirmation, l'inscription mène directement à l'écran Bienvenue ; avec confirmation, un message invite à ouvrir le lien reçu. |
+
+## 9. Tests automatisés
+
+Deux commandes, lancées le 1er décembre 2026 : **tout est OK**.
+
+### Tests E2E (Playwright) — `npm run test:e2e` : 13 / 13 OK
+
+Ils tournent **uniquement sur la préprod** : `playwright.config.ts` s'arrête si le `.env` pointe sur un autre projet Supabase. Ils utilisent les 3 comptes de démonstration ([comptes-test.md](comptes-test.md)), dont le mot de passe est lu dans le `.env` (`E2E_PASSWORD`, jamais commité, jamais dans Vercel). Tout ce qu'ils créent est supprimé à la fin.
+
+| Fichier | Tests | Ce qu'il prouve |
+|---|---|---|
+| `e2e/securite.spec.ts` | 9 | Les attaques A2 à A10 du § 6, faites directement contre l'API avec la clé publique et le jeton d'un compte connecté : chaque attaque est refusée, et une relecture avec un compte autorisé prouve que rien n'a été lu ni modifié. |
+| `e2e/export.spec.ts` | 2 | Le .zip téléchargé contient **exactement** les fiches autorisées : toutes celles de l'organisation pour l'admin ; **seulement Marketing pour Léa**, même si elle demande l'export d'une autre équipe (`?equipe=` de l'équipe de Tom → aucune fiche). Le test lit le .zip avec son propre lecteur, indépendant du code de l'export. |
+| `e2e/parcours.spec.ts` | 2 | Deux parcours complets dans le navigateur : Léa se connecte, crée une fiche, la relie via une suggestion et la retrouve dans la liste ; l'admin voit le Dashboard et le cerveau, crée une équipe puis la supprime. |
+
+### Tests unitaires (Vitest) — `npm test` : 26 / 26 OK
+
+Sans base de données ni navigateur, sur les fonctions de règles métier (dossier `tests/`) :
+
+| Fichier | Ce qu'il teste |
+|---|---|
+| `tests/fiches-regles.test.ts` | Suggestions de liens (même tag ; titre cité en mots entiers sans tenir compte des majuscules, « Art » ne correspond pas à « partir » ; même `url_source` non vide ; jamais la fiche elle-même, une fiche déjà reliée ou une autre équipe) ; ordre `fiche_1 < fiche_2` ; titre d'une copie (« (copie) », « (copie 2) »…). |
+| `tests/cerveau.test.ts` | Zone d'une équipe = id modulo 8 ; couleur d'un tag stable ; position d'une fiche stable et dans le lobe de son équipe. |
+| `tests/dashboard.test.ts` | Santé du cerveau, fiches isolées, série de jours, mots, filtres tag et équipe. |
+| `tests/export-droits.test.ts` | Noms de fichiers sûrs sous Windows, noms uniques, liens `[[Équipe/Titre]]` ; **droits côté application** (`lib/droits.ts` : qui peut modifier, supprimer, dupliquer), qui décident des boutons affichés (§ 7.2). |
+
+## 10. Prod
+
+| Élément | État (1er décembre 2026) |
+|---|---|
+| URL | https://powerbrain-gamma.vercel.app (Vercel Production) |
+| Base | projet Supabase **`powerbrain-prod`**, séparé de la préprod |
+| Schéma et sécurité | migrations **0001 à 0008** lancées dans l'ordre (dont la RLS 0007 et le `revoke` 0008) |
+| Réglages Auth | mot de passe **8 caractères minimum** ; confirmation d'e-mail **désactivée pour le MVP** (§ 8) |
+| Données | les 3 comptes de démonstration et les données Studio Nova (`supabase/seed.sql`) |
+| Clés | l'application n'utilise que deux variables : l'URL et la clé **publique** de Supabase (variables d'environnement de Vercel). Aucune clé secrète. `E2E_PASSWORD` sert seulement aux tests E2E, en local, et ne va jamais dans Vercel. |
+
+Les tests manuels (§ 5) et automatisés (§ 9) ont été faits sur la préprod, qui a exactement le même schéma (migrations 0001 à 0008).

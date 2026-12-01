@@ -142,17 +142,38 @@ erDiagram
     Fiches ||--o{ Liens : "Fiche 2"
 ```
 
-## Règles appliquées plus tard dans la base
+## Dans la base : les vrais noms SQL
 
-Ces règles ne se voient pas dans le schéma Whimsical. Elles seront posées au moment de créer la base (contraintes, valeurs par défaut, vérifications).
+Le modèle Whimsical ci-dessus est recopié tel quel. Dans la base Supabase (migration `supabase/migrations/0001_init.sql`), les noms sont en minuscules, sans espace ni accent :
 
-1. **Titre unique dans une équipe** : le couple (`Fiches.ID_Equipe`, `Fiches.Titre`) est unique.
-2. **Nom d'équipe unique dans une organisation** : le couple (`Equipes.id_Organisations`, `Equipes.Nom`) est unique.
-3. **Couple de fiches unique dans Liens** : le couple (`Fiche 1`, `Fiche 2`) est unique.
-4. **Pas de lien d'une fiche vers elle-même** : `Fiche 1` ≠ `Fiche 2`.
-5. **Les deux fiches d'un lien sont dans la même équipe** : `Fiche 1` et `Fiche 2` ont le même `ID_Equipe`.
-6. **L'équipe d'un utilisateur appartient à son organisation** : l'équipe `Utilisateurs.ID_Equipe` a pour organisation `Utilisateurs.ID_Organisations`.
-7. **Valeurs possibles de `Role`** : `admin` ou `membre`, avec `membre` par défaut.
-8. **Valeurs possibles de `Source`** : `main`, `dictée`, `collé` ou `vidéo`.
-9. **Ordre des fiches dans un lien** : `Fiche 1` < `Fiche 2` (le plus petit id en premier). Avec la règle 3, un même lien ne peut pas exister deux fois, ni sous la forme (A, B) ni sous la forme (B, A).
-10. **Suppression en cascade des liens** : quand une fiche est supprimée, tous ses liens sont supprimés avec elle, qu'elle soit en `Fiche 1` ou en `Fiche 2`.
+| Modèle (Whimsical) | Base (SQL) |
+|---|---|
+| `Organisations` : `Id_Organisation`, `Nom`, `created_at` | `organisations` : `id_organisation`, `nom`, `created_at` |
+| `Equipes` : `Id_Equipe`, `Nom`, `id_Organisations` | `equipes` : `id_equipe`, `nom`, `id_organisation` |
+| `Utilisateurs / Profil` : `ID_Utilisateurs`, `Prénom`, `Nom`, `Mail`, `Avatar`, `Role`, `created_at`, `ID_Equipe`, `ID_Organisations` | `profiles` : `id` (= `auth.users.id`), `firstname`, `lastname`, `email`, `avatar_url`, `role`, `created_at`, `id_equipe`, `id_organisation` |
+| `Fiches` : `ID_Fiches`, `Titre`, `Contenu`, `Tags`, `ID_Equipe`, `Id_auteurs`, `Source`, `url_source`, `created_at` | `fiches` : `id_fiche`, `titre`, `contenu`, `tags`, `id_equipe`, `id_auteur`, `source`, `url_source`, `created_at` |
+| `Liens` : `ID_Lien`, `Fiche 1`, `Fiche 2`, `created_at` | `liens` : `id_lien`, `fiche_1`, `fiche_2`, `created_at` |
+
+Types : « Number » → `bigint` généré automatiquement (identity) ; « texte » → `text` ; « liste texte » → `text[]` ; `timestamptz` → `timestamptz` (`now()` par défaut).
+
+## Règles appliquées dans la base
+
+Ces règles ne se voient pas dans le schéma Whimsical. Elles sont **appliquées par la base** depuis la migration `0001_init.sql` (contraintes, index, valeurs par défaut, trigger).
+
+| # | Règle | Comment la base l'applique |
+|---|---|---|
+| 1 | **Titre unique dans une équipe**, **sans tenir compte des majuscules** (« Roadmap T1 » = « roadmap t1 ») | index unique `fiches_titre_unique_par_equipe` sur (`id_equipe`, `lower(titre)`) |
+| 2 | **Nom d'équipe unique dans une organisation**, **sans tenir compte des majuscules** | index unique `equipes_nom_unique_par_organisation` sur (`id_organisation`, `lower(nom)`) |
+| 3 | **Couple de fiches unique dans `liens`** | contrainte `liens_couple_unique` (`fiche_1`, `fiche_2`) |
+| 4 | **Pas de lien d'une fiche vers elle-même** | contrainte `liens_fiche1_inferieure_fiche2` (`fiche_1 < fiche_2`), qui interdit aussi `fiche_1 = fiche_2` |
+| 5 | **Les deux fiches d'un lien sont dans la même équipe** | trigger `liens_meme_equipe` (fonction `check_lien_meme_equipe`) avant chaque ajout ou modification |
+| 6 | **L'équipe d'un utilisateur appartient à son organisation** | clé étrangère composée `profiles_equipe_dans_son_organisation` (`id_equipe`, `id_organisation`) → `equipes`, et contrainte `profiles_equipe_avec_organisation` (pas d'équipe sans organisation) |
+| 7 | **Valeurs possibles de `role`** : `admin` ou `membre`, `membre` par défaut | contrainte `profiles_role_valeurs` et valeur par défaut |
+| 8 | **Valeurs possibles de `source`** : `main`, `dictée`, `collé` ou `vidéo` | contrainte `fiches_source_valeurs` |
+| 9 | **Ordre des fiches dans un lien** : `fiche_1` < `fiche_2` (le plus petit id en premier). Avec la règle 3, un même lien ne peut pas exister deux fois, ni (A, B) ni (B, A) | contrainte `liens_fiche1_inferieure_fiche2` ; l'application range toujours les deux id dans cet ordre (`ordreLien`, `lib/fiches-regles.ts`, testé) |
+| 10 | **Suppression en cascade des liens** : quand une fiche est supprimée, tous ses liens partent avec elle, en `fiche_1` comme en `fiche_2` | `on delete cascade` sur `liens.fiche_1` et `liens.fiche_2` |
+
+Autres éléments de la base :
+- **Création du profil à l'inscription** : le trigger `handle_new_user` ajoute la ligne `profiles` (rôle `membre`, sans organisation ni équipe, prénom et nom s'ils ont été donnés) à chaque nouveau compte `auth.users`.
+- **Suppression d'un compte** : la ligne `profiles` part avec le compte (`on delete cascade` sur `profiles.id`).
+- **Fonctions et sécurité** : la création d'organisation (0002), les actions d'admin sur les équipes et les membres (0006), les droits par colonne (0003 à 0005) et la RLS (0007, 0008) sont décrits dans [securite.md](securite.md).

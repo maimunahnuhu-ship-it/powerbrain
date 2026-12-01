@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * 2. Contrôle rapide : sans connexion, toute page privée renvoie vers /connexion ;
  *    une personne connectée qui ouvre /connexion ou /inscription va vers /dashboard.
  * Ce n'est qu'un premier filtre : chaque page et chaque action revérifient la personne côté serveur
- * (lib/auth.ts), et la RLS protégera les données à l'étape « Sécuriser ».
+ * (lib/auth.ts), et la base protège les données avec la RLS (migrations 0007 et 0008, docs/securite.md).
  */
 
 /** Pages accessibles sans être connecté. */
