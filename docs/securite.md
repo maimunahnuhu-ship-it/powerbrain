@@ -203,3 +203,15 @@ Les actions d'admin ne revérifient pas le rôle en TypeScript avant d'appeler l
 
 - Les réglages Auth du tableau de bord Supabase : confirmation d'e-mail, longueur minimale des mots de passe, protection contre les mots de passe divulgués. À vérifier par Maimunah dans Supabase → Authentication, et avec le **Security Advisor** (Advisors → Security).
 - Les attaques A2 à A10 : avec les tests E2E.
+
+## 8. Security Advisor de Supabase
+
+> Avertissements du Security Advisor (Supabase → Advisors → Security) et décision prise pour chacun.
+
+| Avertissement | Décision |
+|---|---|
+| **Fonctions de trigger exposées** (`check_lien_meme_equipe`, `handle_new_user`) | **Corrigé** par la migration `0008` (`revoke execute` à `public`, `anon` et `authenticated`). |
+| **Fonctions métier appelables par un utilisateur connecté** : `creer_organisation`, `organisation_si_admin`, `creer_equipe`, `renommer_equipe`, `supprimer_equipe`, `ajouter_membre`, `changer_equipe_membre`, `changer_role`, `retirer_membre` | **Voulu.** C'est par elles que passent la création d'organisation et les actions d'admin. Chacune vérifie qui l'appelle : `auth.uid()`, et le rôle admin lu dans `profiles`. Aucune n'est appelable sans connexion (`revoke execute … from public, anon`). |
+| **Fonctions d'aide de la RLS** : `mon_organisation`, `mon_equipe`, `est_admin`, `equipes_visibles` | **Nécessaires aux policies.** Elles ne renvoient que les informations de la personne connectée et ne sont pas appelables sans connexion. |
+| **Leaked Password Protection** (refuser les mots de passe connus comme divulgués) | **Réservé au plan payant** de Supabase : prévu en V2. |
+| **Mot de passe et confirmation d'e-mail** | Mot de passe : **8 caractères minimum** (réglage Supabase, revérifié par l'application à l'inscription). Confirmation d'e-mail : **désactivée pour le MVP**, à cause de la limite d'envoi d'e-mails du service gratuit. À **réactiver en V2** avec un vrai service d'e-mails. L'application gère déjà les deux cas : sans confirmation, l'inscription mène directement à l'écran Bienvenue ; avec confirmation, un message invite à ouvrir le lien reçu. |
