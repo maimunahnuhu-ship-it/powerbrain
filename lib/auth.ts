@@ -21,25 +21,41 @@ export type Profil = {
   equipe: string | null;
 };
 
+/** Nom lu dans une table jointe (Supabase renvoie un objet, ou un tableau selon le lien). */
+const nomJoint = (v: unknown): string | null => {
+  const ligne = (Array.isArray(v) ? v[0] : v) as { nom?: string } | null | undefined;
+  return ligne?.nom ?? null;
+};
+
 /** Le profil de la personne connectée, ou null si personne n'est connecté. Lu une seule fois par requête. */
 export const lireProfil = cache(async (): Promise<Profil | null> => {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
+  // getClaims vérifie la signature du jeton de connexion (comme proxy.ts), sans aller-retour réseau
+  // quand le projet utilise des clés de signature asymétriques.
+  const { data: auth } = await supabase.auth.getClaims();
+  const idPersonne = auth?.claims?.sub;
+  if (!idPersonne) return null;
 
+  // Une seule requête : le profil, le nom de son organisation et le nom de son équipe.
   const { data: p, error } = await supabase
     .from("profiles")
-    .select("id, firstname, lastname, email, role, id_organisation, id_equipe")
-    .eq("id", auth.user.id)
-    .single();
+    .select(
+      "id, firstname, lastname, email, role, id_organisation, id_equipe, " +
+        "organisation:organisations!profiles_id_organisation_fkey(nom), equipe:equipes!profiles_id_equipe_fkey(nom)",
+    )
+    .eq("id", idPersonne)
+    .single<{
+      id: string;
+      firstname: string | null;
+      lastname: string | null;
+      email: string;
+      role: string;
+      id_organisation: number | null;
+      id_equipe: number | null;
+      organisation: unknown;
+      equipe: unknown;
+    }>();
   if (error || !p) throw new Error("Profil introuvable : " + (error?.message ?? "aucune ligne"));
-
-  const [org, equipe] = await Promise.all([
-    p.id_organisation
-      ? supabase.from("organisations").select("nom").eq("id_organisation", p.id_organisation).single()
-      : null,
-    p.id_equipe ? supabase.from("equipes").select("nom").eq("id_equipe", p.id_equipe).single() : null,
-  ]);
 
   return {
     id: p.id,
@@ -49,8 +65,8 @@ export const lireProfil = cache(async (): Promise<Profil | null> => {
     role: p.role === "admin" ? "admin" : "membre",
     idOrganisation: p.id_organisation,
     idEquipe: p.id_equipe,
-    organisation: org?.data?.nom ?? null,
-    equipe: equipe?.data?.nom ?? null,
+    organisation: p.id_organisation ? nomJoint(p.organisation) : null,
+    equipe: p.id_equipe ? nomJoint(p.equipe) : null,
   };
 });
 

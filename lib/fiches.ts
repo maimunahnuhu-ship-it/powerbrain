@@ -88,16 +88,31 @@ async function toutesLesPages<T>(page: (de: number, a: number) => PromiseLike<{ 
  * et le nombre de liens de chaque fiche.
  */
 export const fichesVisibles = cache(async (profil: Profil) => {
-  const equipes = await equipesVisibles(profil);
-  const ids = equipes.map((e) => e.id);
-  if (!ids.length) return { equipes, fiches: [] as Fiche[], liens: [] as [number, number][], nbLiens: {} as Record<number, number> };
+  const vide = { fiches: [] as Fiche[], liens: [] as [number, number][], nbLiens: {} as Record<number, number> };
+  const admin = profil.role === "admin";
+  if (!admin && !profil.idEquipe) return { equipes: [] as Equipe[], ...vide };
 
+  // Les équipes et les fiches sont lues en même temps (pas l'une après l'autre) :
+  // un membre lit les fiches de son équipe, un admin celles des équipes de son organisation (jointure).
   const supabase = await createClient();
-  const lignes = await toutesLesPages<LigneFiche>((de, a) =>
-    supabase.from("fiches").select(COLONNES).in("id_equipe", ids).order("created_at", { ascending: false }).order("id_fiche").range(de, a),
-  ).catch((e: Error) => {
-    throw new Error("Fiches illisibles : " + e.message);
-  });
+  const [equipes, lignes] = await Promise.all([
+    equipesVisibles(profil),
+    toutesLesPages<LigneFiche>((de, a) => {
+      const requete = admin
+        ? supabase
+            .from("fiches")
+            .select(COLONNES + ", equipes!inner(id_organisation)")
+            .eq("equipes.id_organisation", profil.idOrganisation!)
+        : supabase.from("fiches").select(COLONNES).eq("id_equipe", profil.idEquipe!);
+      return requete.order("created_at", { ascending: false }).order("id_fiche").range(de, a) as unknown as PromiseLike<{
+        data: LigneFiche[] | null;
+        error: { message: string } | null;
+      }>;
+    }).catch((e: Error) => {
+      throw new Error("Fiches illisibles : " + e.message);
+    }),
+  ]);
+  if (!equipes.length) return { equipes, ...vide };
   const fiches = lignes.map(versFiche);
 
   // Les deux fiches d'un lien sont toujours dans la même équipe : on lit les liens dont la fiche_1 est visible.
