@@ -154,15 +154,20 @@ export async function modifierFiche(id: number, _: EtatFiche, form: FormData): P
 
   const supabase = await createClient();
   // L'équipe et l'auteur ne changent jamais (et la migration 0004 ne permet pas de les modifier).
-  const { error } = await supabase
+  const { error, count } = await supabase
     .from("fiches")
-    .update({ titre: c.titre, contenu: c.contenu || null, tags: c.tags, source: c.source, url_source: c.urlSource || null })
+    .update(
+      { titre: c.titre, contenu: c.contenu || null, tags: c.tags, source: c.source, url_source: c.urlSource || null },
+      { count: "exact" },
+    )
     .eq("id_fiche", fiche.id);
   if (error) {
     if (error.code === "23505") return (await verifierTitre(c.titre, fiche.idEquipe, nomEquipe, fiche.id)) ?? { erreur: "Ce titre existe déjà dans l'équipe." };
     console.error("[fiche] modification refusée :", error.code, error.message);
     return { erreur: "Les modifications n'ont pas pu être enregistrées. Réessaie dans un instant." };
   }
+  // Un refus de la RLS ne renvoie pas d'erreur : 0 ligne modifiée.
+  if (!count) return { erreur: "Tu n'as pas le droit de modifier cette fiche." };
   revalidatePath("/", "layout");
   redirect(`/fiches/${fiche.id}?message=modifiee`);
 }
@@ -178,11 +183,13 @@ export async function supprimerFiche(id: number): Promise<{ erreur?: string }> {
     return { erreur: "Seul l'auteur de la fiche ou un admin peut la supprimer." };
   }
   const supabase = await createClient();
-  const { error } = await supabase.from("fiches").delete().eq("id_fiche", fiche.id);
+  const { error, count } = await supabase.from("fiches").delete({ count: "exact" }).eq("id_fiche", fiche.id);
   if (error) {
     console.error("[fiche] suppression refusée :", error.code, error.message);
     return { erreur: "La fiche n'a pas pu être supprimée. Réessaie dans un instant." };
   }
+  // Un refus de la RLS ne renvoie pas d'erreur : 0 ligne supprimée.
+  if (!count) return { erreur: "Seul l'auteur de la fiche ou un admin peut la supprimer." };
   revalidatePath("/", "layout");
   redirect("/dashboard?message=supprimee");
 }

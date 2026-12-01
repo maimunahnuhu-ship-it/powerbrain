@@ -154,11 +154,12 @@ export async function enregistrerProfil(_: EtatFormulaire, form: FormData): Prom
 
   const supabase = await createClient();
   // Seuls le prénom et le nom changent ; la personne est celle de la session (jamais un id envoyé par le navigateur).
-  const { error } = await supabase
+  const { error, count } = await supabase
     .from("profiles")
-    .update({ firstname: firstname || null, lastname: lastname || null })
+    .update({ firstname: firstname || null, lastname: lastname || null }, { count: "exact" })
     .eq("id", profil.id);
-  if (error) return { erreur: "Le profil n'a pas pu être enregistré. Réessaie dans un instant.", valeurs: { firstname, lastname } };
+  // Erreur, ou refus silencieux de la RLS (0 ligne modifiée).
+  if (error || !count) return { erreur: "Le profil n'a pas pu être enregistré. Réessaie dans un instant.", valeurs: { firstname, lastname } };
 
   refresh(); // l'en-tête et l'avatar se mettent à jour
   return { succes: "Profil enregistré.", valeurs: { firstname, lastname } };

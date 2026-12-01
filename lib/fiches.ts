@@ -8,7 +8,7 @@ import type { Source } from "@/lib/fiches-regles";
  * Accès aux fiches côté serveur (DAL).
  * Fiches visibles (ecrans.md § 0) : un membre voit celles de son équipe ;
  * un admin voit celles de toutes les équipes de son organisation.
- * Tant que la RLS n'est pas posée, c'est ici (et dans les actions) que ces règles sont appliquées.
+ * La base applique les mêmes règles avec la RLS (migration 0007) : ce filtrage ici n'est qu'un confort.
  */
 
 export type Equipe = { id: number; nom: string };
