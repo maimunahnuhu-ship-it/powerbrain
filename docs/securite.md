@@ -117,17 +117,23 @@ Tests faits **hors de l'interface**, directement contre l'API Supabase (clé pub
 | # | Attaque | Attendu | Résultat |
 |---|---|---|---|
 | A1 | Visiteur (sans connexion) : lire `fiches`, `profiles` | Refusé | ✅ OK (5 tables : « permission denied » ; `creer_equipe` refusée) |
-| A2 | Membre : lire les fiches d'une autre équipe ou organisation | 0 ligne | À faire |
-| A3 | Membre : changer son `role` en `admin` | Refusé | À faire |
-| A4 | Membre : changer l'`id_equipe` d'une fiche | Refusé | À faire |
-| A5 | Membre : créer une fiche dans une autre équipe | Refusé | À faire |
-| A6 | Membre : créer une fiche au nom d'un autre auteur | Refusé | À faire |
-| A7 | Membre : supprimer la fiche d'un autre | 0 ligne | À faire |
-| A8 | Membre : appeler `creer_equipe` ou `changer_role` | Refusé (« Réservé aux admins ») | À faire |
-| A9 | Admin : lire les profils d'une autre organisation | 0 ligne | À faire |
-| A10 | Lien entre deux fiches de deux équipes | Refusé | À faire |
+| A2 | Membre : lire les fiches d'une autre équipe ou organisation | 0 ligne | ✅ OK : 0 ligne (par id et par équipe). Sans filtre, Léa ne reçoit que les fiches, l'équipe et l'organisation qui sont les siennes. |
+| A3 | Membre : changer son `role` en `admin` | Refusé | ✅ OK : refusé (`42501` permission denied, idem pour `id_equipe`). Relu en base : toujours `membre`, même équipe. |
+| A4 | Membre : changer l'`id_equipe` d'une fiche | Refusé | ✅ OK : refusé (`42501`, idem pour `id_auteur`). Relu par l'admin : équipe et auteur inchangés. |
+| A5 | Membre : créer une fiche dans une autre équipe | Refusé | ✅ OK : refusé (`42501`, policy d'insertion). Aucune fiche créée. |
+| A6 | Membre : créer une fiche au nom d'un autre auteur | Refusé | ✅ OK : refusé (`42501`). Aucune fiche créée. |
+| A7 | Membre : supprimer la fiche d'un autre | 0 ligne | ✅ OK : 0 ligne supprimée (refus silencieux), dans son équipe comme dans une autre. La fiche existe toujours. |
+| A8 | Membre : appeler `creer_equipe` ou `changer_role` | Refusé (« Réservé aux admins ») | ✅ OK : « Réservé aux admins de l'organisation. » pour `creer_equipe` et `changer_role` (sur Tom et sur elle-même). Aucune équipe créée, rôles inchangés. |
+| A9 | Admin : lire les profils d'une autre organisation | 0 ligne | ✅ OK : 0 profil hors de son organisation (autre organisation ou sans organisation). Une seule organisation visible : la sienne. |
+| A10 | Lien entre deux fiches de deux équipes | Refusé | ✅ OK : refusé pour Léa et même pour l'admin (trigger « Les deux fiches d'un lien doivent appartenir à la même équipe. »). Aucun lien créé. |
 
-A1 a été testée par Claude Code le 1er décembre 2026 avec la clé publique, sans connexion. A2 à A10 demandent le jeton d'une personne connectée : elles seront faites avec les tests E2E (Playwright).
+A1 a été testée par Claude Code le 1er décembre 2026 avec la clé publique, sans connexion.
+
+A2 à A10 sont automatisées dans `e2e/securite.spec.ts` (Playwright), lancées le 1er décembre 2026 sur la base de préprod avec `npm run test:e2e` : **9 / 9 OK**. Chaque test se connecte avec la clé publique et le jeton d'un compte de test (Léa et Tom, membres de deux équipes ; l'admin de Studio Nova), tente l'attaque, puis **relit la base avec un compte qui a le droit** pour prouver que rien n'a été lu ni modifié (un refus de la RLS est souvent silencieux). Les fiches créées pour les tests (« [E2E] … ») sont supprimées à la fin.
+
+Remarques :
+- **A10 :** pour un lien entre deux équipes, c'est le trigger `liens_meme_equipe` qui répond en premier (il passe avant la vérification de la RLS). La policy d'insertion des liens refuserait aussi pour un membre.
+- **A2, A9 :** les comptes de test sont tous dans Studio Nova. Les tests prouvent qu'on ne reçoit **que** des données de sa propre organisation ; ils ne s'appuient pas sur un compte connu d'une autre organisation (ce cas a été vérifié à la main : test 11).
 
 ## 7. Revue de sécurité
 

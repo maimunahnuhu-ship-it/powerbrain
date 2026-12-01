@@ -43,3 +43,8 @@ next-env.d.ts
 
 # outils locaux (serveur de prévisualisation)
 /.claude/
+
+# tests E2E (Playwright)
+/test-results/
+/playwright-report/
+/playwright/.cache/

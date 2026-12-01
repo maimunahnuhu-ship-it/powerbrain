@@ -39,3 +39,4 @@ Lis **docs/brief.md**, **docs/modele.md**, **docs/ecrans.md** et **docs/design-s
 | `app/` | pages Next.js |
 | `components/ui/` | composants shadcn/ui |
 | `lib/supabase/` | clients Supabase |
+| `e2e/` | tests E2E Playwright (`npm run test:e2e`, préprod uniquement, comptes de test dans `.env`) |
