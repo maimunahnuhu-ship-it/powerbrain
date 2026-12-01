@@ -1,11 +1,24 @@
 import type { Metadata } from "next";
 import { exigerAdmin } from "@/lib/auth";
-import { Bientot } from "@/components/bientot";
+import { membresOrganisation } from "@/lib/admin";
+import { equipesOrganisation } from "@/lib/fiches";
+import { GestionMembres } from "./gestion";
 
 export const metadata: Metadata = { title: "Membres" };
 
-/** Écran prévu dans un prochain lot (docs/ecrans.md) : page d'attente pour l'instant. */
+/** E12 Membres (admin seulement : un membre est renvoyé vers le Dashboard). */
 export default async function PageMembres() {
-  await exigerAdmin();
-  return <Bientot titre="Membres" description="Tu pourras ajouter des personnes, choisir leur équipe et leur rôle." />;
+  const profil = await exigerAdmin();
+  const [membres, equipes] = await Promise.all([membresOrganisation(profil), equipesOrganisation(profil.idOrganisation!)]);
+  return (
+    <main className="page stack" aria-labelledby="titre">
+      <div className="stack-sm" style={{ gap: 4 }}>
+        <span className="eyebrow">Administration</span>
+        <h1 className="page-title" id="titre">
+          Membres
+        </h1>
+      </div>
+      <GestionMembres membres={membres} equipes={equipes} moi={profil.id} />
+    </main>
+  );
 }

@@ -667,6 +667,16 @@ a[href^="http"] { overflow-wrap: anywhere; }
   .bouton-icone { min-width: 36px; padding: 0 10px; font-size: 15px; }
   @media (max-width: 1100px) { .deux-colonnes { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 767px) { .bouton-icone { min-width: 44px; } }
+
+  /* Lot 5 — Administration (prototype/equipes.html, membres.html) */
+  .lien-equipe { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 600; min-height: 36px; }
+  .lien-equipe:hover { color: var(--link); }
+  .cellule-actions { text-align: right; white-space: nowrap; }
+  /* Les libellés invisibles (lecteurs d'écran) restent dans la boîte du tableau : sinon ils élargissent la page sur mobile */
+  .table-wrap { position: relative; } /* (mobile) */
+  .cellule-actions > * + * { margin-left: 6px; }
+  .select-compact { width: auto; min-width: 150px; padding: 7px 10px; font-size: 13px; }
+  @media (max-width: 767px) { .select-compact, .lien-equipe { min-height: 44px; } }
   @media (max-width: 767px) {
     .filtres > .field, .filtres > .case-isolees { flex: 1 1 100%; }
     .fiche-titre { font-size: 22px; }
