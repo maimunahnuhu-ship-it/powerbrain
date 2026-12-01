@@ -72,36 +72,52 @@ export async function equipesVisibles(profil: Profil): Promise<Equipe[]> {
   return toutes.filter((e) => e.id === profil.idEquipe);
 }
 
-/** Toutes les fiches visibles, les plus récentes d'abord, avec le nombre de liens de chacune. */
+/** Supabase renvoie 1 000 lignes au maximum par requête : on lit par pages jusqu'à la fin. */
+async function toutesLesPages<T>(page: (de: number, a: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+  const out: T[] = [];
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await page(de, de + 999);
+    if (error) throw new Error(error.message);
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) return out;
+  }
+}
+
+/**
+ * Toutes les fiches visibles (les plus récentes d'abord), les liens entre elles,
+ * et le nombre de liens de chaque fiche.
+ */
 export const fichesVisibles = cache(async (profil: Profil) => {
   const equipes = await equipesVisibles(profil);
   const ids = equipes.map((e) => e.id);
-  if (!ids.length) return { equipes, fiches: [] as Fiche[], nbLiens: {} as Record<number, number> };
+  if (!ids.length) return { equipes, fiches: [] as Fiche[], liens: [] as [number, number][], nbLiens: {} as Record<number, number> };
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("fiches")
-    .select(COLONNES)
-    .in("id_equipe", ids)
-    .order("created_at", { ascending: false });
-  if (error) throw new Error("Fiches illisibles : " + error.message);
-  const fiches = (data as LigneFiche[]).map(versFiche);
+  const lignes = await toutesLesPages<LigneFiche>((de, a) =>
+    supabase.from("fiches").select(COLONNES).in("id_equipe", ids).order("created_at", { ascending: false }).order("id_fiche").range(de, a),
+  ).catch((e: Error) => {
+    throw new Error("Fiches illisibles : " + e.message);
+  });
+  const fiches = lignes.map(versFiche);
 
   // Les deux fiches d'un lien sont toujours dans la même équipe : on lit les liens dont la fiche_1 est visible.
+  const liens: [number, number][] = [];
   const nbLiens: Record<number, number> = {};
   const idsFiches = fiches.map((f) => f.id);
   for (let i = 0; i < idsFiches.length; i += 300) {
-    const { data: liens, error: e2 } = await supabase
-      .from("liens")
-      .select("fiche_1, fiche_2")
-      .in("fiche_1", idsFiches.slice(i, i + 300));
-    if (e2) throw new Error("Liens illisibles : " + e2.message);
-    for (const l of liens ?? []) {
+    const morceau = idsFiches.slice(i, i + 300);
+    const lus = await toutesLesPages<{ fiche_1: number; fiche_2: number }>((de, a) =>
+      supabase.from("liens").select("fiche_1, fiche_2").in("fiche_1", morceau).order("id_lien").range(de, a),
+    ).catch((e: Error) => {
+      throw new Error("Liens illisibles : " + e.message);
+    });
+    for (const l of lus) {
+      liens.push([l.fiche_1, l.fiche_2]);
       nbLiens[l.fiche_1] = (nbLiens[l.fiche_1] ?? 0) + 1;
       nbLiens[l.fiche_2] = (nbLiens[l.fiche_2] ?? 0) + 1;
     }
   }
-  return { equipes, fiches, nbLiens };
+  return { equipes, fiches, liens, nbLiens };
 });
 
 /** Une fiche, seulement si la personne a le droit de la voir. Sinon null (« Fiche introuvable »). */

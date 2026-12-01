@@ -100,6 +100,52 @@ export function quand(iso: string, maintenant: Date): string {
   return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : `il y a ${n} j`;
 }
 
+/* ---------- Suggestions de liens (ecrans.md E8, brief M7) ---------- */
+
+/** Le titre apparaît-il dans le texte, en mots entiers, sans tenir compte des majuscules ? */
+export function titreCite(titre: string, texte: string): boolean {
+  const t = titre.trim();
+  if (!t || !texte) return false;
+  const echappe = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${echappe}(?=$|[^\\p{L}\\p{N}])`, "iu").test(texte);
+}
+
+export type FichePourSuggestion = {
+  id: number;
+  titre: string;
+  contenu: string;
+  tags: string[];
+  idEquipe: number;
+  source: Source;
+  urlSource: string | null;
+};
+export type Raison = { type: "tag" | "cite" | "url"; libelle: string; tag?: string };
+
+/**
+ * Fiches suggérées pour A : même équipe, pas déjà reliées, pas A elle-même,
+ * et au moins une raison : même tag, titre cité (dans un sens ou dans l'autre), même url_source.
+ * Calculé à l'affichage : rien n'est enregistré.
+ */
+export function suggestions(a: FichePourSuggestion, autres: FichePourSuggestion[], dejaReliees: Set<number>) {
+  const out: { fiche: FichePourSuggestion; raisons: Raison[] }[] = [];
+  for (const b of autres) {
+    if (b.id === a.id || b.idEquipe !== a.idEquipe || dejaReliees.has(b.id)) continue;
+    const raisons: Raison[] = [];
+    const communs = a.tags.filter((t) => b.tags.includes(t));
+    for (const t of communs) raisons.push({ type: "tag", libelle: `même tag : ${t}`, tag: t });
+    if (titreCite(b.titre, a.contenu)) raisons.push({ type: "cite", libelle: "citée dans le contenu" });
+    else if (titreCite(a.titre, b.contenu)) raisons.push({ type: "cite", libelle: "cite cette fiche" });
+    const ua = a.urlSource?.trim(), ub = b.urlSource?.trim();
+    if (ua && ub && ua === ub) {
+      const video = estYoutube(ua) || a.source === "vidéo" || b.source === "vidéo";
+      raisons.push({ type: "url", libelle: video ? "même vidéo" : "même page" });
+    }
+    if (raisons.length) out.push({ fiche: b, raisons });
+  }
+  // Les plus « fortes » d'abord (plus de raisons), puis par titre.
+  return out.sort((x, y) => y.raisons.length - x.raisons.length || x.fiche.titre.localeCompare(y.fiche.titre, "fr"));
+}
+
 /** Nombre de mots d'un texte. */
 export function nombreMots(texte: string | null | undefined): number {
   const m = String(texte ?? "").trim().match(/[\p{L}\p{N}'’-]+/gu);

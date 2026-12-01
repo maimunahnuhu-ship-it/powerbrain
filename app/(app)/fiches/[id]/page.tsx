@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { exigerMembre } from "@/lib/auth";
 import {
   equipesOrganisation,
@@ -10,21 +9,22 @@ import {
   peutModifier,
   peutSupprimer,
 } from "@/lib/fiches";
-import { couleurEquipe, nombreMots, titreDeCopie } from "@/lib/fiches-regles";
+import { couleurEquipe, nombreMots, suggestions, titreDeCopie } from "@/lib/fiches-regles";
 import { BadgeSource, PastilleTag, dateFr } from "@/components/fiches/pastilles";
 import { FicheIntrouvable } from "@/components/fiches/introuvable";
 import { ActionsFiche } from "./actions-fiche";
+import { LiensFiche } from "./liens-fiche";
 
 export const metadata: Metadata = { title: "Fiche" };
 
-/** E8 Fiche : le détail. Les fiches reliées et les suggestions arrivent au Lot 3. */
+/** E8 Fiche : le détail, les connexions (fiches reliées) et les suggestions de liens. */
 export default async function PageFiche({ params }: PageProps<"/fiches/[id]">) {
   const profil = await exigerMembre();
   const { id } = await params;
   const fiche = await ficheVisible(profil, Number(id));
   if (!fiche) return <FicheIntrouvable />;
 
-  const [equipes, auteur, { fiches, nbLiens }] = await Promise.all([
+  const [equipes, auteur, { fiches, liens: tousLesLiens, nbLiens }] = await Promise.all([
     equipesOrganisation(profil.idOrganisation!),
     nomAuteur(fiche.idAuteur),
     fichesVisibles(profil),
@@ -34,6 +34,19 @@ export default async function PageFiche({ params }: PageProps<"/fiches/[id]">) {
   const modifiable = peutModifier(profil, fiche, equipes);
   const supprimable = peutSupprimer(profil, fiche, equipes);
   const liens = nbLiens[fiche.id] ?? 0;
+
+  // Lot 3 : fiches reliées, fiches qu'on peut encore relier, suggestions (même équipe seulement).
+  const idsRelies = new Set(
+    tousLesLiens.filter(([a, b]) => a === fiche.id || b === fiche.id).map(([a, b]) => (a === fiche.id ? b : a)),
+  );
+  const memeEquipe = fiches.filter((f) => f.idEquipe === fiche.idEquipe && f.id !== fiche.id);
+  const parTitre = (x: { titre: string }, y: { titre: string }) => x.titre.localeCompare(y.titre, "fr");
+  const reliees = memeEquipe.filter((f) => idsRelies.has(f.id)).map((f) => ({ id: f.id, titre: f.titre })).sort(parTitre);
+  const candidates = memeEquipe.filter((f) => !idsRelies.has(f.id)).map((f) => ({ id: f.id, titre: f.titre })).sort(parTitre);
+  const suggerees = suggestions(fiche, memeEquipe, idsRelies).map((s) => ({
+    fiche: { id: s.fiche.id, titre: s.fiche.titre },
+    raisons: s.raisons,
+  }));
 
   // Pour la fenêtre de duplication (admin) : le titre qu'aura la copie dans chaque autre équipe.
   const cibles = peutDupliquer(profil)
@@ -101,15 +114,15 @@ export default async function PageFiche({ params }: PageProps<"/fiches/[id]">) {
         )}
       </article>
 
-      <div className="alert alert-info">
-        <span className="ico" aria-hidden="true">
-          i
-        </span>
-        <span>
-          Les fiches reliées et les suggestions de liens arrivent bientôt.{" "}
-          <Link href="/fiches">Retour aux fiches</Link>
-        </span>
-      </div>
+      <LiensFiche
+        idFiche={fiche.id}
+        nomEquipe={equipe?.nom ?? ""}
+        couleurSynapse={couleurEquipe(fiche.idEquipe ^ 1)}
+        modifiable={modifiable}
+        reliees={reliees}
+        candidates={candidates}
+        suggestions={suggerees}
+      />
     </main>
   );
 }
