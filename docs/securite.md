@@ -126,3 +126,80 @@ Tests faits **hors de l'interface**, directement contre l'API Supabase (clé pub
 | A8 | Membre : appeler `creer_equipe` ou `changer_role` | Refusé (« Réservé aux admins ») | À faire |
 | A9 | Admin : lire les profils d'une autre organisation | 0 ligne | À faire |
 | A10 | Lien entre deux fiches de deux équipes | Refusé | À faire |
+
+A1 a été testée par Claude Code le 1er décembre 2026 avec la clé publique, sans connexion. A2 à A10 demandent le jeton d'une personne connectée : elles seront faites avec les tests E2E (Playwright).
+
+## 7. Revue de sécurité
+
+> Revue faite par Claude Code le 1er décembre 2026, sur le code du commit `bc74cec` et les migrations 0001 à 0007. Rien n'a été modifié pendant la revue. Revue validée par Maimunah.
+
+### 7.1 Secrets → OK
+
+| Point vérifié | Résultat |
+|---|---|
+| Clé secrète (`sb_secret_…`, `service_role`, jeton `eyJ…`) dans le code | OK : aucune. |
+| Clé secrète dans l'historique git (toutes les branches) | OK : aucune. |
+| `.env` commité | OK : jamais dans l'historique ; `.gitignore` exclut `.env*` sauf `.env.example`. |
+| `.env.example` | OK : seulement les noms, sans valeur. |
+| Variables `NEXT_PUBLIC_` | OK : seulement `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (clé `sb_publishable_…`). Aucune autre variable d'environnement dans le code. |
+
+### 7.2 Front adapté aux droits, action par action → OK
+
+Chaque action serveur relit la personne avec `lireProfil()` (rôle lu dans `profiles`, jamais envoyé par le navigateur), puis la base refait la vérification (RLS ou fonction admin).
+
+| Action / route | Bouton masqué dans l'interface | Vérification serveur | Vérification base |
+|---|---|---|---|
+| `seConnecter`, `sInscrire` | (pages publiques) | Supabase Auth | — |
+| `seDeconnecter` | — | Session | — |
+| `creerOrganisation` | Écran Bienvenue seulement si pas d'organisation | Connecté et sans organisation | `creer_organisation` : `auth.uid()`, refuse si déjà dans une organisation |
+| `actualiserBienvenue` | — | Connecté | — |
+| `enregistrerProfil` | — | Connecté ; met à jour **son** id seulement | Policy « modifier le sien » ; GRANT prénom et nom seulement |
+| `creerFiche` | — | Membre : son équipe imposée ; admin : équipe de son organisation | Policy insert (équipe visible, auteur = soi) |
+| `modifierFiche` | « Modifier » masqué si `peutModifier` est faux | `ficheVisible` + `peutModifier` | Policy update ; GRANT sans équipe ni auteur |
+| `supprimerFiche` | « Supprimer » masqué si `peutSupprimer` est faux (message « Seul l'auteur… ») | `ficheVisible` + `peutSupprimer` | Policy delete (admin, ou auteur dans son équipe) |
+| `dupliquerFiche` | Fenêtre de duplication seulement pour l'admin | `peutDupliquer` (admin) + équipe cible de son organisation | Policy insert |
+| `relierFiches`, `retirerLien` | Actions de lien masquées si la fiche n'est pas modifiable | Deux fiches visibles, même équipe, `peutModifier` | Policies liens + trigger « même équipe » |
+| `creerEquipe`, `renommerEquipe`, `supprimerEquipe` | Liens « Équipes » et « Membres » seulement pour l'admin ; page protégée par `exigerAdmin` | Connecté et dans une organisation | Fonctions 0006 : `organisation_si_admin()` (rôle lu en base) |
+| `ajouterMembre`, `changerEquipeMembre`, `changerRole`, `retirerMembre` | Idem | Idem | Idem + règles « dernier admin », « son propre rôle » |
+| Route `GET /export/telecharger` | Page Export | Connecté et dans une organisation ; `?equipe=` filtre seulement parmi les équipes visibles | RLS sur fiches, liens, profils |
+| Pages `/admin/*` | — | `exigerAdmin()` : un membre est renvoyé au Dashboard | — |
+| Toutes les autres pages | — | `exigerMembre()` | RLS |
+
+Les actions d'admin ne revérifient pas le rôle en TypeScript avant d'appeler la base : c'est voulu, la fonction de la base le vérifie (une seule source de vérité).
+
+### 7.3 RLS → OK, un écart connu
+
+- La RLS est activée sur les 5 tables : `organisations`, `equipes`, `profiles`, `fiches`, `liens`.
+- Chaque ligne du tableau du § 2 a sa protection : une policy, une fonction admin, ou un GRANT qui ferme la porte.
+- **Écart : « Organisation : la renommer » (admin ✅).** Il n'y a pas de policy, ni de droit de modification, parce qu'aucun écran du MVP ne le propose.
+  - **Décision (Maimunah, 1er décembre 2026) :** on garde ainsi (moindre droit), et l'écart reste noté dans le § 4. Si l'écran est ajouté un jour, il faudra une migration avec `grant update (nom) on organisations` et une policy update réservée à l'admin de l'organisation.
+
+### 7.4 Fonctions dans la base → OK (amélioration faite en 0008)
+
+15 fonctions. **Toutes** ont `set search_path = ''`.
+
+| Fonction | Qui l'appelle / vérification |
+|---|---|
+| `creer_organisation` | `auth.uid()` obligatoire ; refuse si déjà dans une organisation ; `authenticated` seulement |
+| `organisation_si_admin` + les 7 fonctions admin (0006) | Rôle admin lu dans `profiles` avec `auth.uid()` ; `authenticated` seulement |
+| `mon_organisation`, `mon_equipe`, `est_admin`, `equipes_visibles` | Ne renvoient que les infos de la personne connectée ; `authenticated` seulement |
+| `check_lien_meme_equipe`, `handle_new_user` | Fonctions de trigger : impossibles à appeler directement (Postgres refuse hors d'un trigger) |
+
+- **Amélioration (non bloquante) :** retirer le droit d'exécution des 2 fonctions de trigger à `public`, `anon` et `authenticated`, pour que l'API ne les propose même pas. L'outil Security Advisor de Supabase peut le signaler.
+  - **Correction faite :** migration `0008_revoke_fonctions_trigger.sql`, avec deux lignes `revoke execute … from public, anon, authenticated`. Les triggers continuent de marcher.
+
+### 7.5 Dépendances → OK
+
+`npm audit` : **0 vulnérabilité** (1er décembre 2026).
+
+### 7.6 Données envoyées au navigateur → OK
+
+- **Fiches, liens, équipes et auteurs** : ils sont lus avec la session de la personne, donc filtrés par la RLS. La base ne renvoie rien d'une autre équipe (membre) ni d'une autre organisation.
+- **Fenêtre de duplication** : les équipes cibles ne sont calculées que pour l'admin. Pour un membre, la liste est vide.
+- **Cerveau** : les zones de décor (8 zones × 13 neurones) sont générées dans le navigateur à partir d'une graine fixe (`moteur.js`). Elles n'utilisent aucune donnée. Les seules données réelles envoyées sont les fiches et les liens visibles.
+- **Export** : le `.zip` est fabriqué sur le serveur à partir des seules fiches visibles, avec `Cache-Control: private, no-store`.
+
+### 7.7 Hors de cette revue
+
+- Les réglages Auth du tableau de bord Supabase : confirmation d'e-mail, longueur minimale des mots de passe, protection contre les mots de passe divulgués. À vérifier par Maimunah dans Supabase → Authentication, et avec le **Security Advisor** (Advisors → Security).
+- Les attaques A2 à A10 : avec les tests E2E.
