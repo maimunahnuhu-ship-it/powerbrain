@@ -675,29 +675,183 @@ a[href^="http"] { overflow-wrap: anywhere; }
   }
 }
 
+/* ===== Mobile (moins de 768 px) : commandes du cerveau plus compactes, sans barre de défilement visible ===== */
 @layer components {
-  /* Tablette (768 à 1199 px) : en-tête sur deux lignes au maximum (design-system.md § 9.1).
-     Ligne 1 : logo, organisation, soleil/lune, avatar. Ligne 2 : navigation, recherche, boutons. */
-  @media (min-width: 768px) and (max-width: 1199px) {
-    .pb-header .theme-toggle { margin-left: auto; }
-    .pb-header .header-menu { display: flex; order: 10; flex-basis: 100%; align-items: center; gap: 10px; min-width: 0; }
-    .pb-header .nav { flex-wrap: nowrap; gap: 2px; }
-    .pb-header .nav a { padding: 8px; white-space: nowrap; }
-    .pb-header .header-search { flex: 1 1 80px; min-width: 0; max-width: none; }
-    .pb-header .header-actions { margin-left: 0; flex-shrink: 0; }
-    .pb-header .header-actions .btn { padding: 0 12px; }
-    /* « Dicter » devient l'icône du micro seule (le nom reste lu par les lecteurs d'écran) */
-    .pb-header .libelle-dicter { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 767px) {
+    /* 2 lignes au lieu de 3 : à droite, Exporter, Agrandir et les filtres sur une seule ligne qui glisse au doigt */
+    .dash .stage-top .right { flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+    .dash .stage-top .right .ligne { display: contents; }
+    /* Les lignes qui glissent de côté n'affichent pas de barre de défilement (on glisse au doigt) */
+    .stage-top .left, .stage-top .right, .legend { scrollbar-width: none; }
+    .stage-top .left::-webkit-scrollbar, .stage-top .right::-webkit-scrollbar, .legend::-webkit-scrollbar { display: none; }
+    /* Un peu plus de hauteur pour le cerveau, entre les commandes et la légende (mobile) */
+    .dash .stage { height: 64vh; min-height: 460px; }
+    main.dash canvas { height: calc(max(64vh, 460px) + 12px); }
+  }
+}
+
+/* ===== Grand écran (1920 px et plus) : panneaux plus larges, cerveau plus grand, recherche complète (« Ctrl K » compris) ===== */
+@layer components {
+  @media (min-width: 1920px) {
+    main.dash .dash-grid { max-width: 2400px; margin: 0 auto; gap: 28px; padding-left: 32px; padding-right: 32px; }
+    main.dash aside { flex-basis: 360px; }
+    main.dash aside.right { flex-basis: 380px; }
+    header.pb-header .header-search { width: 280px; max-width: 280px; }
+  }
+  /* 1520 à 1919 px : la mention « Ctrl K » coupait « Rechercher une fiche » ; on la cache comme sur PC portable */
+  @media (min-width: 1520px) and (max-width: 1919px) {
+    .pb-header .header-search .kbd { display: none; }
+  }
+}
+
+/* Hauteur de l'en-tête : la zone du cerveau du Dashboard se cale juste en dessous. */
+:root { --h-entete: 61px; }
+@media (min-width: 768px) { :root { --h-entete: 122px; } }
+
+@layer components {
+  .saut-ligne { display: none; }
+
+  /* Recherche de l'en-tête : juste la place de « Rechercher une fiche » (pas plus longue). */
+  .pb-header .header-search { flex: 0 0 auto; width: 230px; max-width: 230px; }
+  @media (max-width: 767px) { .pb-header .header-search { width: auto; max-width: none; } } /* mobile : dans le menu, toute la largeur */
+
+  /* Harmonie des commandes du cerveau : le sélecteur « Par équipe / Par tag / Unie » a la même hauteur
+     que les menus « Tous les tags » et « Toutes les équipes » (36 px ; 44 px sur mobile). */
+  .stage-top .segmented, .pe-haut .segmented { padding: 2px; }
+  .stage-top .segmented button, .pe-haut .segmented button { min-height: 30px; padding: 0 12px; }
+  @media (max-width: 767px) {
+    .stage-top .segmented button, .pe-haut .segmented button { min-height: 38px; }
   }
 
-  /* Petit ordinateur (1200 à 1519 px) : tout tient sur une ligne en resserrant
-     (sans sous-titre du logo, liens plus serrés, « Dicter » en icône). */
-  @media (min-width: 1200px) and (max-width: 1519px) {
-    .pb-header { gap: 10px; }
+  /* En-tête sur ordinateur et tablette (768 px et plus), choix de Maimunah :
+     Ligne 1 : logo, organisation, navigation (Dashboard, Fiches, Exporter, Équipes, Membres) ; soleil/lune et avatar à droite.
+     Ligne 2, à droite, dans l'ordre : « Dicter une fiche », « + Nouvelle fiche », puis la recherche. */
+  @media (min-width: 768px) {
+    .pb-header { gap: 8px 12px; padding: 10px 20px 12px; }
+    .pb-header .header-menu { display: contents; }
+    .pb-header .brand { order: 1; }
+    .pb-header .org-pill { order: 2; }
+    .pb-header .nav { order: 3; flex-wrap: nowrap; }
+    .pb-header .nav a { white-space: nowrap; }
+    .pb-header .theme-toggle { order: 4; margin-left: auto; }
+    .pb-header .avatar-wrap { order: 5; }
+    .pb-header .saut-ligne { display: block; order: 6; flex-basis: 100%; height: 0; }
+    .pb-header .header-actions { order: 7; margin-left: auto; }
+    .pb-header .header-actions .btn { white-space: nowrap; }
+    .pb-header .header-search { order: 8; }
+  }
+  /* Tablette (768 à 1023 px) : la ligne du haut est plus étroite, on resserre (sans sous-titre du logo),
+     et le nom de l'organisation passe au début de la 2e ligne. */
+  @media (min-width: 768px) and (max-width: 1023px) {
     .pb-header .brand-sub { display: none; }
-    .pb-header .nav a { padding: 8px; }
-    .pb-header .header-search { flex: 1 1 100px; min-width: 100px; }
-    .pb-header .header-actions .btn { padding: 0 12px; }
-    .pb-header .libelle-dicter { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .pb-header .org-pill { order: 7; }
+    .pb-header .header-actions { order: 8; }
+    .pb-header .header-search { order: 9; }
+    .pb-header .nav { gap: 0; }
+    .pb-header .nav a { padding: 8px 6px; }
+    .pb-header .header-search { flex: 0 1 230px; width: auto; min-width: 170px; }
+  }
+}
+
+@layer components {
+  /* ===== Lot 4 — Dashboard (prototype/dashboard.html, maquette validée) ===== */
+  .dash { position: relative; min-height: calc(100vh - 70px); }
+  .dash canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .dash-grid { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px; padding: 20px 24px 40px; pointer-events: none; }
+  .dash aside { flex: 0 1 300px; min-width: 260px; pointer-events: auto; display: flex; flex-direction: column; gap: 16px; align-self: flex-start; }
+  .dash aside.right { flex-basis: 320px; }
+  /* Ordinateur : la zone du cerveau fait la hauteur de l'écran visible (sous l'en-tête) et reste en place
+     quand on fait défiler les panneaux. Le cerveau se cale dans #center, entre les commandes et la légende. */
+  .stage { flex: 999 1 420px; min-width: 0; align-self: flex-start; position: sticky; top: calc(var(--h-entete) + 20px); height: calc(100dvh - var(--h-entete) - 40px); min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 12px; }
+  .stage-top { pointer-events: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .stage-top .left { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  /* À droite : Exporter et Agrandir, puis les filtres juste en dessous */
+  .stage-top .right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 1; min-width: 0; }
+  /* Chaque pastille, menu et bouton du sélecteur de couleurs reste sur une seule ligne (jamais « Par / équipe ») */
+  .stage-top .glass-pill, .stage-top .select-pill, .stage-top .segmented, .stage-top .segmented button { white-space: nowrap; flex-shrink: 0; }
+  .stage-top .right .ligne { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  /* Recherche de l'en-tête : nombre de fiches trouvées, et × pour effacer */
+  .pastille-recherche { color: var(--text); border-color: var(--cyan-line); }
+  .pastille-recherche .effacer { display: grid; place-items: center; width: 24px; height: 24px; margin: -4px -6px -4px 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); font-size: 16px; cursor: pointer; }
+  .pastille-recherche .effacer:hover { background: var(--hover); }
+  /* Légende (vue admin) : un département cliqué met sa zone en valeur */
+  .pastille-equipe { font: inherit; font-size: 12px; cursor: pointer; color: var(--text-3); }
+  .pastille-equipe:hover { color: var(--text); border-color: var(--cyan-line); }
+  .pastille-equipe[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+  .stage-bottom { pointer-events: auto; margin-bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; min-width: 0; }
+  #center { pointer-events: none; width: 100%; flex: 1; min-height: 200px; display: flex; justify-content: center; align-items: center; }
+  #center > * { pointer-events: auto; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px color-mix(in srgb, var(--green) var(--glow), transparent); }
+  .selcard { width: min(420px, 100%); padding: 18px; border-radius: var(--r-card); background: var(--card); backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px; }
+  .selcard .close { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text-3); cursor: pointer; font-size: 18px; }
+  /* Légende des départements : sur plusieurs lignes si besoin, sans barre de défilement (ordinateur et tablette) */
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .legend .glass-pill { padding: 6px 12px; font-size: 12px; }
+  .grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ring-block { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--green-soft); border: 1px solid color-mix(in srgb, var(--green) 22%, transparent); }
+  .rep-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .rep-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+  .item-rep { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); min-width: 0; }
+  .item-rep .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .today { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--cyan) 6%, transparent); border: 1px solid color-mix(in srgb, var(--cyan) 25%, transparent); }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
+  .spark span { width: 7px; border-radius: 3px; }
+  .heat { display: grid; grid-template-rows: repeat(7, 11px); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+  .heat span { border-radius: 3px; }
+  .src-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .src-row .track { flex: 1; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--line-base) 10%, transparent); overflow: hidden; display: flex; }
+  .recent { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--tile-border); background: var(--tile); color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; width: 100%; }
+  .recent:hover { border-color: var(--cyan-line); }
+  .recent .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .block-title { font-family: var(--font-head); font-weight: 600; font-size: 15px; }
+  .empty-brain { text-align: center; padding: 22px; border-radius: 18px; background: var(--card); border: 1px solid var(--panel-border); max-width: 380px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .hint-touch { display: none; }
+
+  /* Tablette et mobile (design-system.md § 9) : le cerveau en haut sur toute la largeur, puis les panneaux.
+     Le canvas ne couvre que la zone du cerveau : ailleurs, le doigt fait défiler la page. */
+  @media (max-width: 1199px) {
+    .dash { min-height: 0; }
+    .dash canvas { bottom: auto; height: calc(max(60vh, 420px) + 16px); }
+    .dash-grid { min-height: 0; padding: 16px 16px 40px; gap: 16px; }
+    .stage { order: -1; flex: 1 1 100%; position: static; align-self: auto; height: 60vh; min-height: 420px; }
+    .dash aside, .dash aside.right { flex: 1 1 calc(50% - 8px); min-width: 0; }
+    .stage-bottom { margin-bottom: 0; }
+    .stage > * { max-width: 100%; }
+    .stage-bottom, .stage-top { width: 100%; min-width: 0; }
+    .legend { min-width: 0; }
+  }
+  @media (max-width: 767px) {
+    .dash-grid { padding: 12px 12px 32px; gap: 14px; }
+    .stage { height: 55vh; min-height: 400px; }
+    .dash canvas { height: calc(max(55vh, 400px) + 12px); }
+    .dash aside, .dash aside.right { flex: 1 1 100%; }
+    .stage-top { flex-direction: column; align-items: stretch; }
+    .stage-top .left { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .stage-top .left > * { flex-shrink: 0; }
+    .stage-top .right { justify-content: flex-end; }
+    .stage-top .right .glass-pill { min-height: 44px; }
+    .legend { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; max-width: 100%; padding-bottom: 2px; }
+    .legend .glass-pill { flex-shrink: 0; }
+    .hint-mouse { display: none; }
+    .hint-touch { display: inline-flex; }
+    .selcard { width: 100%; }
+    .recent { min-height: 44px; }
+  }
+
+  /* ===== Lot 4 — Cerveau plein écran (prototype/cerveau.html) ===== */
+  .plein-ecran { position: fixed; inset: 0; overflow: hidden; }
+  .plein-ecran canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .pe-haut { position: absolute; top: 16px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; z-index: 2; }
+  .pe-haut .gauche { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+  .pe-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(420px, 92vw); display: flex; justify-content: center; pointer-events: none; }
+  .pe-centre > * { pointer-events: auto; }
+  .pe-bas { position: absolute; bottom: 24px; left: 0; right: 0; display: flex; justify-content: center; z-index: 2; pointer-events: none; }
+  @media (max-width: 767px) {
+    .pe-haut { flex-direction: column; left: 12px; right: 12px; top: 12px; }
+    .pe-haut .gauche { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+    .pe-haut .gauche > * { flex-shrink: 0; }
+    .pe-haut > .row { align-self: flex-end; }
+    .pe-haut .glass-pill { min-height: 44px; }
+    .pe-centre { width: calc(100vw - 24px); }
   }
 }

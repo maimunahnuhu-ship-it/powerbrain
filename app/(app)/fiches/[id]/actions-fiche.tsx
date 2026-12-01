@@ -48,6 +48,9 @@ export function ActionsFiche({
             Modifier
           </Link>
         )}
+        <Link className="btn btn-ghost btn-sm" href={`/cerveau?focus=${id}`}>
+          Voir dans le cerveau
+        </Link>
         {cibles.length > 0 && (
           <button type="button" className="btn btn-violet btn-sm" onClick={() => { setCopie(null); setFenetre("dupliquer"); }}>
             Dupliquer vers une autre équipe

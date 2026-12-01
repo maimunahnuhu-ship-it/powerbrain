@@ -90,15 +90,32 @@ export function nettoyerTags(tags: string[]): string[] {
   return out;
 }
 
-/** « aujourd'hui », « hier », « il y a 3 j » — calculé à l'heure de Paris. À appeler côté serveur. */
-export function quand(iso: string, maintenant: Date): string {
+/** Nombre de jours (à l'heure de Paris) entre une date et maintenant : 0 = aujourd'hui, 1 = hier… */
+export function joursDepuis(iso: string, maintenant: Date): number {
   const jour = (d: Date) => {
     const [a, m, j] = d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }).split("-").map(Number);
     return Date.UTC(a, m - 1, j) / 86400000;
   };
-  const n = jour(maintenant) - jour(new Date(iso));
+  return Math.max(0, jour(maintenant) - jour(new Date(iso)));
+}
+
+/** « aujourd'hui », « hier », « il y a 3 j » — calculé à l'heure de Paris. À appeler côté serveur. */
+export function quand(iso: string, maintenant: Date): string {
+  const n = joursDepuis(iso, maintenant);
   return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : `il y a ${n} j`;
 }
+
+/** Les 8 lobes (zone = id de l'équipe modulo 8), design-system.md § 7.4. */
+export const ZONES = [
+  "Frontal gauche",
+  "Frontal droit",
+  "Pariétal gauche",
+  "Pariétal droit",
+  "Temporal gauche",
+  "Temporal droit",
+  "Occipital gauche",
+  "Occipital droit",
+];
 
 /* ---------- Suggestions de liens (ecrans.md E8, brief M7) ---------- */
 
@@ -144,6 +161,11 @@ export function suggestions(a: FichePourSuggestion, autres: FichePourSuggestion[
   }
   // Les plus « fortes » d'abord (plus de raisons), puis par titre.
   return out.sort((x, y) => y.raisons.length - x.raisons.length || x.fiche.titre.localeCompare(y.fiche.titre, "fr"));
+}
+
+/** Minuscules et sans accents : « Stratégie » et « strategie » se trouvent pareil dans une recherche. */
+export function normaliser(texte: string): string {
+  return texte.toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
 /** Nombre de mots d'un texte. */

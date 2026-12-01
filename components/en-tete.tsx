@@ -48,11 +48,16 @@ export function EnTete({ personne }: { personne: PersonneEnTete }) {
         recherche.current?.focus();
       }
     };
+    const effacer = () => {
+      if (recherche.current) recherche.current.value = "";
+    };
     document.addEventListener("click", clic);
     document.addEventListener("keydown", touche);
+    window.addEventListener("pb-recherche-effacer", effacer);
     return () => {
       document.removeEventListener("click", clic);
       document.removeEventListener("keydown", touche);
+      window.removeEventListener("pb-recherche-effacer", effacer);
     };
   }, []);
 
@@ -89,7 +94,16 @@ export function EnTete({ personne }: { personne: PersonneEnTete }) {
           <label className="sr-only" htmlFor="pb-search">
             Rechercher dans le cerveau
           </label>
-          <input ref={recherche} id="pb-search" name="q" type="search" placeholder="Rechercher une fiche, un tag, un contenu…" />
+          {/* Sur le Dashboard, chaque lettre tapée illumine les fiches trouvées dans le cerveau ; Entrée ouvre la liste des fiches. */}
+          <input
+            ref={recherche}
+            id="pb-search"
+            name="q"
+            type="search"
+            placeholder="Rechercher une fiche"
+            autoComplete="off"
+            onChange={(e) => window.dispatchEvent(new CustomEvent("pb-recherche", { detail: e.target.value }))}
+          />
           <span className="kbd">Ctrl K</span>
         </form>
         <div className="header-actions">
@@ -98,13 +112,16 @@ export function EnTete({ personne }: { personne: PersonneEnTete }) {
               <rect x="9" y="3" width="6" height="12" rx="3" />
               <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
             </svg>
-            <span className="libelle-dicter">Dicter</span>
+            Dicter une fiche
           </Link>
           <Link className="btn btn-primary" href="/fiches/nouvelle">
             + Nouvelle fiche
           </Link>
         </div>
       </div>
+
+      {/* Passage à la ligne de l'en-tête sur tablette et petit ordinateur (voir globals.css) */}
+      <span className="saut-ligne" aria-hidden="true" />
 
       <ThemeToggle />
 
