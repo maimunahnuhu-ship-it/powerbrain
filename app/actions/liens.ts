@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { lireProfil } from "@/lib/auth";
 import { equipesOrganisation, ficheVisible, peutModifier } from "@/lib/fiches";
+import { ordreLien } from "@/lib/fiches-regles";
 
 /**
  * Créer et retirer un lien entre deux fiches (Lot 3, ecrans.md E8, brief M6 et M7).
@@ -30,7 +31,7 @@ async function verifier(idA: number, idB: number) {
   if (!a || !b) return { erreur: "Fiche introuvable." } as const;
   if (a.idEquipe !== b.idEquipe) return { erreur: "Seules les fiches d'une même équipe peuvent être reliées." } as const;
   if (!peutModifier(profil, a, equipes)) return { erreur: "Tu n'as pas le droit de relier les fiches de cette équipe." } as const;
-  return { a, b, fiche1: Math.min(a.id, b.id), fiche2: Math.max(a.id, b.id) } as const;
+  return { a, b, ...ordreLien(a.id, b.id) } as const;
 }
 
 export async function relierFiches(idA: number, idB: number): Promise<Resultat> {

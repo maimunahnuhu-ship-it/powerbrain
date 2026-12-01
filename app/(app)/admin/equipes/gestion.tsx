@@ -7,6 +7,7 @@ import { Fenetre } from "@/components/fenetre";
 import { Message } from "@/components/message";
 import { PointEquipe } from "@/components/fiches/pastilles";
 import { ZONES } from "@/lib/fiches-regles";
+import { zoneEquipe } from "@/lib/cerveau-regles";
 import type { EquipeAdmin } from "@/lib/admin";
 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
@@ -24,7 +25,7 @@ export function GestionEquipes({ equipes }: { equipes: EquipeAdmin[] }) {
 
   // Combien d'équipes par lobe (zone = id modulo 8) : deux équipes dans le même lobe le partagent avant / arrière.
   const parZone: Record<number, number> = {};
-  for (const e of equipes) parZone[e.id % 8] = (parZone[e.id % 8] ?? 0) + 1;
+  for (const e of equipes) parZone[zoneEquipe(e.id)] = (parZone[zoneEquipe(e.id)] ?? 0) + 1;
 
   const creer = () => {
     setMessage(null);
@@ -123,8 +124,8 @@ export function GestionEquipes({ equipes }: { equipes: EquipeAdmin[] }) {
                   </Link>
                 </td>
                 <td className="muted">
-                  {ZONES[e.id % 8]}
-                  {parZone[e.id % 8] > 1 && (
+                  {ZONES[zoneEquipe(e.id)]}
+                  {parZone[zoneEquipe(e.id)] > 1 && (
                     <>
                       {" "}
                       <span className="badge badge-membre" title="Deux équipes dans ce lobe : partage avant / arrière">

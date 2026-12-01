@@ -7,40 +7,9 @@
    - lobes sans données (décoratifs) : générés par le code, aucune donnée de la base.
    Couleurs : uniquement les tokens CSS (mode clair / sombre). Mouvement réduit respecté. */
 
-/** Générateur pseudo-aléatoire à graine fixe (mulberry32) : mêmes nombres à chaque visite. */
-function rng(seed) {
-  var a = seed >>> 0;
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    var t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function zoneEquipe(id) { return ((id % 8) + 8) % 8; }
-function indexTag(nom) { var s = 0; for (var i = 0; i < nom.length; i++) s += nom.charCodeAt(i); return s % 8; }
+import { rng, zoneEquipe, indexTag, HX, RA, RB, RC, inside, zoneOf, sampleIn, positionFiche } from '@/lib/cerveau-regles';
+/* rng, zoneEquipe, indexTag et la forme du cerveau (inside, zoneOf, sampleIn) : lib/cerveau-regles.ts (testés). */
 function css(nom) { return getComputedStyle(document.documentElement).getPropertyValue(nom).trim(); }
-  var HX = 0.47, RA = 0.52, RB = 0.6, RC = 0.95;
-  function inside(x, y, z, k) {
-    if (Math.abs(x) < 0.05 || y < -0.5) return false;
-    for (var s = -1; s <= 1; s += 2) {
-      var v = Math.pow((x - HX * s) / RA, 2) + Math.pow(y / RB, 2) + Math.pow(z / RC, 2);
-      if (v <= k) return true;
-    }
-    return false;
-  }
-  function zoneOf(x, y, z) {
-    var side = x < 0 ? 0 : 1;
-    var lobe = z > 0.32 ? 0 : (z < -0.42 ? 3 : (y >= -0.02 ? 1 : 2));
-    return lobe * 2 + side;
-  }
-  function sampleIn(rnd, zone, k, zr) {
-    for (var a = 0; a < 12000; a++) {
-      var x = rnd() * 2 - 1, y = rnd() * 1.2 - 0.6, z = rnd() * 2 - 1;
-      if (inside(x, y, z, k) && zoneOf(x, y, z) === zone && (!zr || (z >= zr[0] && z <= zr[1]))) return [x, y, z];
-    }
-    return [0, 0, 0];
-  }
   function near(list, arr, i) {
     var n = arr[i];
     return list.filter(function (j) { return j !== i; }).sort(function (p, q) {
@@ -166,7 +135,7 @@ function css(nom) { return getComputedStyle(document.documentElement).getPropert
         var span = (R[1] - R[0]) / n;
         zr = [R[1] - (k + 1) * span, R[1] - k * span]; /* le plus petit id prend l'avant (z le plus grand) */
       }
-      var p = sampleIn(rng(7919 * f.id + 13), zone, 0.68, zr);
+      var p = positionFiche(f.id, zone, zr);
       index[f.id] = nodes.length;
       nodes.push({ id: f.id, f: f, x: p[0], y: p[1], z: p[2], zone: zone, deg: 0, flash: 0, sx: 0, sy: 0, sp: 1, sz: 0, i: nodes.length });
     });

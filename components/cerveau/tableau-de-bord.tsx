@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { DonneesCerveau } from "@/lib/cerveau";
-import { SOURCES, SOURCE_INFO, couleurEquipe, couleurTag, halo, normaliser } from "@/lib/fiches-regles";
+import { chiffresDashboard } from "@/lib/dashboard";
+import { SOURCE_INFO, couleurEquipe, couleurTag, halo, normaliser } from "@/lib/fiches-regles";
 import { BadgeSource, PastilleTag } from "@/components/fiches/pastilles";
 import { VisiteGuidee } from "@/components/visite-guidee";
 import { ToileCerveau, type CommandesCerveau, type EtatCerveau } from "./toile-cerveau";
@@ -218,38 +219,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
   const s = useMemo(() => {
     // Équipe comptée : le filtre « Toutes les équipes », ou le département cliqué dans la légende (vue admin).
     const equipeComptee = equipe || (admin && equipeEnValeur !== null ? String(equipeEnValeur) : "");
-    const liste = donnees.fiches.filter((f) => (!tag || f.tags.includes(tag)) && (!equipeComptee || String(f.idEquipe) === equipeComptee));
-    const ids = new Set(liste.map((f) => f.id));
-    const liens = donnees.liens.filter(([a, b]) => ids.has(a) && ids.has(b));
-    const relies = new Set(donnees.liens.flatMap(([a, b]) => [a, b]));
-    const isolees = liste.filter((f) => !relies.has(f.id)).length;
-    const mots = liste.reduce((t, f) => t + f.mots, 0);
-    const sante = liste.length ? Math.round(((liste.length - isolees) / liste.length) * 100) : 0;
-    const parJour: Record<number, number> = {};
-    for (const f of liste) parJour[f.jour] = (parJour[f.jour] ?? 0) + 1;
-    let serie = 0;
-    while (parJour[serie]) serie++;
-    let max14 = 1;
-    for (let k = 0; k < 14; k++) max14 = Math.max(max14, parJour[k] ?? 0);
-    const moisCi = liste.filter((f) => f.jour < 30).length;
-    const sources = SOURCES.map((src) => {
-      const c = liste.filter((f) => f.source === src).length;
-      return { src, c, pct: liste.length ? Math.round((c / liste.length) * 100) : 0 };
-    });
-    let repartition: { nom: string; couleur: string; n: number }[];
-    if (admin) {
-      repartition = donnees.equipes
-        .map((e) => ({ nom: e.nom, couleur: couleurEquipe(e.id), n: liste.filter((f) => f.idEquipe === e.id).length }))
-        .filter((r) => r.n > 0);
-    } else {
-      const c: Record<string, number> = {};
-      for (const f of liste) for (const t of f.tags) c[t] = (c[t] ?? 0) + 1;
-      repartition = Object.keys(c)
-        .sort((a, b) => c[b] - c[a] || a.localeCompare(b, "fr"))
-        .map((t) => ({ nom: t, couleur: couleurTag(t), n: c[t] }));
-    }
-    const recents = [...liste].sort((a, b) => a.jour - b.jour || b.id - a.id).slice(0, 4);
-    return { liste, liens, isolees, mots, sante, parJour, serie, max14, moisCi, sources, repartition, recents };
+    return chiffresDashboard(donnees, tag, equipeComptee, admin);
   }, [donnees, tag, equipe, admin, equipeEnValeur]);
 
   const niveaux = ["var(--heat-0)", "var(--heat-1)", "var(--heat-2)", "var(--heat-3)", "var(--heat-4)"];

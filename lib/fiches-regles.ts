@@ -3,6 +3,8 @@
  * Sources : docs/modele.md (règle 8), docs/ecrans.md (E6 à E8), docs/design-system.md (§ 7.4, § 8.6).
  */
 
+import { indexTag, zoneEquipe } from "@/lib/cerveau-regles";
+
 /** Valeurs enregistrées en base (colonne fiches.source). */
 export type Source = "main" | "dictée" | "collé" | "vidéo";
 export const SOURCES: Source[] = ["main", "dictée", "collé", "vidéo"];
@@ -45,14 +47,12 @@ export function modeDepuisSource(source: Source): Mode {
 /** Couleur d'un tag : somme des codes des lettres du nom, modulo 8 (ecrans.md § 0). Sans tag : gris neutre. */
 export function couleurTag(nom: string | null | undefined): string {
   if (!nom) return "var(--no-tag)";
-  let s = 0;
-  for (let i = 0; i < nom.length; i++) s += nom.charCodeAt(i);
-  return `var(--lobe-${s % 8})`;
+  return `var(--lobe-${indexTag(nom)})`;
 }
 
 /** Couleur d'une équipe : la couleur de son lobe, zone = Id_Equipe modulo 8. */
 export function couleurEquipe(idEquipe: number): string {
-  return `var(--lobe-${((idEquipe % 8) + 8) % 8})`;
+  return `var(--lobe-${zoneEquipe(idEquipe)})`;
 }
 
 /** Halo d'un point de couleur, plus doux en mode clair (token --glow). */
@@ -116,6 +116,11 @@ export const ZONES = [
   "Occipital gauche",
   "Occipital droit",
 ];
+
+/** Un lien est toujours enregistré avec fiche_1 < fiche_2 (le plus petit id en premier), quel que soit l'ordre donné. */
+export function ordreLien(a: number, b: number): { fiche1: number; fiche2: number } {
+  return { fiche1: Math.min(a, b), fiche2: Math.max(a, b) };
+}
 
 /* ---------- Suggestions de liens (ecrans.md E8, brief M7) ---------- */
 

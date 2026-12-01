@@ -2,8 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Profil } from "@/lib/auth";
 import { fichesVisibles } from "@/lib/fiches";
-import { SOURCE_INFO } from "@/lib/fiches-regles";
-import { nomSur, nomUnique, yaml } from "@/lib/export-regles";
+import { dossiersExport, nomSur } from "@/lib/export-regles";
 import type { FichierZip } from "@/lib/zip";
 
 /**
@@ -12,15 +11,8 @@ import type { FichierZip } from "@/lib/zip";
  * un membre exporte son équipe ; un admin toute l'organisation, ou une équipe.
  */
 
-export type DossierExport = {
-  idEquipe: number;
-  nomEquipe: string;
-  dossier: string;
-  fichiers: { idFiche: number; nom: string; contenu: string }[];
-  liens: number;
-};
-
-const jourParis = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+export type { DossierExport } from "@/lib/export-regles";
+import type { DossierExport } from "@/lib/export-regles";
 
 /** Construit tous les dossiers et fichiers de l'export (toutes les fiches visibles). */
 export async function construireExport(profil: Profil) {
@@ -36,77 +28,7 @@ export async function construireExport(profil: Profil) {
     for (const p of data ?? []) auteurs[p.id] = `${p.firstname ?? ""} ${p.lastname ?? ""}`.trim() || p.email;
   }
 
-  // 1. Un dossier par équipe (noms sûrs et uniques), seulement pour les équipes qui ont des fiches
-  const dossiersPris = new Set<string>();
-  const dossierDe = new Map<number, string>();
-  for (const e of equipes) {
-    if (fiches.some((f) => f.idEquipe === e.id)) dossierDe.set(e.id, nomUnique(nomSur(e.nom), dossiersPris));
-  }
-
-  // 2. Un fichier par fiche, nommé d'après son titre (les plus anciennes gardent le nom sans numéro)
-  const parAnciennete = [...fiches].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id);
-  const nomsPris = new Map<number, Set<string>>();
-  const fichierDe = new Map<number, string>();
-  for (const f of parAnciennete) {
-    if (!nomsPris.has(f.idEquipe)) nomsPris.set(f.idEquipe, new Set());
-    fichierDe.set(f.id, nomUnique(nomSur(f.titre), nomsPris.get(f.idEquipe)!));
-  }
-
-  // 3. Les liens de chaque fiche, au format [[Dossier/Fichier]] (= [[NomÉquipe/Titre]], en noms sûrs)
-  const voisins = new Map<number, number[]>();
-  for (const [a, b] of liens) {
-    voisins.set(a, [...(voisins.get(a) ?? []), b]);
-    voisins.set(b, [...(voisins.get(b) ?? []), a]);
-  }
-  const lienObsidian = (id: number) => {
-    const f = fiches.find((x) => x.id === id);
-    return f ? `[[${dossierDe.get(f.idEquipe)}/${fichierDe.get(id)}]]` : null;
-  };
-
-  const dossiers: DossierExport[] = [];
-  for (const e of equipes) {
-    const dossier = dossierDe.get(e.id);
-    if (!dossier) continue;
-    const ficheEquipe = parAnciennete.filter((f) => f.idEquipe === e.id);
-    const fichiers = ficheEquipe
-      .map((f) => {
-        const reliees = (voisins.get(f.id) ?? [])
-          .map(lienObsidian)
-          .filter((x): x is string => !!x)
-          .sort((a, b) => a.localeCompare(b, "fr"));
-        const contenu = [
-          "---",
-          `titre: ${yaml(f.titre)}`,
-          `equipe: ${yaml(e.nom)}`,
-          `tags: [${f.tags.map((t) => yaml(t)).join(", ")}]`,
-          `source: ${yaml(SOURCE_INFO[f.source].libelle)}`,
-          `url_source: ${yaml(f.urlSource)}`,
-          `auteur: ${yaml(auteurs[f.idAuteur] ?? "Compte supprimé")}`,
-          `cree_le: ${jourParis(f.createdAt)}`,
-          "---",
-          "",
-          `# ${f.titre}`,
-          "",
-          f.contenu.trim() || "_Pas de contenu._",
-          "",
-          "## Liens",
-          "",
-          reliees.length ? reliees.map((l) => `- ${l}`).join("\n") : "_Aucune fiche reliée._",
-          "",
-        ].join("\n");
-        return { idFiche: f.id, nom: `${fichierDe.get(f.id)}.md`, contenu };
-      })
-      .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-    const ids = new Set(ficheEquipe.map((f) => f.id));
-    dossiers.push({
-      idEquipe: e.id,
-      nomEquipe: e.nom,
-      dossier,
-      fichiers,
-      liens: liens.filter(([a, b]) => ids.has(a) && ids.has(b)).length,
-    });
-  }
-  return dossiers;
+  return dossiersExport(equipes, fiches, liens, auteurs);
 }
 
 /** Le README.md à la racine du .zip. */
