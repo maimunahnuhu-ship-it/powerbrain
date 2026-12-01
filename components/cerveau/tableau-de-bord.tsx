@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { DonneesCerveau } from "@/lib/cerveau";
 import { SOURCES, SOURCE_INFO, couleurEquipe, couleurTag, halo, normaliser } from "@/lib/fiches-regles";
 import { BadgeSource, PastilleTag } from "@/components/fiches/pastilles";
+import { VisiteGuidee } from "@/components/visite-guidee";
 import { ToileCerveau, type CommandesCerveau, type EtatCerveau } from "./toile-cerveau";
 
 /* ---- Mode de couleur du cerveau, gardé dans le navigateur ---- */
@@ -274,7 +275,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
       />
       <div className="dash-grid">
         {/* ---------- Panneau gauche ---------- */}
-        <aside className="panel violet" aria-label="Chiffres du cerveau">
+        <aside className="panel violet" aria-label="Chiffres du cerveau" data-visite="chiffres">
           <div className="stack-sm" style={{ gap: 6 }}>
             <span className="eyebrow">
               {!admin
@@ -365,7 +366,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
         </aside>
 
         {/* ---------- Le cerveau ---------- */}
-        <section className="stage" ref={scene} aria-label="Cerveau">
+        <section className="stage" ref={scene} aria-label="Cerveau" data-visite="cerveau">
           <div className="stage-top">
             <div className="left">
               <span className="glass-pill" style={{ borderColor: "var(--green-line)", color: "var(--green-text)" }}>
@@ -485,7 +486,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
         </section>
 
         {/* ---------- Panneau droit ---------- */}
-        <aside className="panel right" aria-label="Activité">
+        <aside className="panel right" aria-label="Activité" data-visite="activite">
           <div className="today">
             <div className="stack-sm" style={{ gap: 2 }}>
               <span style={{ fontSize: 12, color: "var(--text-2)" }}>Aujourd&apos;hui</span>
@@ -568,6 +569,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
           </Link>
         </aside>
       </div>
+      <VisiteGuidee admin={admin} />
     </main>
   );
 }

@@ -713,6 +713,15 @@ Police JetBrains Mono 700, 11 px, en capitales, espacée, en pastille avec bordu
 - **Navigation :** liens Inter 500 en `#CFE0EC`. Le lien actif est en cyan, avec un fond `rgba(34,230,255,0.10)` et un trait cyan en bas. Les liens admin (Équipes, Membres) sont en violet clair.
 - **Menu de l'avatar :** une carte de verre sous l'avatar (nom, e-mail, badge de rôle), puis « Mon profil » et « Se déconnecter ».
 - **Barre « PROTOTYPE »** (prototype seulement, pas dans l'application) : une pastille à bordure violette pointillée, en bas à gauche, pour passer de la vue admin à la vue membre et réinitialiser les données.
+- **Bouton « ? »** (visite guidée) : le même rond que le bouton soleil/lune (40 px, 44 px sur mobile), avec un « ? » en Space Grotesk cyan, juste à sa gauche. Sur tablette (768 à 1023 px), il passe sur la 2e ligne, avant « Dicter une fiche » ; sur mobile, il devient la ligne « Revoir la visite guidée » du menu burger.
+
+### 8.8 Visite guidée (Lot 7)
+
+- **Voile :** le reste de l'écran est légèrement assombri avec le token `--backdrop` (à 80 %), dans les deux modes.
+- **Zone mise en valeur :** un cadre arrondi (16 px) autour de la zone, contour `--cyan-line` qui pulse doucement vers `--cyan`, et un halo cyan (réglé par `--glow` : fort en sombre, discret en clair). Le cadre glisse d'une zone à l'autre (0,35 s).
+- **Bulle :** la même matière que la carte de neurone : fond `--card` en verre (flou 16 px), bordure `--cyan-line`, arrondi 18 px, ombre `--shadow-pop`. En haut, « VISITE GUIDÉE » en JetBrains Mono (style `eyebrow`) et le compteur « 2/6 » ; puis le titre en Space Grotesk 19 px, le texte en Inter 14 px (`--text-2`) ; en bas, « Passer » à gauche (bouton fantôme), « Précédent » et « Suivant » à droite (fantôme, puis principal cyan). Elle apparaît en fondu en remontant de 8 px (0,3 s).
+- **Placement :** sur ordinateur et tablette, la bulle (380 px de large) se met sous la zone, sinon au-dessus, sinon à côté ; pour une zone plus grande que l'écran (le cerveau), en bas de la zone. **Sur mobile**, elle prend toute la largeur (12 px de marge) et se place sous la zone visée, sans sortir de l'écran ; ses boutons font 44 px de haut.
+- **Moins d'animations** (`prefers-reduced-motion`) : pas de glissement du cadre, pas de pulsation, pas de fondu, et la page défile sans animation.
 
 ---
 

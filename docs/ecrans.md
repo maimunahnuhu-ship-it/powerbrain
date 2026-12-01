@@ -36,6 +36,7 @@ Le style suit la maquette validée : logo, POWERBRAIN et sous-titre, puis le nom
 - **Recherche** (raccourci Ctrl K) → `/fiches` avec la recherche saisie.
 - **Dicter** → `/fiches/nouvelle` avec la dictée lancée.
 - **+ Nouvelle fiche** (bouton principal) → `/fiches/nouvelle`.
+- **Bouton « ? »**, à gauche du bouton soleil/lune : relance la **visite guidée** du Dashboard (voir E4) ; depuis un autre écran, il ouvre d'abord le Dashboard. Sur tablette, il passe sur la 2e ligne, juste avant « Dicter une fiche » ; sur mobile, il est dans le menu burger (« Revoir la visite guidée »).
 - **Bouton soleil/lune**, à gauche de l'avatar : passe du mode sombre au mode clair, et inversement. Par défaut, l'application suit le réglage de l'ordinateur ou du téléphone ; le choix fait avec ce bouton est gardé dans le navigateur. Sur les écrans sans en-tête (Connexion, Inscription, Bienvenue), le bouton est en haut à droite ; sur le cerveau plein écran, à côté de « Réduire ».
 - **Avatar** (initiales) : il ouvre un menu avec **Mon profil** → `/profil` et **Se déconnecter** → `/connexion` [V2].
 
@@ -228,6 +229,20 @@ Tous ces chiffres sont **calculés à l'affichage depuis `Fiches`, `Liens`, `Equ
 **Si aucune fiche :** le cerveau est vide, un message d'accueil s'affiche avec un bouton **Créer ma première fiche**, et les compteurs sont à zéro.
 
 **Vers :** E5 Cerveau plein écran, E6 Fiches, E7 Nouvelle fiche, E8 Fiche, E10 Exporter, et les écrans de la barre de navigation.
+
+**Visite guidée (Lot 7)**
+- Elle se lance **toute seule à la première arrivée** sur le Dashboard. « Visite déjà vue » est gardé **dans le navigateur** (pas dans la base) : elle ne revient pas ensuite, sauf avec le bouton **« ? »** de l'en-tête.
+- Une **bulle** explique chaque zone ; la zone est entourée d'un halo et **le reste de l'écran est légèrement assombri**. La page défile si la zone n'est pas visible.
+- Étapes pour un **membre** (6) :
+  1. **Bienvenue dans PowerBrain** : ton cerveau d'équipe (bulle au centre) ;
+  2. **Le cerveau** : chaque neurone est une fiche, glisse pour tourner autour ;
+  3. **Les synapses** : ce sont les liens entre tes fiches ; clique un neurone pour ouvrir sa fiche ;
+  4. **Le panneau de chiffres** : la santé de ton cerveau ;
+  5. **Le panneau d'activité** : ta série et tes derniers neurones ;
+  6. **+ Nouvelle fiche et Dicter** : ajoute ton savoir, en écrivant, en collant ou à l'oral.
+- Pour l'**admin** (7) : les textes parlent de l'organisation et des lobes d'équipe, et une étape **Équipes et Membres** (les liens de la navigation) s'ajoute avant la dernière.
+- Boutons **Passer**, **Précédent** (à partir de l'étape 2), **Suivant** (« Terminer » à la dernière), et un **compteur** (« 2/6 »). Au clavier : **flèche droite** = suivant, **flèche gauche** = précédent, **Échap** = passer.
+- **Sur mobile :** la bulle prend toute la largeur et se place **sous la zone visée** ; quand la zone est dans le menu burger (Équipes et Membres, + Nouvelle fiche et Dicter), la visite montre le bouton du menu et le texte le dit. Sur écran tactile, « glisse le doigt » et « touche un neurone ».
 
 **Sur mobile :** une seule colonne. Le cerveau est en haut, sur toute la largeur (environ 55 % de la hauteur de l'écran), avec ses commandes (couleurs, filtres, Agrandir, Exporter) qui passent sur plusieurs lignes. En dessous, le panneau de chiffres, puis le panneau d'activité. On tourne le cerveau au doigt ; toucher un neurone ouvre sa carte (pas de bulle au survol). La navigation est dans le menu burger. Sur tablette : le cerveau en grand en haut, les deux panneaux côte à côte en dessous.
 

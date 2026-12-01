@@ -873,3 +873,68 @@ a[href^="http"] { overflow-wrap: anywhere; }
     .pe-centre { width: calc(100vw - 24px); }
   }
 }
+
+/* ===================== Lot 7 — Visite guidée du Dashboard (design-system.md § 8.8) =====================
+   Un « trou » lumineux sur la zone expliquée ; son ombre géante assombrit légèrement le reste de l'écran.
+   La bulle reprend la carte de neurone (verre, bordure cyan, halo). Couleurs : tokens uniquement. */
+@layer components {
+  .visite { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+  .visite-trou {
+    position: fixed; border-radius: 16px;
+    box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--backdrop) 80%, transparent);
+    transition: top .35s ease, left .35s ease, width .35s ease, height .35s ease;
+  }
+  .visite-trou.cible {
+    outline: 2px solid var(--cyan-line);
+    box-shadow:
+      0 0 0 200vmax color-mix(in srgb, var(--backdrop) 80%, transparent),
+      0 0 26px color-mix(in srgb, var(--cyan) calc(var(--glow) * 0.5), transparent);
+    animation: visite-pulse 2.4s ease-in-out infinite;
+  }
+  .visite-bulle {
+    position: fixed; pointer-events: auto; display: flex; flex-direction: column; gap: 10px;
+    padding: 18px; border-radius: var(--r-card); background: var(--card); color: var(--text);
+    border: 1px solid var(--cyan-line); backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-pop), 0 0 30px color-mix(in srgb, var(--cyan) calc(var(--glow) * 0.25), transparent);
+    animation: visite-entree .3s ease-out;
+  }
+  .visite-bulle h2 { font-family: var(--font-head); font-size: 19px; font-weight: 700; margin: 0; }
+  .visite-bulle p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.55; }
+  .visite-compteur { font-size: 12px; color: var(--text-2); }
+  .visite-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+  .visite-nav { display: flex; gap: 8px; }
+  @keyframes visite-entree { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes visite-pulse { 50% { outline-color: var(--cyan); } }
+
+  /* Bouton « ? » de l'en-tête : même rond que le soleil/lune, juste à sa gauche (ordinateur). */
+  .bouton-aide { font-family: var(--font-head); font-size: 17px; font-weight: 700; }
+  .pb-header .bouton-aide { margin-left: auto; }
+  .pb-header .bouton-aide + .theme-toggle { margin-left: 0; }
+  @media (min-width: 768px) { .pb-header .bouton-aide { order: 4; } }
+  /* Tablette (768 à 1023 px) : la ligne du haut est pleine ; le « ? » passe sur la 2e ligne, juste avant « Dicter une fiche ». */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .pb-header .bouton-aide { order: 8; }
+    .pb-header .bouton-aide + .theme-toggle { margin-left: auto; }
+    .pb-header .header-actions { order: 9; margin-left: 0; }
+    .pb-header .header-search { order: 10; }
+  }
+  .aide-menu { display: none; }
+  @media (max-width: 767px) {
+    .pb-header .bouton-aide { display: none; }
+    .pb-header.open .aide-menu {
+      display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px;
+      background: none; color: var(--text-2); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+    }
+    .aide-menu:hover { background: var(--hover); color: var(--text); }
+    .aide-rond {
+      display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--field); color: var(--link); font-family: var(--font-head); font-weight: 700; font-size: 14px;
+    }
+    .visite-bulle .btn { min-height: 44px; }
+  }
+
+  /* Moins d'animations : la bulle et le halo apparaissent sans mouvement. */
+  @media (prefers-reduced-motion: reduce) {
+    .visite-trou, .visite-trou.cible, .visite-bulle { transition: none; animation: none; }
+  }
+}

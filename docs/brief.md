@@ -301,6 +301,7 @@ C'est réussi si…
 9. **Mon profil** : prénom et nom facultatifs et modifiables ; avatar affiché sous forme d'initiales dans un rond coloré.
 10. **Barre latérale des fiches** : fiches rangées par tag dans des menus dépliables (et par équipe pour l'admin), sans sous-fiches.
 11. **Couleurs du cerveau** : sélecteur couleur unie / par équipe / par tag, enregistré dans le navigateur.
+12. **Visite guidée** (Lot 7) : à la première arrivée sur le Dashboard, une visite d'environ 6 étapes présente le cerveau, les synapses, le panneau de chiffres, le panneau d'activité et les boutons « + Nouvelle fiche » et « Dicter » (plus une étape « Équipes et Membres » pour l'admin). Un bouton « ? » dans l'en-tête la relance. « Visite déjà vue » est gardé dans le navigateur, pas dans la base.
 
 ## 7. Priorité 2 (si le temps le permet)
 

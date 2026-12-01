@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { seDeconnecter } from "@/app/actions/compte";
 import { Logo, NomMarque } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { CLE_VISITE_RELANCER, EVENEMENT_VISITE } from "@/components/visite-guidee";
 
 export type PersonneEnTete = {
   nom: string;
@@ -23,6 +24,7 @@ export type PersonneEnTete = {
  */
 export function EnTete({ personne }: { personne: PersonneEnTete }) {
   const chemin = usePathname();
+  const router = useRouter();
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [burgerOuvert, setBurgerOuvert] = useState(false);
   const zoneAvatar = useRef<HTMLDivElement>(null);
@@ -61,10 +63,24 @@ export function EnTete({ personne }: { personne: PersonneEnTete }) {
     };
   }, []);
 
-  const lien = (href: string, libelle: string, classe?: string) => {
+  // Bouton « ? » : relance la visite guidée du Dashboard (depuis une autre page, on y va d'abord).
+  const relancerVisite = () => {
+    if (chemin === "/dashboard") {
+      window.dispatchEvent(new Event(EVENEMENT_VISITE));
+      return;
+    }
+    try {
+      sessionStorage.setItem(CLE_VISITE_RELANCER, "1");
+    } catch {
+      /* stockage indisponible */
+    }
+    router.push("/dashboard");
+  };
+
+  const lien = (href: string, libelle: string, classe?: string, visite?: string) => {
     const actif = chemin === href || chemin.startsWith(href + "/");
     return (
-      <Link href={href} className={classe} aria-current={actif ? "page" : undefined}>
+      <Link href={href} className={classe} aria-current={actif ? "page" : undefined} data-visite={visite}>
         {libelle}
       </Link>
     );
@@ -83,8 +99,8 @@ export function EnTete({ personne }: { personne: PersonneEnTete }) {
           {lien("/dashboard", "Dashboard")}
           {lien("/fiches", "Fiches")}
           {lien("/export", "Exporter")}
-          {admin && lien("/admin/equipes", "Équipes", "nav-admin")}
-          {admin && lien("/admin/membres", "Membres", "nav-admin")}
+          {admin && lien("/admin/equipes", "Équipes", "nav-admin", "admin")}
+          {admin && lien("/admin/membres", "Membres", "nav-admin", "admin")}
         </nav>
         <form className="header-search" role="search" action="/fiches">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: "var(--link)" }} strokeWidth="2" aria-hidden="true">
@@ -106,7 +122,7 @@ export function EnTete({ personne }: { personne: PersonneEnTete }) {
           />
           <span className="kbd">Ctrl K</span>
         </form>
-        <div className="header-actions">
+        <div className="header-actions" data-visite="ajouter">
           <Link className="btn btn-violet" href="/fiches/nouvelle?dicter=1">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <rect x="9" y="3" width="6" height="12" rx="3" />
@@ -118,11 +134,27 @@ export function EnTete({ personne }: { personne: PersonneEnTete }) {
             + Nouvelle fiche
           </Link>
         </div>
+        {/* Sur mobile, le bouton « ? » est ici, dans le menu ☰ (la ligne du haut n'a pas la place). */}
+        <button type="button" className="aide-menu" onClick={relancerVisite}>
+          <span className="aide-rond" aria-hidden="true">
+            ?
+          </span>
+          Revoir la visite guidée
+        </button>
       </div>
 
       {/* Passage à la ligne de l'en-tête sur tablette et petit ordinateur (voir globals.css) */}
       <span className="saut-ligne" aria-hidden="true" />
 
+      <button
+        type="button"
+        className="theme-toggle bouton-aide"
+        onClick={relancerVisite}
+        aria-label="Revoir la visite guidée"
+        title="Revoir la visite guidée"
+      >
+        <span aria-hidden="true">?</span>
+      </button>
       <ThemeToggle />
 
       <div className="avatar-wrap" ref={zoneAvatar}>
