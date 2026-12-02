@@ -323,7 +323,7 @@ C'est réussi si…
 ## 8. Hors périmètre
 
 - Import automatique depuis TikTok ou Notion.
-- Connexion MCP **en ligne** à une IA (connecteur utilisable depuis claude.ai sans rien installer) : prévue en V2. Un serveur MCP **local** a été ajouté en bonus (§ 12).
+- ~~Connexion MCP en ligne à une IA~~ : **faite en bonus** (§ 13, connecteur personnalisé), en plus du serveur MCP local (§ 12).
 - Abonnements et paiement.
 - Suggestions de liens par l'IA.
 - Règles de suggestion configurables.
@@ -414,4 +414,23 @@ C'est réussi si…
 **Règles :**
 - le serveur se connecte avec **mon compte PowerBrain** (e-mail + mot de passe) et la clé **publique**, **jamais avec la clé secrète** : la RLS s'applique comme dans l'application ;
 - mes identifiants sont dans `mcp-server/.env`, jamais commité ;
-- le serveur tourne sur mon ordinateur (transport stdio). **Le connecteur MCP en ligne reste en V2** : il demanderait une connexion OAuth et un serveur hébergé.
+- le serveur tourne sur mon ordinateur (transport stdio). Pour les autres IA, le web et le téléphone : le connecteur en ligne (§ 13).
+
+## 13. Bonus : connecteur MCP en ligne (connecteur personnalisé)
+
+> Ajouté après le serveur MCP local (§ 12), à la demande de Maimunah : la même chose **sans rien installer**, pour Claude (web, application, téléphone) et les autres IA compatibles MCP.
+
+**B3. Brancher PowerBrain dans mon IA avec une simple adresse**
+En tant que membre, je veux ajouter PowerBrain comme connecteur dans mon IA, pour qu'elle travaille avec mon cerveau où que je sois.
+C'est réussi si…
+- dans mon IA, j'ajoute un **connecteur personnalisé** avec l'adresse `https://<PowerBrain>/mcp` (par ex. claude.ai → Paramètres → Connecteurs → « Ajouter un connecteur personnalisé ») ;
+- mon IA m'envoie sur PowerBrain : je me connecte si besoin, puis une page **« Autoriser <IA> ? »** me dit ce qu'elle pourra faire (chercher et lire mes fiches, en créer et en relier, avec mes droits) et ce qu'elle ne pourra pas faire (modifier, supprimer, gérer les équipes) ; je clique sur **Autoriser** ou **Refuser** ;
+- après « Autoriser », mon IA a les **mêmes 4 outils** que le serveur local (§ 12) ;
+- elle ne voit que ce que **je** peux voir : la RLS s'applique ;
+- pour couper l'accès, je supprime le connecteur dans mon IA.
+
+**Règles :**
+- la connexion se fait par **OAuth 2.1** avec le serveur d'autorisation de **Supabase Auth** : l'IA ne reçoit **jamais mon mot de passe**, seulement un jeton à mon nom, après mon accord ;
+- `/mcp` refuse toute requête sans jeton valide ; aucune clé secrète n'est utilisée ;
+- à activer une fois par projet Supabase (préprod puis prod) : Authentication → OAuth Server (voir [mcp-server/README.md](../mcp-server/README.md)) ;
+- hors périmètre : la publication dans l'annuaire officiel des connecteurs Claude (démarche de vérification auprès d'Anthropic).

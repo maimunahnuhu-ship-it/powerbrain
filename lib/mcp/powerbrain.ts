@@ -1,7 +1,10 @@
 /**
- * Accès à PowerBrain pour le serveur MCP, AVEC LE COMPTE DE LA PERSONNE (e-mail + mot de passe, Supabase Auth).
+ * Accès à PowerBrain pour les serveurs MCP, TOUJOURS AVEC LE COMPTE DE LA PERSONNE :
+ *  - serveur local (mcp-server/) : e-mail + mot de passe (Supabase Auth) ;
+ *  - connecteur en ligne (app/mcp) : le jeton OAuth que Supabase a donné à l'IA après l'accord de la personne.
  * Jamais de clé secrète : chaque requête passe par la RLS, exactement comme dans l'application.
  * Un membre ne voit et n'écrit que dans son équipe ; l'admin, dans toute son organisation.
+ * Partagé par les deux serveurs : imports relatifs en « .ts », sans alias « @/ » (Node le lance aussi tel quel).
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -19,7 +22,8 @@ import {
 /** Erreur à montrer telle quelle à la personne (message clair, en français). */
 export class ErreurPowerBrain extends Error {}
 
-export type Config = { url: string; cle: string; email: string; motDePasse: string };
+/** Connexion : e-mail + mot de passe (serveur local), ou jeton d'accès déjà obtenu (connecteur en ligne). */
+export type Config = { url: string; cle: string } & ({ email: string; motDePasse: string } | { jeton: string });
 
 type Profil = { id: string; role: "admin" | "membre"; idOrganisation: number | null; idEquipe: number | null; nom: string };
 type Equipe = { id: number; nom: string };
@@ -53,7 +57,8 @@ export class PowerBrain {
   private profil: Profil | null = null;
 
   constructor(config: Config) {
-    if (!config.url || !config.cle || !config.email || !config.motDePasse) {
+    const complet = "jeton" in config ? Boolean(config.jeton) : Boolean(config.email && config.motDePasse);
+    if (!config.url || !config.cle || !complet) {
       throw new ErreurPowerBrain(
         "Configuration incomplète : il faut SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, POWERBRAIN_EMAIL et POWERBRAIN_PASSWORD (fichier mcp-server/.env).",
       );
@@ -62,18 +67,36 @@ export class PowerBrain {
       throw new ErreurPowerBrain("Clé refusée : le serveur MCP n'accepte que la clé PUBLIQUE de Supabase, jamais une clé secrète.");
     }
     this.config = config;
-    this.supabase = createClient(config.url, config.cle, { auth: { persistSession: false, autoRefreshToken: true } });
+    this.supabase =
+      "jeton" in config
+        ? // Connecteur en ligne : chaque requête part avec le jeton de la personne (la RLS lit auth.uid() dedans).
+          createClient(config.url, config.cle, {
+            global: { headers: { Authorization: `Bearer ${config.jeton}` } },
+            auth: { persistSession: false, autoRefreshToken: false },
+          })
+        : createClient(config.url, config.cle, { auth: { persistSession: false, autoRefreshToken: true } });
   }
 
-  /** Connexion avec le compte de la personne (une seule fois), puis lecture de son profil (rôle et équipe lus en base). */
-  async moi(): Promise<Profil> {
-    if (this.profil) return this.profil;
+  /** Qui est connecté : jeton vérifié (signature et date) ou connexion par mot de passe, une seule fois. */
+  private async idPersonne(): Promise<string> {
+    if ("jeton" in this.config) {
+      const { data, error } = await this.supabase.auth.getClaims(this.config.jeton);
+      if (error || !data?.claims?.sub) throw new ErreurPowerBrain("Jeton PowerBrain invalide ou expiré : reconnecte le connecteur.");
+      return data.claims.sub;
+    }
     const { data, error } = await this.supabase.auth.signInWithPassword({ email: this.config.email, password: this.config.motDePasse });
     if (error || !data.user) throw new ErreurPowerBrain("Connexion à PowerBrain impossible : vérifie l'e-mail et le mot de passe du fichier .env.");
+    return data.user.id;
+  }
+
+  /** Le profil de la personne connectée (rôle et équipe lus en base, jamais dans le jeton). */
+  async moi(): Promise<Profil> {
+    if (this.profil) return this.profil;
+    const id = await this.idPersonne();
     const { data: p, error: e2 } = await this.supabase
       .from("profiles")
       .select("id, role, id_organisation, id_equipe, firstname, lastname, email")
-      .eq("id", data.user.id)
+      .eq("id", id)
       .single();
     if (e2 || !p) throw new ErreurPowerBrain("Profil PowerBrain illisible.");
     if (!p.id_organisation) throw new ErreurPowerBrain("Ce compte n'appartient encore à aucune organisation PowerBrain.");

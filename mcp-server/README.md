@@ -1,8 +1,35 @@
-# Serveur MCP local de PowerBrain (bonus)
+# PowerBrain pour les IA : serveur MCP local et connecteur en ligne (bonus)
 
-Ce petit serveur permet à **Claude** (Claude Desktop ou Claude Code) de **lire et d'écrire dans ton cerveau PowerBrain** : chercher des fiches, en lire une, en créer une, relier deux fiches.
+Ton IA peut **lire et écrire dans ton cerveau PowerBrain** : chercher des fiches, en lire une, en créer une, relier deux fiches.
 
-Il tourne **sur ton ordinateur** (MCP « local », transport stdio). Le connecteur MCP en ligne, utilisable depuis claude.ai sans rien installer, est prévu en V2.
+Deux façons de brancher PowerBrain dans une IA, avec **les mêmes 4 outils** :
+
+| | Connecteur en ligne (recommandé) | Serveur MCP local |
+|---|---|---|
+| Où | Claude sur le web, l'application, le téléphone ; ChatGPT et autres IA compatibles MCP | Claude Desktop et Claude Code, sur ton ordinateur |
+| Installation | Aucune : une adresse `…/mcp` | Node, ce dossier et un fichier `.env` |
+| Connexion | OAuth : tu cliques sur « Autoriser » dans PowerBrain | E-mail + mot de passe dans `mcp-server/.env` |
+| Sécurité | Jeton à ton nom, la RLS s'applique | Ton compte, la RLS s'applique |
+
+## Connecteur en ligne (connecteur personnalisé)
+
+### 1. Activer l'OAuth dans Supabase (une fois par projet : préprod, puis prod)
+
+1. Supabase → ton projet → **Authentication → OAuth Server** : **activer** le serveur OAuth 2.1 (en bêta, gratuit).
+2. **Authorization Path** : `/oauth/consent`.
+3. Activer **Dynamic client registration**, pour que Claude, ChatGPT… s'inscrivent tout seuls. Une IA inscrite n'a accès à rien sans ton clic « Autoriser ».
+4. **Authentication → URL Configuration** : le **Site URL** doit être l'adresse de PowerBrain (préprod ou prod), puisque c'est là que s'affiche la page « Autoriser ».
+
+### 2. Ajouter le connecteur dans ton IA
+
+- **Claude** (claude.ai, application, téléphone) : **Paramètres → Connecteurs → Ajouter un connecteur personnalisé**. Nom : `PowerBrain`. Adresse : `https://<adresse-de-PowerBrain>/mcp` (prod : `https://powerbrain-gamma.vercel.app/mcp`).
+- **Autres IA compatibles MCP** (ChatGPT selon l'offre et les réglages, Cursor…) : ajoute un serveur MCP distant avec la même adresse.
+
+L'IA t'envoie sur PowerBrain. Connecte-toi si besoin, lis ce qu'elle pourra faire, puis clique sur **Autoriser**. Les 4 outils apparaissent ensuite dans ton IA. Pour couper l'accès, supprime le connecteur dans ton IA.
+
+> L'adresse doit être joignable depuis Internet : ça marche avec la préprod ou la prod déployées sur Vercel, pas avec `localhost`.
+
+# Serveur MCP local
 
 ## Sécurité : il utilise TON compte, pas une clé secrète
 
@@ -28,8 +55,9 @@ Les erreurs sont des messages clairs, que Claude te répète : « Titre déjà p
 
 Il faut **Node.js 22.18 ou plus** : le serveur est écrit en TypeScript et Node le lance directement, sans étape de compilation.
 
+Les dépendances sont celles du projet principal. À la racine du projet :
+
 ```bash
-cd mcp-server
 npm install
 ```
 
@@ -96,8 +124,10 @@ Vérifie avec `claude mcp list` : `powerbrain` doit être « Connected ». Dans 
 | Fichier | Rôle |
 |---|---|
 | `src/index.ts` | Le serveur MCP : lecture du `.env`, déclaration des 4 outils et de leurs descriptions, transport stdio |
-| `src/powerbrain.ts` | Connexion avec le compte de la personne et accès aux fiches (RLS) |
-| `src/regles.ts` | Règles pures (recherche, extrait, titres, tags, liens, refus des clés secrètes), testées dans `tests/mcp-regles.test.ts` |
+| `../lib/mcp/outils.ts` | Les 4 outils et leurs descriptions, **partagés** avec le connecteur en ligne |
+| `../lib/mcp/powerbrain.ts` | Connexion avec le compte de la personne (mot de passe, ou jeton OAuth) et accès aux fiches (RLS) |
+| `../lib/mcp/connecteur.ts` | Connecteur en ligne : vérification du jeton, fiche `.well-known`, transport HTTP |
+| `../lib/mcp/regles.ts` | Règles pures (recherche, extrait, titres, tags, liens, refus des clés secrètes), testées dans `tests/mcp-regles.test.ts` |
 | `.env.example` | Les noms des variables, sans valeur |
 
 Tests : `tests/mcp-regles.test.ts` (unitaires) et `e2e/mcp.spec.ts`. Ce dernier lance le vrai serveur avec le compte de Léa et vérifie notamment qu'**elle ne peut pas lire une fiche Produit**.

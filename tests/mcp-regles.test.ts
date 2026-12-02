@@ -8,7 +8,7 @@ import {
   ordreLien,
   referenceFiche,
   urlValide,
-} from "../mcp-server/src/regles";
+} from "@/lib/mcp/regles";
 
 describe("9. Serveur MCP : règles des outils", () => {
   it("rechercher_fiches : titre, contenu ou tags, sans majuscules ni accents", () => {

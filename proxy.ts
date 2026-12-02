@@ -15,8 +15,13 @@ import { cheminDeRetour } from "@/lib/extension";
 
 /** Pages accessibles sans être connecté. */
 const PAGES_PUBLIQUES = ["/connexion", "/inscription", "/auth/callback"];
+/** Connecteur MCP en ligne : il gère lui-même sa sécurité (jeton OAuth obligatoire), sans session ni redirection. */
+const ROUTES_MCP = ["/mcp", "/.well-known/oauth-protected-resource", "/api/oauth-protected-resource"];
 
 export async function proxy(request: NextRequest) {
+  const mcp = request.nextUrl.pathname;
+  if (ROUTES_MCP.some((p) => mcp === p || mcp.startsWith(p + "/"))) return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

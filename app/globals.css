@@ -968,3 +968,12 @@ a[href^="http"] { overflow-wrap: anywhere; }
     main.dash aside.right { flex-basis: 320px; }
   }
 }
+
+/* ===== Connecteur MCP : page « Autoriser l'accès » (/oauth/consent) ===== */
+@layer components {
+  .consentement-boutons > form { display: contents; }
+  @media (max-width: 767px) {
+    .consentement-boutons { flex-direction: column-reverse; align-items: stretch; }
+    .consentement-boutons .btn { width: 100%; }
+  }
+}

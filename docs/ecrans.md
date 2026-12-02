@@ -131,6 +131,8 @@ Titre 140 caractères ; contenu 100 000 ; 20 tags de 40 caractères au plus ; `u
 | `/auth/callback` | lien de confirmation reçu par e-mail, quand la confirmation d'e-mail est activée dans Supabase |
 | `/export/telecharger` | fabrique et télécharge le .zip de l'export (E10) ; `?equipe=id` le limite à une équipe |
 | `/fiches/nouvelle?depuis=extension` | E7 pré-rempli par l'extension Chrome « Envoyer à PowerBrain » (bonus, [brief.md](brief.md) § 11) : le contenu arrive par un message du navigateur, jamais dans l'adresse ; rien n'est enregistré sans le clic « Enregistrer la fiche » |
+| `/oauth/consent?authorization_id=…` | page « Autoriser <IA> ? » du connecteur MCP en ligne ([brief.md](brief.md) § 13) : ce que l'IA pourra faire, le compte, le site de retour ; boutons **Refuser** / **Autoriser** (sur mobile : l'un sous l'autre, toute la largeur) ; demande absente ou expirée → message clair |
+| `/mcp`, `/.well-known/oauth-protected-resource` | connecteur MCP en ligne (pas des écrans) : jeton OAuth obligatoire |
 | `/connexion?suivant=…` | après la connexion, retour à la page demandée (chemin interne à PowerBrain seulement) ; mis par le proxy quand une page privée est ouverte sans être connecté |
 
 ---
