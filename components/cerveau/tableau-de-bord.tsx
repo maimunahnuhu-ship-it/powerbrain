@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { DonneesCerveau } from "@/lib/cerveau";
 import { chiffresDashboard } from "@/lib/dashboard";
-import { SOURCE_INFO, couleurEquipe, couleurTag, halo, normaliser } from "@/lib/fiches-regles";
+import { zoneEquipe } from "@/lib/cerveau-regles";
+import { ZONES, SOURCE_INFO, couleurEquipe, couleurTag, halo, normaliser } from "@/lib/fiches-regles";
 import { BadgeSource, PastilleTag } from "@/components/fiches/pastilles";
 import { VisiteGuidee } from "@/components/visite-guidee";
 import { ToileCerveau, type CommandesCerveau, type EtatCerveau } from "./toile-cerveau";
@@ -240,6 +241,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
         etat={etat}
         onSelect={onSelect}
         cadre={cadre}
+        cadrageGrandEcran
         commandesRef={commandes}
         label="Cerveau 3D de l'organisation : chaque lobe a sa couleur, chaque point lumineux est une fiche, chaque filament un lien"
       />
@@ -357,7 +359,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
               )}
             </div>
             <div className="right">
-              <div className="ligne">
+              <div className="ligne ligne-actions">
                 <Link className="glass-pill" href="/export" style={{ textDecoration: "none" }}>
                   ⇩ Exporter
                 </Link>
@@ -366,7 +368,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
                 </Link>
               </div>
               {/* Filtres juste sous Exporter et Agrandir */}
-              <div className="ligne">
+              <div className="ligne ligne-filtres">
                 <CommandesFiltres partie="filtres" donnees={donnees} mode={mode} tag={tag} equipe={equipe} setTag={setTag} setEquipe={setEquipe} />
               </div>
             </div>
@@ -402,7 +404,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
                 <>
                 <button
                   type="button"
-                  className="glass-pill pastille-equipe"
+                  className="glass-pill pastille-equipe tous-departements"
                   aria-pressed={equipeEnValeur === null}
                   title="Voir tout le cerveau"
                   onClick={() => setEquipeEnValeur(null)}
@@ -423,6 +425,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
                     >
                       <span className="dot" style={{ background: couleurEquipe(e.id), boxShadow: halo(couleurEquipe(e.id)) }} aria-hidden="true" />
                       {e.nom}
+                      <span className="lobe-legende">{ZONES[zoneEquipe(e.id)]}</span>
                     </button>
                   );
                 })}
@@ -437,6 +440,7 @@ export function TableauDeBord({ donnees }: { donnees: DonneesCerveau }) {
                         aria-hidden="true"
                       />
                       {donnees.nomEquipe} · ta zone
+                      <span className="lobe-legende">{ZONES[zoneEquipe(donnees.idEquipe)]}</span>
                     </span>
                   )}
                   <span className="glass-pill">

@@ -708,16 +708,10 @@ a[href^="http"] { overflow-wrap: anywhere; }
   }
 }
 
-/* ===== Grand écran (1920 px et plus) : panneaux plus larges, cerveau plus grand, recherche complète (« Ctrl K » compris) ===== */
+/* 1520 à 1799 px : la mention « Ctrl K » coupait « Rechercher une fiche » ; on la cache comme sur PC portable.
+   (À partir de 1800 px : voir « Grand écran » à la fin du fichier.) */
 @layer components {
-  @media (min-width: 1920px) {
-    main.dash .dash-grid { max-width: 2400px; margin: 0 auto; gap: 28px; padding-left: 32px; padding-right: 32px; }
-    main.dash aside { flex-basis: 360px; }
-    main.dash aside.right { flex-basis: 380px; }
-    header.pb-header .header-search { width: 280px; max-width: 280px; }
-  }
-  /* 1520 à 1919 px : la mention « Ctrl K » coupait « Rechercher une fiche » ; on la cache comme sur PC portable */
-  @media (min-width: 1520px) and (max-width: 1919px) {
+  @media (min-width: 1520px) and (max-width: 1799px) {
     .pb-header .header-search .kbd { display: none; }
   }
 }
@@ -936,5 +930,41 @@ a[href^="http"] { overflow-wrap: anywhere; }
   /* Moins d'animations : la bulle et le halo apparaissent sans mouvement. */
   @media (prefers-reduced-motion: reduce) {
     .visite-trou, .visite-trou.cible, .visite-bulle { transition: none; animation: none; }
+  }
+}
+
+/* ===== Grand écran (1800 px et plus) : le Dashboard reprend prototype/dashboard.html =====
+   En dessous de 1800 px (PC portables), sur tablette et sur mobile, rien ne change. */
+@media (min-width: 1800px) { :root { --h-entete: 65px; } }
+/* 4. Légende : nom de l'équipe, puis le nom de son lobe (hors layer : le compilateur y place aussi la règle de base). */
+.lobe-legende { display: none; }
+@media (min-width: 1800px) {
+  .legend .lobe-legende { display: inline; color: var(--help); }
+  /* « Tous les départements » n'apparaît que lorsqu'une équipe est mise en valeur (pour revenir à toute l'organisation) :
+     la légende tient alors sur une ligne, comme dans le prototype. */
+  .legend .tous-departements[aria-pressed="true"] { display: none; }
+}
+@layer components {
+  @media (min-width: 1800px) {
+    /* 1. En-tête sur une seule ligne : logo, organisation, navigation, recherche ;
+          puis à droite Dicter, + Nouvelle fiche, ?, mode clair / sombre et avatar. */
+    .pb-header .saut-ligne { display: none; }
+    .pb-header .header-search { order: 4; width: 300px; max-width: 300px; }
+    .pb-header .header-search .kbd { display: inline; }
+    .pb-header .header-actions { order: 5; margin-left: auto; }
+    .pb-header .theme-toggle, .pb-header .bouton-aide { order: 6; margin-left: 0; }
+    .pb-header .avatar-wrap { order: 7; }
+
+    /* 3. Commandes du cerveau sur une ligne : « Actif… », couleurs, puis les filtres ; Exporter et Agrandir à droite. */
+    .dash .stage-top { flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dash .stage-top .left, .dash .stage-top .right, .dash .stage-top .right .ligne { display: contents; }
+    .dash .stage-top .left > * { order: 1; }
+    .dash .stage-top .ligne-filtres > * { order: 2; }
+    .dash .stage-top .ligne-actions > * { order: 3; }
+    .dash .stage-top .ligne-actions > :first-child { margin-left: auto; }
+
+    /* 5. Panneaux : les largeurs du prototype (300 px à gauche, 320 px à droite). */
+    main.dash aside { flex-basis: 300px; }
+    main.dash aside.right { flex-basis: 320px; }
   }
 }

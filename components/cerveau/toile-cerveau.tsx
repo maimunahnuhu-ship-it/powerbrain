@@ -35,6 +35,7 @@ export function ToileCerveau({
   onSelect,
   cadre,
   maxScale,
+  cadrageGrandEcran = false,
   commandesRef,
   label,
 }: {
@@ -44,6 +45,8 @@ export function ToileCerveau({
   /** Élément dont le cerveau suit la place, relu à chaque image (il peut changer avec la taille de l'écran). */
   cadre?: () => HTMLElement | null;
   maxScale?: number;
+  /** Dashboard : à partir de 1800 px, cerveau cadré comme dans prototype/dashboard.html (plus petit, avec de la marge). */
+  cadrageGrandEcran?: boolean;
   commandesRef?: React.RefObject<CommandesCerveau | null>;
   label: string;
 }) {
@@ -63,13 +66,14 @@ export function ToileCerveau({
       onSelect: (f: { id: number } | null) => onSelectRef.current(f ? f.id : null),
       stage: cadre,
       maxScale,
+      cadrageGrandEcran,
     }) as Moteur;
     if (commandesRef) commandesRef.current = { select: (id) => moteur.select(id), face: (id) => moteur.face(id) };
     return () => {
       moteur.destroy();
       if (commandesRef) commandesRef.current = null;
     };
-  }, [donnees, cadre, maxScale, commandesRef]);
+  }, [donnees, cadre, maxScale, cadrageGrandEcran, commandesRef]);
 
   return <canvas ref={canvas} role="img" aria-label={label} />;
 }

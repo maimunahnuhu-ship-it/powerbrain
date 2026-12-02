@@ -117,6 +117,8 @@ function css(nom) { return getComputedStyle(document.documentElement).getPropert
   export function creerCerveau(canvas, opts) {
     opts = opts || {};
     var D = opts.donnees, S0 = buildStatic();
+    /* opts.cadrageGrandEcran (Dashboard) : à partir de 1800 px, le cerveau reprend le cadrage du prototype. */
+    var grandEcran = opts.cadrageGrandEcran && window.matchMedia ? window.matchMedia('(min-width: 1800px)') : null;
     var admin = !!D.admin;
     var ownZone = admin ? -2 : zoneEquipe(D.idEquipe);
     var orgTeams = D.equipes;
@@ -298,8 +300,18 @@ function css(nom) { return getComputedStyle(document.documentElement).getPropert
       if (cadre) {
         var r = cadre.getBoundingClientRect(), c = canvas.getBoundingClientRect();
         /* Taille : surtout la largeur de la colonne (comme la maquette), la hauteur ne fait que l'empêcher de sortir de l'écran. */
-        S = Math.max(120, Math.min(r.width * (r.width < 600 ? 0.44 : 0.5), r.height * 0.7, opts.maxScale || 720));
-        cx = r.left - c.left + r.width / 2; cy = r.top - c.top + r.height / 2 - S * 0.16;
+        if (grandEcran && grandEcran.matches) {
+          /* Grand écran (1800 px et plus, Dashboard) : le cadrage de prototype/dashboard.html, plus petit, avec de la marge. */
+          S = Math.max(150, Math.min(r.width * 0.44, r.height * 0.62, 400));
+          cx = r.left - c.left + r.width / 2; cy = r.top - c.top + r.height / 2 + 6;
+          /* Centré en hauteur entre les commandes (en haut) et la légende (en bas) : la zone #center.
+             Le cerveau va de -0,6 × S (haut) à +0,92 × S (bas du tronc) : son milieu est à +0,16 × S. */
+          var milieu = cadre.querySelector && cadre.querySelector('#center');
+          if (milieu) { var m = milieu.getBoundingClientRect(); cy = m.top - c.top + m.height / 2 - S * 0.16; }
+        } else {
+          S = Math.max(120, Math.min(r.width * (r.width < 600 ? 0.44 : 0.5), r.height * 0.7, opts.maxScale || 720));
+          cx = r.left - c.left + r.width / 2; cy = r.top - c.top + r.height / 2 - S * 0.16;
+        }
       }
       var ca = Math.cos(rotY), sa = Math.sin(rotY), cb = Math.cos(rotX), sb = Math.sin(rotX);
       function proj(o) {
