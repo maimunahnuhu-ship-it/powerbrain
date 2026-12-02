@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { use, useActionState } from "react";
 import { seConnecter, type EtatFormulaire } from "@/app/actions/compte";
 import { Message } from "@/components/message";
+
+/** Lit « ?suivant= » dans l'adresse (sous <Suspense>, voir page.tsx), puis affiche le formulaire. */
+export function FormulaireConnexionAvecRetour({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = use(searchParams);
+  return <FormulaireConnexion suivant={typeof sp.suivant === "string" ? sp.suivant : ""} />;
+}
 
 export function FormulaireConnexion({ suivant = "" }: { suivant?: string }) {
   const [etat, action, enCours] = useActionState<EtatFormulaire, FormData>(seConnecter, {});
