@@ -22,6 +22,7 @@ Lis **docs/brief.md**, **docs/modele.md**, **docs/ecrans.md** et **docs/design-s
 - **Clés et secrets :** les clés ne vont **jamais** dans le code. Elles sont **uniquement dans `.env`**, qui n'est **jamais commité**. `.env.example` liste les noms des variables, sans valeur. Les clés d'API d'IA (priorité 2) restent côté serveur.
 - **Git :** **commits locaux uniquement**. Maimunah pousse elle-même. Jamais de `git push`, jamais de nouvelle branche sans qu'elle le demande.
 - **Boucle de travail :** une fonctionnalité à la fois. Décrire → coder → dire quoi tester → attendre le test de Maimunah → commit. Pas de commit avant son test.
+- **Avant de dire qu'un travail est fini :** `npm run build` doit passer, en plus de `npm test` et `npm run test:e2e`.
 - **Pas d'invention :** pas de fonctionnalité, de champ ou de chiffre qui ne soit pas dans le brief, le modèle ou les écrans. Si une idée en plus semble utile, la proposer et laisser décider.
 - **Sécurité :** la RLS sera posée à l'étape « Sécuriser ». Le rôle se lit en base (`profiles.role`), jamais dans le front ni dans le JWT. Cacher un bouton dans l'interface n'est pas une sécurité.
 - **Responsive :** chaque écran doit fonctionner sur **mobile (375 px), tablette (768 px) et ordinateur (1440 px)**. Vérifie les 3 tailles avant de me dire qu'un écran est fini (règles : `docs/design-system.md`, § 9).
@@ -40,3 +41,5 @@ Lis **docs/brief.md**, **docs/modele.md**, **docs/ecrans.md** et **docs/design-s
 | `components/ui/` | composants shadcn/ui |
 | `lib/supabase/` | clients Supabase |
 | `e2e/` | tests E2E Playwright (`npm run test:e2e`, préprod uniquement, comptes de test dans `.env`) |
+| `extension/` | extension Chrome « Envoyer à PowerBrain » (bonus, aucune clé) |
+| `mcp-server/` | serveur MCP local (bonus, compte de la personne, jamais la clé secrète) ; exclu du build Next.js |

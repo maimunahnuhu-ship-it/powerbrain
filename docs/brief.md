@@ -323,7 +323,7 @@ C'est réussi si…
 ## 8. Hors périmètre
 
 - Import automatique depuis TikTok ou Notion.
-- Connexion MCP en direct à une IA (on passe uniquement par l'export).
+- Connexion MCP **en ligne** à une IA (connecteur utilisable depuis claude.ai sans rien installer) : prévue en V2. Un serveur MCP **local** a été ajouté en bonus (§ 12).
 - Abonnements et paiement.
 - Suggestions de liens par l'IA.
 - Règles de suggestion configurables.
@@ -394,3 +394,24 @@ C'est réussi si…
 - le contenu **ne passe jamais dans l'adresse** de la page : il est déposé dans le formulaire par un message du navigateur ;
 - les règles habituelles de la fiche s'appliquent : titre obligatoire et unique dans l'équipe, limites de saisie (un texte trop long est coupé à 100 000 caractères) ;
 - hors périmètre : Firefox et Safari, la publication sur le Chrome Web Store, l'enregistrement direct sans passer par le formulaire.
+
+## 12. Bonus : serveur MCP local
+
+> Ajouté après le MVP, à la demande de Maimunah. Il sert la promesse du brief : **donner son savoir à son IA**, directement, sans passer par l'export. Installation : [mcp-server/README.md](../mcp-server/README.md).
+
+**B2. Claude lit et écrit dans mon cerveau**
+En tant que membre, je veux que Claude (Claude Desktop ou Claude Code) puisse chercher, lire, créer et relier mes fiches, pour travailler avec mon savoir pendant une conversation.
+C'est réussi si…
+- je branche le serveur MCP local de PowerBrain (dossier `mcp-server/`) dans Claude Desktop ou Claude Code ;
+- Claude dispose de 4 outils, décrits en français :
+  - `rechercher_fiches(texte, tag?)` : titre, équipe, tags et extrait des fiches trouvées ;
+  - `lire_fiche` (numéro ou titre) : la fiche complète et ses fiches reliées ;
+  - `creer_fiche(titre, contenu, tags?, url_source?)` : dans mon équipe (l'admin peut préciser l'équipe), source « collé », titre unique dans l'équipe ;
+  - `relier_fiches(fiche A, fiche B)` : même équipe, `fiche_1 < fiche_2`, pas de doublon ;
+- les erreurs sont des messages clairs (titre déjà pris, fiche introuvable, équipes différentes) ;
+- Claude ne voit et ne modifie **que ce que j'ai le droit de voir et de modifier**.
+
+**Règles :**
+- le serveur se connecte avec **mon compte PowerBrain** (e-mail + mot de passe) et la clé **publique**, **jamais avec la clé secrète** : la RLS s'applique comme dans l'application ;
+- mes identifiants sont dans `mcp-server/.env`, jamais commité ;
+- le serveur tourne sur mon ordinateur (transport stdio). **Le connecteur MCP en ligne reste en V2** : il demanderait une connexion OAuth et un serveur hébergé.

@@ -1,0 +1,23 @@
+{
+  "name": "powerbrain-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serveur MCP local de PowerBrain : Claude lit et écrit dans le cerveau, avec le compte de la personne (la RLS s'applique).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "verifier": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

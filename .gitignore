@@ -48,3 +48,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# serveur MCP local (mcp-server/.env est déjà ignoré par « .env* »)
+/mcp-server/node_modules/
