@@ -14,6 +14,7 @@ import {
   type Source,
 } from "@/lib/fiches-regles";
 import { BadgeSource, PastilleTag, PointEquipe } from "./pastilles";
+import { MESSAGE_PRET, MESSAGE_RECU, lireFicheExtension } from "@/lib/extension";
 
 /* ---- Dictée du navigateur (Web Speech API), types minimaux ---- */
 type ResultatDictee = { isFinal: boolean; 0: { transcript: string } };
@@ -42,6 +43,8 @@ type Props = {
   tagsConnus: string[];
   initial?: { titre: string; contenu: string; tags: string[]; urlSource: string; source: Source };
   autoDicter?: boolean;
+  /** Extension Chrome : le formulaire attend le contenu de la page envoyé par l'extension (rien n'est enregistré). */
+  depuisExtension?: boolean;
   annulerHref: string;
 };
 
@@ -165,6 +168,36 @@ export function FormulaireFiche(p: Props) {
   }, []);
   useEffect(() => () => reco.current?.stop(), []);
 
+  // Extension Chrome « Envoyer à PowerBrain » : le contenu arrive par un message du navigateur (jamais par l'URL).
+  // On n'accepte que les messages de cette même page (même fenêtre, même origine), et seulement la première fiche.
+  // Rien n'est enregistré : la personne vérifie, puis clique sur « Enregistrer la fiche ».
+  const [msgExtension, setMsgExtension] = useState<{ type: "info" | "error"; texte: string } | null>(
+    p.depuisExtension ? { type: "info", texte: "En attente du contenu envoyé par l'extension « Envoyer à PowerBrain »…" } : null,
+  );
+  useEffect(() => {
+    if (!p.depuisExtension) return;
+    let recu = false;
+    const ecouter = (e: MessageEvent) => {
+      if (recu || e.source !== window || e.origin !== window.location.origin) return;
+      const fiche = lireFicheExtension(e.data);
+      if (!fiche) return;
+      recu = true;
+      setTitre(fiche.titre);
+      setContenu(fiche.contenu);
+      setUrl(fiche.urlSource);
+      setMode("coller"); // texte venu d'une page web : source « collé », ou « vidéo » si l'url_source est YouTube
+      setMsgExtension(
+        fiche.avertissement
+          ? { type: "error", texte: fiche.avertissement }
+          : { type: "info", texte: "Fiche pré-remplie par l'extension : vérifie-la, puis clique sur « Enregistrer la fiche »." },
+      );
+      window.postMessage({ type: MESSAGE_RECU }, window.location.origin);
+    };
+    window.addEventListener("message", ecouter);
+    window.postMessage({ type: MESSAGE_PRET }, window.location.origin);
+    return () => window.removeEventListener("message", ecouter);
+  }, [p.depuisExtension]);
+
   const erreurTitre = etat.champs?.titre;
 
   return (
@@ -183,6 +216,7 @@ export function FormulaireFiche(p: Props) {
       noValidate
     >
       {etat.erreur && <Message type="error">{etat.erreur}</Message>}
+      {msgExtension && <Message type={msgExtension.type}>{msgExtension.texte}</Message>}
 
       {/* Titre */}
       <div className={`field${erreurTitre ? " has-error" : ""}`}>

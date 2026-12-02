@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { lireProfil } from "@/lib/auth";
+import { cheminDeRetour } from "@/lib/extension";
 
 /** Réponse renvoyée à un formulaire : un message d'erreur, d'info ou de succès, et les erreurs par champ. */
 export type EtatFormulaire = {
@@ -42,7 +43,9 @@ export async function seConnecter(_: EtatFormulaire, form: FormData): Promise<Et
   }
 
   const profil = await lireProfil();
-  redirect(profil?.idOrganisation ? "/dashboard" : "/bienvenue");
+  if (!profil?.idOrganisation) redirect("/bienvenue");
+  // Retour à la page demandée avant la connexion (chemin interne seulement), sinon le Dashboard.
+  redirect(cheminDeRetour(form.get("suivant")) ?? "/dashboard");
 }
 
 /* ------------------------------------------------------------------ */

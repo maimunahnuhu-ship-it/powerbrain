@@ -130,6 +130,8 @@ Titre 140 caractères ; contenu 100 000 ; 20 tags de 40 caractères au plus ; `u
 | `/` | renvoie vers `/dashboard` (ou vers `/connexion` si personne n'est connecté) |
 | `/auth/callback` | lien de confirmation reçu par e-mail, quand la confirmation d'e-mail est activée dans Supabase |
 | `/export/telecharger` | fabrique et télécharge le .zip de l'export (E10) ; `?equipe=id` le limite à une équipe |
+| `/fiches/nouvelle?depuis=extension` | E7 pré-rempli par l'extension Chrome « Envoyer à PowerBrain » (bonus, [brief.md](brief.md) § 11) : le contenu arrive par un message du navigateur, jamais dans l'adresse ; rien n'est enregistré sans le clic « Enregistrer la fiche » |
+| `/connexion?suivant=…` | après la connexion, retour à la page demandée (chemin interne à PowerBrain seulement) ; mis par le proxy quand une page privée est ouverte sans être connecté |
 
 ---
 

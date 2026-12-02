@@ -1,11 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { cheminDeRetour } from "@/lib/extension";
 
 /**
  * Proxy (anciennement « middleware ») : passe avant chaque page.
  * 1. Rafraîchit la session Supabase (cookies) pour qu'elle n'expire pas en cours de visite.
  * 2. Contrôle rapide : sans connexion, toute page privée renvoie vers /connexion ;
  *    une personne connectée qui ouvre /connexion ou /inscription va vers /dashboard.
+ *    La page demandée est gardée dans « ?suivant= » (chemin interne seulement) : après la connexion, on y revient
+ *    (par exemple le formulaire « Nouvelle fiche » pré-rempli par l'extension Chrome).
  * Ce n'est qu'un premier filtre : chaque page et chaque action revérifient la personne côté serveur
  * (lib/auth.ts), et la base protège les données avec la RLS (migrations 0007 et 0008, docs/securite.md).
  */
@@ -45,19 +48,27 @@ export async function proxy(request: NextRequest) {
   const publique = PAGES_PUBLIQUES.some((p) => chemin === p || chemin.startsWith(p + "/"));
 
   if (!connecte && !publique) {
-    return redirection(request, "/connexion", response);
+    const suivant = cheminDeRetour(chemin + request.nextUrl.search);
+    const garder = suivant && chemin !== "/" && chemin !== "/dashboard";
+    return redirection(request, "/connexion", response, garder ? suivant : null);
   }
   if (connecte && (chemin === "/connexion" || chemin === "/inscription")) {
+    const suivant = cheminDeRetour(request.nextUrl.searchParams.get("suivant"));
+    if (suivant) {
+      const [vers, recherche = ""] = suivant.split("?");
+      return redirection(request, vers, response, null, recherche);
+    }
     return redirection(request, "/dashboard", response);
   }
   return response;
 }
 
 /** Redirige en gardant les cookies de session qui viennent d'être rafraîchis. */
-function redirection(request: NextRequest, vers: string, response: NextResponse) {
+function redirection(request: NextRequest, vers: string, response: NextResponse, suivant: string | null = null, recherche = "") {
   const url = request.nextUrl.clone();
   url.pathname = vers;
-  url.search = "";
+  url.search = recherche ? `?${recherche}` : "";
+  if (suivant) url.searchParams.set("suivant", suivant);
   const redirect = NextResponse.redirect(url);
   response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
   return redirect;

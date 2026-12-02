@@ -30,6 +30,7 @@ Des indépendants, des entrepreneurs et des équipes qui accumulent du savoir da
 - **Administration** : équipes (créer, renommer, supprimer) et membres (ajouter par e-mail, changer d'équipe ou de rôle, retirer).
 - **Mon profil**, **visite guidée** à la première connexion, **mode clair / sombre**, interface **responsive** (mobile, tablette, ordinateur), en français.
 - **Sécurité** : chaque organisation, équipe et rôle est isolé **par la base** (RLS de Supabase), pas seulement par l'interface.
+- **Bonus : extension Chrome « Envoyer à PowerBrain »** : envoie une page, une vidéo YouTube (avec sa transcription) ou un texte sélectionné vers « Nouvelle fiche », pré-remplie, à vérifier avant d'enregistrer. Sans aucune clé. Voir [extension/README.md](extension/README.md).
 
 ## Stack
 
@@ -91,4 +92,5 @@ Le prototype cliquable (référence visuelle) est dans [prototype/](prototype/) 
 | `tests/` | tests unitaires (Vitest) |
 | `e2e/` | tests E2E (Playwright) |
 | `docs/` | documentation du projet |
+| `extension/` | extension Chrome « Envoyer à PowerBrain » (bonus) |
 | `prototype/` | prototype HTML cliquable |

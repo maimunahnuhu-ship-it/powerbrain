@@ -227,9 +227,9 @@ Les actions d'admin ne revérifient pas le rôle en TypeScript avant d'appeler l
 
 ## 9. Tests automatisés
 
-Deux commandes, lancées le 1er décembre 2026 : **tout est OK**.
+Deux commandes, lancées le 1er décembre 2026, puis le 2 décembre 2026 avec les tests de l'extension : **tout est OK**.
 
-### Tests E2E (Playwright) — `npm run test:e2e` : 13 / 13 OK
+### Tests E2E (Playwright) — `npm run test:e2e` : 16 / 16 OK
 
 Ils tournent **uniquement sur la préprod** : `playwright.config.ts` s'arrête si le `.env` pointe sur un autre projet Supabase. Ils utilisent les 3 comptes de démonstration ([comptes-test.md](comptes-test.md)), dont le mot de passe est lu dans le `.env` (`E2E_PASSWORD`, jamais commité, jamais dans Vercel). Tout ce qu'ils créent est supprimé à la fin.
 
@@ -237,9 +237,10 @@ Ils tournent **uniquement sur la préprod** : `playwright.config.ts` s'arrête s
 |---|---|---|
 | `e2e/securite.spec.ts` | 9 | Les attaques A2 à A10 du § 6, faites directement contre l'API avec la clé publique et le jeton d'un compte connecté : chaque attaque est refusée, et une relecture avec un compte autorisé prouve que rien n'a été lu ni modifié. |
 | `e2e/export.spec.ts` | 2 | Le .zip téléchargé contient **exactement** les fiches autorisées : toutes celles de l'organisation pour l'admin ; **seulement Marketing pour Léa**, même si elle demande l'export d'une autre équipe (`?equipe=` de l'équipe de Tom → aucune fiche). Le test lit le .zip avec son propre lecteur, indépendant du code de l'export. |
+| `e2e/extension.spec.ts` | 3 | Extension Chrome (bonus, § 11) : le formulaire `?depuis=extension` se remplit par un message du navigateur, n'accepte qu'un envoi, **n'enregistre rien sans le clic** ; sans connexion, retour au formulaire après la connexion ; `?suivant=//autre-site` ne sort jamais de PowerBrain. |
 | `e2e/parcours.spec.ts` | 2 | Deux parcours complets dans le navigateur : Léa se connecte, crée une fiche, la relie via une suggestion et la retrouve dans la liste ; l'admin voit le Dashboard et le cerveau, crée une équipe puis la supprime. |
 
-### Tests unitaires (Vitest) — `npm test` : 26 / 26 OK
+### Tests unitaires (Vitest) — `npm test` : 32 / 32 OK
 
 Sans base de données ni navigateur, sur les fonctions de règles métier (dossier `tests/`) :
 
@@ -248,6 +249,7 @@ Sans base de données ni navigateur, sur les fonctions de règles métier (dossi
 | `tests/fiches-regles.test.ts` | Suggestions de liens (même tag ; titre cité en mots entiers sans tenir compte des majuscules, « Art » ne correspond pas à « partir » ; même `url_source` non vide ; jamais la fiche elle-même, une fiche déjà reliée ou une autre équipe) ; ordre `fiche_1 < fiche_2` ; titre d'une copie (« (copie) », « (copie 2) »…). |
 | `tests/cerveau.test.ts` | Zone d'une équipe = id modulo 8 ; couleur d'un tag stable ; position d'une fiche stable et dans le lobe de son équipe. |
 | `tests/dashboard.test.ts` | Santé du cerveau, fiches isolées, série de jours, mots, filtres tag et équipe. |
+| `tests/extension.test.ts` | Extension Chrome : chemin de retour après la connexion (seulement interne) ; lecture de la fiche envoyée (champs attendus, `url_source` en http(s), limites de saisie). |
 | `tests/export-droits.test.ts` | Noms de fichiers sûrs sous Windows, noms uniques, liens `[[Équipe/Titre]]` ; **droits côté application** (`lib/droits.ts` : qui peut modifier, supprimer, dupliquer), qui décident des boutons affichés (§ 7.2). |
 
 ## 10. Prod
@@ -262,3 +264,16 @@ Sans base de données ni navigateur, sur les fonctions de règles métier (dossi
 | Clés | l'application n'utilise que deux variables : l'URL et la clé **publique** de Supabase (variables d'environnement de Vercel). Aucune clé secrète. `E2E_PASSWORD` sert seulement aux tests E2E, en local, et ne va jamais dans Vercel. |
 
 Les tests manuels (§ 5) et automatisés (§ 9) ont été faits sur la préprod, qui a exactement le même schéma (migrations 0001 à 0008).
+
+## 11. Extension Chrome « Envoyer à PowerBrain » (bonus)
+
+**L'extension ne contient aucune clé, et c'est voulu.** Une extension est un simple dossier de fichiers JavaScript : toute personne qui l'installe peut lire son code. Une clé placée dedans serait donc publique. Une clé **secrète** (`sb_secret_…`, `service_role`) ouvrirait toute la base sans RLS. Même la clé **publique** ne servirait à rien sans la session de la personne, et il faudrait alors gérer une connexion dans l'extension.
+
+| Question | Réponse |
+|---|---|
+| L'extension écrit-elle dans la base ? | **Non.** Elle ne contacte ni Supabase ni aucun serveur. Elle lit la page, ouvre `/fiches/nouvelle?depuis=extension` et dépose le contenu dans le formulaire. |
+| Qui enregistre la fiche ? | **PowerBrain**, quand la personne clique sur « Enregistrer la fiche » : l'action `creerFiche` habituelle, avec **sa** session. Les droits sont revérifiés côté serveur, et la RLS de `fiches` s'applique (équipe visible, auteur = soi). |
+| Le contenu passe-t-il dans l'adresse ? | **Non.** L'adresse ne contient que `depuis=extension`. Le texte reste dans la mémoire de session de l'extension (`chrome.storage.session`, effacée à la fermeture de Chrome), puis il est envoyé à la page par `window.postMessage` et effacé dès que la page l'a reçu. Il n'apparaît donc ni dans l'historique, ni dans les journaux du serveur, ni dans un lien partagé. |
+| Un autre site peut-il remplir le formulaire ? | La page n'accepte que les messages **de sa propre fenêtre et de sa propre origine** (`event.source === window`, `event.origin`), une seule fois. Elle ne garde que titre, contenu et url_source, en texte, coupés aux limites de saisie, et seulement une url_source en `http(s)` (`lib/extension.ts`, testé). **Rien n'est enregistré sans clic** : au pire, un formulaire pré-rempli que la personne voit et peut annuler. |
+| L'extension peut-elle lire toutes mes pages ? | **Non.** Droit `activeTab` : seulement l'onglet où la personne clique sur le logo ou sur « Envoyer à PowerBrain », au moment du clic. Elle n'écrit que sur PowerBrain : la prod et `localhost` sont déclarées dans le manifeste ; toute autre adresse demande l'accord de la personne (droit facultatif). |
+| Retour après la connexion (`?suivant=`) | `proxy.ts` garde la page demandée dans `?suivant=`, et la connexion y revient. Seul un **chemin interne** est accepté (`cheminDeRetour`, testé) : pas d'adresse d'un autre site, pas de `//site`, ni de `/\site`. Cela évite qu'un lien piégé renvoie vers un autre site après la connexion (« redirection ouverte »). |

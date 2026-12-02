@@ -6,7 +6,10 @@ import { FormulaireFiche } from "@/components/fiches/formulaire-fiche";
 
 export const metadata: Metadata = { title: "Nouvelle fiche" };
 
-/** E7 Nouvelle fiche (docs/ecrans.md). « ?dicter=1 » (bouton Dicter de l'en-tête) lance la dictée. */
+/**
+ * E7 Nouvelle fiche (docs/ecrans.md). « ?dicter=1 » (bouton Dicter de l'en-tête) lance la dictée.
+ * « ?depuis=extension » : le formulaire attend le contenu envoyé par l'extension Chrome (extension/README.md).
+ */
 export default async function PageNouvelleFiche({ searchParams }: PageProps<"/fiches/nouvelle">) {
   const profil = await exigerMembre();
   const sp = await searchParams;
@@ -40,6 +43,7 @@ export default async function PageNouvelleFiche({ searchParams }: PageProps<"/fi
           idEquipe={profil.idEquipe ?? equipes[0]?.id ?? 0}
           tagsConnus={tagsConnus}
           autoDicter={sp.dicter === "1"}
+          depuisExtension={sp.depuis === "extension"}
           annulerHref="/fiches"
         />
       )}

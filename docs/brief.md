@@ -373,3 +373,24 @@ C'est réussi si…
 - **Limites de saisie** : titre 140 caractères ; contenu 100 000 ; 20 tags de 40 caractères au plus ; `url_source` 2 000 ; nom d'équipe 60 ; nom d'organisation 80 ; prénom et nom 60 ; mot de passe 8 caractères au minimum.
 - **Navigation** : Dashboard · Fiches · Exporter, plus Équipes · Membres pour l'admin ; Mon profil et Se déconnecter dans le menu de l'avatar. Exporter est aussi en accès rapide sur le Dashboard.
 - **Identité** : le logo est un cerveau (un hémisphère à plis, un hémisphère en circuits). Le nom « POWERBRAIN » est en Orbitron, avec « BRAIN » en cyan lumineux, et le sous-titre « SYSTÈME NEURONAL DE SAVOIR ».
+
+## 11. Bonus : extension Chrome « Envoyer à PowerBrain »
+
+> Ajoutée après le MVP, à la demande de Maimunah. Elle sert la promesse du brief : **capturer une idée en quelques secondes**, depuis n'importe quelle page. Installation et fonctionnement : [extension/README.md](../extension/README.md).
+
+**B1. Envoyer une page à PowerBrain**
+En tant que membre, je veux envoyer la page que je lis vers une nouvelle fiche, pour garder ce que j'apprends sans tout recopier.
+C'est réussi si…
+- un clic sur le logo de l'extension reprend le **titre**, l'**adresse** (`url_source`) et le **texte sélectionné**, ou sinon le **contenu principal** de la page, nettoyé (sans menus, en-têtes, pieds de page, publicités ni formulaires) ;
+- un **clic droit sur un texte sélectionné** propose « Envoyer à PowerBrain » ;
+- sur **YouTube** : le titre de la vidéo, son adresse, sa description et sa **transcription** si elle est disponible sur la page (lue dans mon navigateur). La source est « vidéo ». S'il n'y a pas de transcription, un message le dit et la fiche est préparée sans elle ;
+- sur **Notion** (et tout autre site) : le titre de la page et le texte de son contenu ;
+- PowerBrain s'ouvre sur **« Nouvelle fiche » pré-remplie** (mode « Coller » : source « collé », ou « vidéo » pour un lien YouTube). Je vérifie, je complète (tags…), et **rien n'est enregistré tant que je ne clique pas sur « Enregistrer la fiche »** ;
+- si je ne suis pas connecté·e, je passe par la connexion, puis je reviens sur le formulaire pré-rempli ;
+- l'adresse de PowerBrain (prod ou localhost) se règle dans les options de l'extension.
+
+**Règles :**
+- l'extension **ne parle jamais à la base** et ne contient **aucune clé** : c'est PowerBrain, avec ma session, qui enregistre la fiche, et la RLS s'applique comme d'habitude ;
+- le contenu **ne passe jamais dans l'adresse** de la page : il est déposé dans le formulaire par un message du navigateur ;
+- les règles habituelles de la fiche s'appliquent : titre obligatoire et unique dans l'équipe, limites de saisie (un texte trop long est coupé à 100 000 caractères) ;
+- hors périmètre : Firefox et Safari, la publication sur le Chrome Web Store, l'enregistrement direct sans passer par le formulaire.

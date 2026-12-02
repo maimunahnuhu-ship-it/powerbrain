@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { seConnecter, type EtatFormulaire } from "@/app/actions/compte";
 import { Message } from "@/components/message";
 
-export function FormulaireConnexion() {
+export function FormulaireConnexion({ suivant = "" }: { suivant?: string }) {
   const [etat, action, enCours] = useActionState<EtatFormulaire, FormData>(seConnecter, {});
 
   return (
@@ -14,6 +14,7 @@ export function FormulaireConnexion() {
         Se connecter
       </h1>
       {etat.erreur && <Message type="error">{etat.erreur}</Message>}
+      {suivant && <input type="hidden" name="suivant" value={suivant} />}
       <div className="field">
         <label htmlFor="email">E-mail</label>
         <input
