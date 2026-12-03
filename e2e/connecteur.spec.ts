@@ -85,6 +85,25 @@ test("Connecteur : avec le jeton de Léa, les 4 outils, et RIEN de l'équipe Pro
   expect(new Set(equipes)).toEqual(new Set(["Marketing"]));
 });
 
+test("Se déconnecter de PowerBrain ne coupe pas la session de l'IA (connecteur)", async ({ page }) => {
+  // La session « de l'IA » : obtenue à part, comme celle que Supabase donne au connecteur après « Autoriser ».
+  const ia = await clientConnecte(COMPTES.lea);
+  // Léa se connecte puis se déconnecte dans le navigateur.
+  await page.addInitScript(() => localStorage.setItem("pb-visite-vue", "1"));
+  await page.goto("/connexion");
+  await page.getByLabel("E-mail").fill(COMPTES.lea);
+  await page.getByLabel("Mot de passe").fill(process.env.E2E_PASSWORD!);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.waitForURL("**/dashboard");
+  await page.getByRole("button", { name: /^Menu de / }).click();
+  await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
+  await page.waitForURL("**/connexion");
+  // La session de l'IA peut toujours se renouveler (elle serait révoquée avec une déconnexion « globale »).
+  const { data, error } = await ia.auth.refreshSession();
+  expect(error).toBeNull();
+  expect(data.session?.access_token).toBeTruthy();
+});
+
 test("Page « Autoriser l'accès » : connexion d'abord, puis retour ; demande invalide → message clair", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("pb-visite-vue", "1"));
   await page.goto("/oauth/consent?authorization_id=demande-inventee");

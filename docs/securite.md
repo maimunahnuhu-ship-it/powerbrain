@@ -229,7 +229,7 @@ Les actions d'admin ne revérifient pas le rôle en TypeScript avant d'appeler l
 
 Deux commandes, lancées le 1er décembre 2026, puis le 2 décembre 2026 avec les tests de l'extension : **tout est OK**.
 
-### Tests E2E (Playwright) — `npm run test:e2e` : 24 / 24 OK
+### Tests E2E (Playwright) — `npm run test:e2e` : 25 / 25 OK
 
 Ils tournent **uniquement sur la préprod** : `playwright.config.ts` s'arrête si le `.env` pointe sur un autre projet Supabase. Ils utilisent les 3 comptes de démonstration ([comptes-test.md](comptes-test.md)), dont le mot de passe est lu dans le `.env` (`E2E_PASSWORD`, jamais commité, jamais dans Vercel). Tout ce qu'ils créent est supprimé à la fin.
 
@@ -237,7 +237,7 @@ Ils tournent **uniquement sur la préprod** : `playwright.config.ts` s'arrête s
 |---|---|---|
 | `e2e/securite.spec.ts` | 9 | Les attaques A2 à A10 du § 6, faites directement contre l'API avec la clé publique et le jeton d'un compte connecté : chaque attaque est refusée, et une relecture avec un compte autorisé prouve que rien n'a été lu ni modifié. |
 | `e2e/export.spec.ts` | 2 | Le .zip téléchargé contient **exactement** les fiches autorisées : toutes celles de l'organisation pour l'admin ; **seulement Marketing pour Léa**, même si elle demande l'export d'une autre équipe (`?equipe=` de l'équipe de Tom → aucune fiche). Le test lit le .zip avec son propre lecteur, indépendant du code de l'export. |
-| `e2e/connecteur.spec.ts` | 4 | Connecteur MCP en ligne (bonus, § 13) : `.well-known`, refus sans jeton ou avec un faux jeton, jeton de Léa → rien de Produit, page « Autoriser l'accès ». |
+| `e2e/connecteur.spec.ts` | 5 | Connecteur MCP en ligne (bonus, § 13) : `.well-known`, refus sans jeton ou avec un faux jeton, jeton de Léa → rien de Produit, page « Autoriser l'accès ». |
 | `e2e/mcp.spec.ts` | 4 | Serveur MCP local (bonus, § 12) : lancé avec le compte de Léa, il ne laisse **rien** lire de l'équipe Produit (numéro, titre, recherche, lien) ; création dans Marketing, titre déjà pris refusé, liens sans doublon. |
 | `e2e/extension.spec.ts` | 3 | Extension Chrome (bonus, § 11) : le formulaire `?depuis=extension` se remplit par un message du navigateur, n'accepte qu'un envoi, **n'enregistre rien sans le clic** ; sans connexion, retour au formulaire après la connexion ; `?suivant=//autre-site` ne sort jamais de PowerBrain. |
 | `e2e/parcours.spec.ts` | 2 | Deux parcours complets dans le navigateur : Léa se connecte, crée une fiche, la relie via une suggestion et la retrouve dans la liste ; l'admin voit le Dashboard et le cerveau, crée une équipe puis la supprime. |
@@ -308,6 +308,7 @@ Les tests manuels (§ 5) et automatisés (§ 9) ont été faits sur la préprod,
 | L'IA a-t-elle le mot de passe ? | **Non.** Elle reçoit un **jeton Supabase au nom de la personne** (avec expiration et renouvellement gérés par Supabase). |
 | Comment `/mcp` vérifie-t-il ? | Chaque requête doit avoir `Authorization: Bearer <jeton>`. Le jeton est **vérifié par Supabase** (signature, expiration) avant tout accès. Sinon : **401** avec l'adresse de la fiche `.well-known`. Ensuite, les données sont lues **avec ce jeton** : la RLS s'applique (membre : son équipe ; admin : son organisation). |
 | Une clé secrète ? | **Aucune.** `/mcp` utilise la clé publique + le jeton de la personne. |
+| Se déconnecter de PowerBrain coupe-t-il l'IA ? | **Non.** « Se déconnecter » ne ferme que la session du navigateur (`signOut({ scope: "local" })`). Par défaut, Supabase ferme **toutes** les sessions de la personne, y compris celle de l'IA, qui était alors déconnectée au bout d'une heure au plus. Testé dans `e2e/connecteur.spec.ts`. |
 | Le rôle vient-il du jeton ? | Non. Le jeton ne sert qu'à savoir **qui** appelle ; le rôle et l'équipe sont lus dans `profiles` (règle du projet). |
 | Que peut faire l'IA ? | Les 4 outils seulement : chercher, lire, créer, relier. Pas de modification ni de suppression de fiche, pas de gestion des équipes ou des membres. Les mêmes contrôles que l'application (titre unique, même équipe, droits admin) et, au-dessus, la RLS. |
 | Inscription automatique des IA ? | Activée dans Supabase (« dynamic client registration ») pour que Claude, ChatGPT… s'inscrivent seuls. Une IA inscrite **n'a rien** tant que la personne n'a pas cliqué sur « Autoriser ». Supabase vérifie l'adresse de retour enregistrée. |

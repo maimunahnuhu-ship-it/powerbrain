@@ -109,7 +109,9 @@ export async function sInscrire(_: EtatFormulaire, form: FormData): Promise<Etat
 /* ------------------------------------------------------------------ */
 export async function seDeconnecter() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // « local » : on ferme seulement CETTE session (ce navigateur). Par défaut, Supabase ferme TOUTES les sessions
+  // de la personne, y compris celle donnée à son IA par le connecteur MCP, qui se retrouvait déconnectée.
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/connexion");
 }
 
