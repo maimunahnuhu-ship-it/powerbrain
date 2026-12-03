@@ -2,7 +2,7 @@
 
 Ton IA peut **lire et écrire dans ton cerveau PowerBrain** : chercher des fiches, en lire une, en créer une, relier deux fiches.
 
-Deux façons de brancher PowerBrain dans une IA, avec **les mêmes 4 outils** :
+Deux façons de brancher PowerBrain dans une IA, avec **les mêmes 7 outils** :
 
 | | Connecteur en ligne (recommandé) | Serveur MCP local |
 |---|---|---|
@@ -25,7 +25,7 @@ Deux façons de brancher PowerBrain dans une IA, avec **les mêmes 4 outils** :
 - **Claude** (claude.ai, application, téléphone) : **Paramètres → Connecteurs → Ajouter un connecteur personnalisé**. Nom : `PowerBrain`. Adresse : `https://<adresse-de-PowerBrain>/mcp` (prod : `https://powerbrain-gamma.vercel.app/mcp`).
 - **Autres IA compatibles MCP** (ChatGPT selon l'offre et les réglages, Cursor…) : ajoute un serveur MCP distant avec la même adresse.
 
-L'IA t'envoie sur PowerBrain. Connecte-toi si besoin, lis ce qu'elle pourra faire, puis clique sur **Autoriser**. Les 4 outils apparaissent ensuite dans ton IA. Pour couper l'accès, supprime le connecteur dans ton IA.
+L'IA t'envoie sur PowerBrain. Connecte-toi si besoin, lis ce qu'elle pourra faire, puis clique sur **Autoriser**. Les outils PowerBrain apparaissent ensuite dans ton IA. Pour couper l'accès, supprime le connecteur dans ton IA.
 
 > L'adresse doit être joignable depuis Internet : ça marche avec la préprod ou la prod déployées sur Vercel, pas avec `localhost`.
 
@@ -40,7 +40,7 @@ L'IA t'envoie sur PowerBrain. Connecte-toi si besoin, lis ce qu'elle pourra fair
 
 Détails dans [docs/securite.md](../docs/securite.md) (§ 12).
 
-## Les 4 outils
+## Les 7 outils
 
 | Outil | Ce qu'il fait |
 |---|---|
@@ -48,8 +48,11 @@ Détails dans [docs/securite.md](../docs/securite.md) (§ 12).
 | `lire_fiche(fiche)` | La fiche complète (par numéro ou titre exact) et ses fiches reliées. |
 | `creer_fiche(titre, contenu, tags?, url_source?, equipe?)` | Crée une fiche dans **ton** équipe, avec la source « collé ». Seul un admin peut préciser une autre équipe. Mêmes règles que l'application : titre obligatoire et **unique dans l'équipe**, limites de saisie, `url_source` en http(s). |
 | `relier_fiches(fiche_a, fiche_b)` | Relie deux fiches de la **même équipe** (`fiche_1 < fiche_2`), sans doublon. |
+| `modifier_fiche(fiche, titre?, contenu?, tags?, url_source?)` | Modifie une fiche : seuls les champs donnés changent (les tags donnés remplacent les anciens). Membres de l'équipe de la fiche et admin. L'équipe et l'auteur ne changent jamais. |
+| `supprimer_fiche(fiche, confirmer_titre)` | Supprime **définitivement** une fiche et ses liens. L'auteur ou l'admin seulement. Garde-fou : Claude doit te demander confirmation et recopier le titre exact. |
+| `creer_equipe(nom)` | Crée une équipe dans ton organisation. **Admin seulement**. Nom unique dans l'organisation, 60 caractères au plus. |
 
-Les erreurs sont des messages clairs, que Claude te répète : « Titre déjà pris… », « Fiche introuvable… », « Équipes différentes… », « Seul un admin… », « … sont déjà reliées ».
+Les erreurs sont des messages clairs, que Claude te répète : « Titre déjà pris… », « Fiche introuvable… », « Équipes différentes… », « Seul un admin… », « … sont déjà reliées », « Réservé aux admins… », « Suppression non confirmée… ».
 
 ## Installer
 
@@ -92,7 +95,7 @@ Vérifier le code TypeScript : `npm run verifier` (dans `mcp-server/`).
 }
 ```
 
-3. **Quitte complètement** Claude Desktop, puis relance-le. Les 4 outils PowerBrain apparaissent dans le menu des outils de la conversation.
+3. **Quitte complètement** Claude Desktop, puis relance-le. Les outils PowerBrain apparaissent dans le menu des outils de la conversation.
 
 Les identifiants sont lus dans `mcp-server/.env`. Tu peux aussi les mettre dans un bloc `"env": { … }` de la configuration, mais le `.env` évite de les recopier.
 
@@ -123,8 +126,8 @@ Vérifie avec `claude mcp list` : `powerbrain` doit être « Connected ». Dans 
 
 | Fichier | Rôle |
 |---|---|
-| `src/index.ts` | Le serveur MCP : lecture du `.env`, déclaration des 4 outils et de leurs descriptions, transport stdio |
-| `../lib/mcp/outils.ts` | Les 4 outils et leurs descriptions, **partagés** avec le connecteur en ligne |
+| `src/index.ts` | Le serveur MCP : lecture du `.env`, connexion avec le compte de la personne, transport stdio |
+| `../lib/mcp/outils.ts` | Les 7 outils et leurs descriptions, **partagés** avec le connecteur en ligne |
 | `../lib/mcp/powerbrain.ts` | Connexion avec le compte de la personne (mot de passe, ou jeton OAuth) et accès aux fiches (RLS) |
 | `../lib/mcp/connecteur.ts` | Connecteur en ligne : vérification du jeton, fiche `.well-known`, transport HTTP |
 | `../lib/mcp/regles.ts` | Règles pures (recherche, extrait, titres, tags, liens, refus des clés secrètes), testées dans `tests/mcp-regles.test.ts` |

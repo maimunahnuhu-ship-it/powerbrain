@@ -403,11 +403,14 @@ C'est réussi si…
 En tant que membre, je veux que Claude (Claude Desktop ou Claude Code) puisse chercher, lire, créer et relier mes fiches, pour travailler avec mon savoir pendant une conversation.
 C'est réussi si…
 - je branche le serveur MCP local de PowerBrain (dossier `mcp-server/`) dans Claude Desktop ou Claude Code ;
-- Claude dispose de 4 outils, décrits en français :
+- Claude dispose de 7 outils, décrits en français :
   - `rechercher_fiches(texte, tag?)` : titre, équipe, tags et extrait des fiches trouvées ;
   - `lire_fiche` (numéro ou titre) : la fiche complète et ses fiches reliées ;
   - `creer_fiche(titre, contenu, tags?, url_source?)` : dans mon équipe (l'admin peut préciser l'équipe), source « collé », titre unique dans l'équipe ;
   - `relier_fiches(fiche A, fiche B)` : même équipe, `fiche_1 < fiche_2`, pas de doublon ;
+  - `modifier_fiche` (titre, contenu, tags, url_source) : membres de l'équipe de la fiche et admin ; l'équipe et l'auteur ne changent jamais ;
+  - `supprimer_fiche` : **définitif**, l'auteur ou l'admin seulement ; Claude doit d'abord demander confirmation et recopier le titre exact (garde-fou) ;
+  - `creer_equipe(nom)` : admin seulement, nom unique dans l'organisation ;
 - les erreurs sont des messages clairs (titre déjà pris, fiche introuvable, équipes différentes) ;
 - Claude ne voit et ne modifie **que ce que j'ai le droit de voir et de modifier**.
 
@@ -424,8 +427,8 @@ C'est réussi si…
 En tant que membre, je veux ajouter PowerBrain comme connecteur dans mon IA, pour qu'elle travaille avec mon cerveau où que je sois.
 C'est réussi si…
 - dans mon IA, j'ajoute un **connecteur personnalisé** avec l'adresse `https://<PowerBrain>/mcp` (par ex. claude.ai → Paramètres → Connecteurs → « Ajouter un connecteur personnalisé ») ;
-- mon IA m'envoie sur PowerBrain : je me connecte si besoin, puis une page **« Autoriser <IA> ? »** me dit ce qu'elle pourra faire (chercher et lire mes fiches, en créer et en relier, avec mes droits) et ce qu'elle ne pourra pas faire (modifier, supprimer, gérer les équipes) ; je clique sur **Autoriser** ou **Refuser** ;
-- après « Autoriser », mon IA a les **mêmes 4 outils** que le serveur local (§ 12) ;
+- mon IA m'envoie sur PowerBrain : je me connecte si besoin, puis une page **« Autoriser <IA> ? »** me dit ce qu'elle pourra faire avec mes droits (chercher, lire, créer, modifier et relier des fiches ; supprimer après confirmation ; créer des équipes si je suis admin) et ce qu'elle ne pourra pas faire (changer l'équipe ou l'auteur d'une fiche, renommer ou supprimer des équipes, gérer les membres) ; je clique sur **Autoriser** ou **Refuser** ;
+- après « Autoriser », mon IA a les **mêmes 7 outils** que le serveur local (§ 12) ;
 - elle ne voit que ce que **je** peux voir : la RLS s'applique ;
 - pour couper l'accès, je supprime le connecteur dans mon IA.
 

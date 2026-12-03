@@ -1,5 +1,5 @@
 /**
- * Les 4 outils MCP de PowerBrain, partagés par le serveur local (mcp-server/, stdio)
+ * Les 7 outils MCP de PowerBrain, partagés par le serveur local (mcp-server/, stdio)
  * et le connecteur en ligne (app/mcp, HTTP). Descriptions en français, messages d'erreur clairs.
  * Toutes les données passent par « powerbrain », connecté avec le compte de la personne : la RLS s'applique.
  */
@@ -7,7 +7,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { ErreurPowerBrain, type PowerBrain } from "./powerbrain.ts";
 
-/** Crée un serveur MCP avec les 4 outils, branchés sur la personne connectée (« powerbrain »). */
+/** Crée un serveur MCP avec les 7 outils, branchés sur la personne connectée (« powerbrain »). */
 export function creerServeurPowerBrain(powerbrain: PowerBrain): McpServer {
   const serveur = new McpServer({ name: "powerbrain", version: "1.0.0" });
 
@@ -114,6 +114,67 @@ export function creerServeurPowerBrain(powerbrain: PowerBrain): McpServer {
       repondre(async () => {
         const r = await powerbrain.relier(fiche_a, fiche_b);
         return `Lien créé entre n°${r.a.id} « ${r.a.titre} » et n°${r.b.id} « ${r.b.titre} » (équipe ${r.equipe}).`;
+      }),
+  );
+
+  serveur.registerTool(
+    "modifier_fiche",
+    {
+      title: "Modifier une fiche",
+      description:
+        "Modifie une fiche PowerBrain : son titre, son contenu, ses tags et/ou son url_source (seuls les champs donnés changent ; " +
+        "des tags donnés REMPLACENT les anciens ; url_source vide l'enlève). Permis aux membres de l'équipe de la fiche et à l'admin. " +
+        "L'équipe et l'auteur d'une fiche ne changent jamais. Mêmes règles que l'application : titre unique dans l'équipe, limites de saisie.",
+      inputSchema: {
+        fiche: refFiche,
+        titre: z.string().optional().describe("Facultatif : le nouveau titre."),
+        contenu: z.string().optional().describe("Facultatif : le nouveau contenu (remplace tout l'ancien)."),
+        tags: z.array(z.string()).optional().describe("Facultatif : la nouvelle liste de tags (remplace les anciens)."),
+        url_source: z.string().optional().describe("Facultatif : la nouvelle adresse web d'origine, ou une chaîne vide pour l'enlever."),
+      },
+      annotations: { destructiveHint: false, idempotentHint: true },
+    },
+    ({ fiche, titre, contenu, tags, url_source }) =>
+      repondre(async () => {
+        const f = await powerbrain.modifier(fiche, { titre, contenu, tags, urlSource: url_source });
+        return `Fiche modifiée : n°${f.id} « ${f.titre} » (équipe ${f.equipe}${f.tags.length ? `, tags : ${f.tags.join(", ")}` : ""}).`;
+      }),
+  );
+
+  serveur.registerTool(
+    "supprimer_fiche",
+    {
+      title: "Supprimer une fiche",
+      description:
+        "Supprime DÉFINITIVEMENT une fiche PowerBrain et tous ses liens (aucune corbeille, aucun retour en arrière). " +
+        "AVANT d'appeler cet outil : montre à la personne le titre de la fiche et demande-lui une confirmation explicite. " +
+        "Garde-fou : confirmer_titre doit être le titre exact de la fiche. Permis à l'auteur de la fiche et à l'admin de l'organisation.",
+      inputSchema: {
+        fiche: refFiche,
+        confirmer_titre: z.string().describe("Le titre exact de la fiche à supprimer, recopié pour confirmer."),
+      },
+      annotations: { destructiveHint: true, idempotentHint: false },
+    },
+    ({ fiche, confirmer_titre }) =>
+      repondre(async () => {
+        const f = await powerbrain.supprimer(fiche, confirmer_titre);
+        return `Fiche supprimée définitivement : n°${f.id} « ${f.titre} » (équipe ${f.equipe}), avec ses liens.`;
+      }),
+  );
+
+  serveur.registerTool(
+    "creer_equipe",
+    {
+      title: "Créer une équipe",
+      description:
+        "Crée une équipe dans l'organisation PowerBrain de la personne. Réservé aux admins. Nom obligatoire, unique dans l'organisation " +
+        "(sans tenir compte des majuscules), 60 caractères au plus.",
+      inputSchema: { nom: z.string().describe("Le nom de la nouvelle équipe.") },
+    },
+    ({ nom }) =>
+      repondre(async () => {
+        const e = await powerbrain.creerEquipe(nom);
+        return `Équipe créée : « ${e.nom} » (n°${e.id}). Elle a son lobe dans le cerveau (numéro modulo 8).`;
       }),
   );
 

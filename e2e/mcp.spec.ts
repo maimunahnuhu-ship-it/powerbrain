@@ -88,10 +88,10 @@ test.afterAll(async () => {
   await supprimerFichesTest(await clientConnecte(COMPTES.admin));
 });
 
-test("MCP : les 4 outils sont proposés à Claude", async () => {
+test("MCP : les 7 outils sont proposés à Claude", async () => {
   const r = await lea.requete("tools/list");
   const noms = (r.result as { tools: { name: string }[] }).tools.map((t) => t.name).sort();
-  expect(noms).toEqual(["creer_fiche", "lire_fiche", "rechercher_fiches", "relier_fiches"]);
+  expect(noms).toEqual(["creer_equipe", "creer_fiche", "lire_fiche", "modifier_fiche", "rechercher_fiches", "relier_fiches", "supprimer_fiche"]);
 });
 
 test("MCP : Léa ne peut PAS lire une fiche Produit (ni par numéro, ni par titre, ni par recherche)", async () => {
@@ -160,4 +160,77 @@ test("MCP : relier — même équipe, pas de doublon, jamais avec une autre équ
 
   const lue = await lea.outil("lire_fiche", { fiche: a });
   expect(lue.texte).toContain(`« ${b} »`);
+});
+
+test("MCP : modifier — Léa modifie une fiche de son équipe, jamais une fiche Produit", async () => {
+  const titre = `${PREFIXE} MCP à modifier ${id}`;
+  await lea.outil("creer_fiche", { titre, contenu: "Avant", tags: ["avant"] });
+  const ok = await lea.outil("modifier_fiche", { fiche: titre, contenu: "Après", tags: ["Après", "#mcp"] });
+  expect(ok.erreur).toBe(false);
+  const lue = await lea.outil("lire_fiche", { fiche: titre });
+  expect(lue.texte).toContain("Après");
+  expect(lue.texte).toContain("Tags : après, mcp");
+
+  const produit = await lea.outil("modifier_fiche", { fiche: ficheProduit, contenu: "piraté" });
+  expect(produit.erreur).toBe(true);
+  expect(produit.texte).toContain("Fiche introuvable");
+  const admin = await clientConnecte(COMPTES.admin);
+  const { data } = await admin.from("fiches").select("contenu").eq("id_fiche", ficheProduit).single();
+  expect(data!.contenu).toBe("Contenu confidentiel Produit.");
+
+  const rien = await lea.outil("modifier_fiche", { fiche: titre });
+  expect(rien.erreur).toBe(true);
+  expect(rien.texte).toContain("Rien à modifier");
+});
+
+test("MCP : supprimer — titre à confirmer, seulement ses propres fiches (membre)", async () => {
+  const sienne = `${PREFIXE} MCP à supprimer ${id}`;
+  await lea.outil("creer_fiche", { titre: sienne, contenu: "x" });
+  const admin = await clientConnecte(COMPTES.admin);
+  const pLea = await monProfil(await clientConnecte(COMPTES.lea));
+  const pAdmin = await monProfil(admin);
+  const titreAdmin = `${PREFIXE} MCP fiche de l'admin ${id}`;
+  await creerFicheTest(admin, { titre: titreAdmin, id_equipe: pLea.id_equipe, id_auteur: pAdmin.id });
+
+  const sansConfirmer = await lea.outil("supprimer_fiche", { fiche: sienne, confirmer_titre: "autre chose" });
+  expect(sansConfirmer.erreur).toBe(true);
+  expect(sansConfirmer.texte).toContain("Suppression non confirmée");
+
+  const pasLaSienne = await lea.outil("supprimer_fiche", { fiche: titreAdmin, confirmer_titre: titreAdmin });
+  expect(pasLaSienne.erreur).toBe(true);
+  expect(pasLaSienne.texte).toContain("Seul l'auteur de la fiche ou un admin");
+  expect((await admin.from("fiches").select("id_fiche").eq("titre", titreAdmin)).data).toHaveLength(1);
+
+  const produit = await lea.outil("supprimer_fiche", { fiche: ficheProduit, confirmer_titre: titreProduit });
+  expect(produit.erreur).toBe(true);
+  expect((await admin.from("fiches").select("id_fiche").eq("id_fiche", ficheProduit)).data).toHaveLength(1);
+
+  const ok = await lea.outil("supprimer_fiche", { fiche: sienne, confirmer_titre: sienne });
+  expect(ok.erreur).toBe(false);
+  expect((await admin.from("fiches").select("id_fiche").eq("titre", sienne)).data).toHaveLength(0);
+});
+
+test("MCP : créer une équipe — refusé à Léa, permis à l'admin", async () => {
+  const nom = `E2E MCP ${id}`;
+  const refus = await lea.outil("creer_equipe", { nom });
+  expect(refus.erreur).toBe(true);
+  expect(refus.texte).toContain("Réservé aux admins");
+  const admin = await clientConnecte(COMPTES.admin);
+  expect((await admin.from("equipes").select("id_equipe").eq("nom", nom)).data).toHaveLength(0);
+
+  const mcpAdmin = new ClientMcp(COMPTES.admin);
+  await mcpAdmin.demarrer();
+  try {
+    const ok = await mcpAdmin.outil("creer_equipe", { nom });
+    expect(ok.erreur).toBe(false);
+    expect(ok.texte).toContain(`Équipe créée : « ${nom} »`);
+    const doublon = await mcpAdmin.outil("creer_equipe", { nom: nom.toUpperCase() });
+    expect(doublon.erreur).toBe(true);
+    expect(doublon.texte).toContain("existe déjà");
+  } finally {
+    mcpAdmin.arreter();
+    const { data } = await admin.from("equipes").select("id_equipe").eq("nom", nom);
+    for (const e of data ?? []) await admin.rpc("supprimer_equipe", { p_equipe: e.id_equipe });
+  }
+  expect((await admin.from("equipes").select("id_equipe").eq("nom", nom)).data).toHaveLength(0);
 });

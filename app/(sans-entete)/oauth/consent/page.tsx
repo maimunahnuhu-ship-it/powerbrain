@@ -23,12 +23,19 @@ export default function PageConsentement({ searchParams }: PageProps<"/oauth/con
   );
 }
 
-/** Ce que l'IA pourra faire : exactement les 4 outils du connecteur (lib/mcp/outils.ts), avec les droits de la personne. */
-const CE_QUE_L_IA_POURRA_FAIRE = [
-  "chercher et lire les fiches que tu peux voir",
-  "créer des fiches et relier des fiches, en ton nom",
-];
-const CE_QU_ELLE_NE_POURRA_PAS_FAIRE = "modifier ou supprimer des fiches, ni gérer les équipes et les membres";
+/** Ce que l'IA pourra faire : exactement les outils du connecteur (lib/mcp/outils.ts), avec les droits de la personne. */
+function ceQueLIaPourraFaire(admin: boolean): string[] {
+  return [
+    "chercher et lire les fiches que tu peux voir",
+    "créer, modifier et relier des fiches, en ton nom",
+    admin
+      ? "supprimer définitivement des fiches de ton organisation, après t'avoir demandé confirmation"
+      : "supprimer définitivement tes propres fiches, après t'avoir demandé confirmation",
+    ...(admin ? ["créer des équipes dans ton organisation"] : []),
+  ];
+}
+const CE_QU_ELLE_NE_POURRA_PAS_FAIRE =
+  "changer l'équipe ou l'auteur d'une fiche, renommer ou supprimer des équipes, ni gérer les membres et leurs rôles";
 
 const SCOPES: Record<string, string> = {
   openid: "ton identifiant PowerBrain",
@@ -96,7 +103,7 @@ async function Consentement({ searchParams }: { searchParams: Promise<Record<str
       <div className="stack-sm">
         <span className="label">Avec tes droits ({portee}), elle pourra :</span>
         <ul className="muted stack-sm" style={{ margin: 0, paddingLeft: 18, listStyle: "disc" }}>
-          {CE_QUE_L_IA_POURRA_FAIRE.map((t) => (
+          {ceQueLIaPourraFaire(profil.role === "admin").map((t) => (
             <li key={t}>{t}</li>
           ))}
           {scopes.length > 0 && <li>connaître {scopes.join(", ")}</li>}

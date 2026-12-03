@@ -56,7 +56,7 @@ export function jetonDe(requete: Request): string | null {
   return m ? m[1] : null;
 }
 
-/** Traite une requête MCP (POST, GET, DELETE) : vérifie le jeton, puis répond avec les 4 outils PowerBrain. */
+/** Traite une requête MCP (POST, GET, DELETE) : vérifie le jeton, puis répond avec les outils PowerBrain. */
 export async function traiterRequeteMcp(requete: Request): Promise<Response> {
   const origine = origineDe(requete);
   const jeton = jetonDe(requete);

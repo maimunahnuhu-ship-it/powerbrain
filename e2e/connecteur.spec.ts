@@ -59,17 +59,20 @@ test("Connecteur : sans jeton ou avec un faux jeton → refusé (401), rien n'es
   expect(faux.entetes["www-authenticate"]).toContain('error="invalid_token"');
 });
 
-test("Connecteur : avec le jeton de Léa, les 4 outils, et RIEN de l'équipe Produit", async ({ request }) => {
+test("Connecteur : avec le jeton de Léa, les 7 outils, et RIEN de l'équipe Produit", async ({ request }) => {
   const init = await mcp(request, jetonLea, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e", version: "1" } });
   expect(init.statut).toBe(200);
   expect(init.corps.result.serverInfo.name).toBe("powerbrain");
 
   const outils = await mcp(request, jetonLea, "tools/list");
   expect(outils.corps.result.tools.map((t: { name: string }) => t.name).sort()).toEqual([
+    "creer_equipe",
     "creer_fiche",
     "lire_fiche",
+    "modifier_fiche",
     "rechercher_fiches",
     "relier_fiches",
+    "supprimer_fiche",
   ]);
 
   const lire = await mcp(request, jetonLea, "tools/call", { name: "lire_fiche", arguments: { fiche: ficheProduit } });

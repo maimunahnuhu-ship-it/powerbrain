@@ -152,7 +152,7 @@ export class PowerBrain {
     return memes[0];
   }
 
-  /* ---------------- Les 4 outils ---------------- */
+  /* ---------------- Les outils ---------------- */
 
   async rechercher(texte: string, tag?: string) {
     const t = tag ? nettoyerTags([tag])[0] : undefined;
@@ -238,6 +238,71 @@ export class PowerBrain {
     }
     return { a: { id: fa.id, titre: fa.titre }, b: { id: fb.id, titre: fb.titre }, equipe: fa.equipe };
   }
+  /** Modifier une fiche : titre, contenu, tags, url_source. L'équipe et l'auteur ne changent jamais (droits par colonne). */
+  async modifier(reference: string | number, champs: { titre?: string; contenu?: string; tags?: string[]; urlSource?: string }) {
+    const fiche = await this.trouverFiche(reference);
+    const maj: Record<string, unknown> = {};
+    if (champs.titre !== undefined) {
+      const titre = champs.titre.trim();
+      if (!titre) throw new ErreurPowerBrain("Le titre est obligatoire.");
+      if (titre.length > LIMITES.titre) throw new ErreurPowerBrain(`Le titre fait ${LIMITES.titre} caractères au maximum.`);
+      const deja = (await this.fiches({ idEquipe: fiche.idEquipe })).find((f) => f.id !== fiche.id && memeTitre(f.titre, titre));
+      if (deja) throw new ErreurPowerBrain(`Titre déjà pris : la fiche « ${deja.titre} » (n°${deja.id}) existe déjà dans l'équipe ${fiche.equipe}.`);
+      maj.titre = titre;
+    }
+    if (champs.contenu !== undefined) {
+      if (champs.contenu.length > LIMITES.contenu) throw new ErreurPowerBrain(`Le contenu fait ${LIMITES.contenu.toLocaleString("fr-FR")} caractères au maximum.`);
+      maj.contenu = champs.contenu;
+    }
+    if (champs.tags !== undefined) {
+      const tags = nettoyerTags(champs.tags);
+      if (tags.length > LIMITES.tags) throw new ErreurPowerBrain(`${LIMITES.tags} tags au maximum.`);
+      if (tags.some((t) => t.length > LIMITES.tag)) throw new ErreurPowerBrain(`Un tag fait ${LIMITES.tag} caractères au maximum.`);
+      maj.tags = tags;
+    }
+    if (champs.urlSource !== undefined) {
+      const url = champs.urlSource.trim();
+      if (url && (!urlValide(url) || url.length > LIMITES.url)) throw new ErreurPowerBrain("url_source doit être une adresse web (http:// ou https://), ou vide pour l'enlever.");
+      maj.url_source = url || null;
+    }
+    if (!Object.keys(maj).length) throw new ErreurPowerBrain("Rien à modifier : indique au moins le titre, le contenu, les tags ou l'url_source.");
+
+    const { error, count } = await this.supabase.from("fiches").update(maj, { count: "exact" }).eq("id_fiche", fiche.id);
+    if (error) {
+      if (error.code === "23505") throw new ErreurPowerBrain(`Titre déjà pris dans l'équipe ${fiche.equipe}.`);
+      throw new ErreurPowerBrain("La fiche n'a pas pu être modifiée : " + error.message);
+    }
+    // Refus silencieux de la RLS : 0 ligne modifiée.
+    if (!count) throw new ErreurPowerBrain(`Tu n'as pas le droit de modifier la fiche « ${fiche.titre} ».`);
+    return this.trouverFiche(fiche.id);
+  }
+
+  /**
+   * Supprimer une fiche (DÉFINITIF, ses liens partent avec elle). Garde-fou : le titre exact doit être recopié.
+   * Droits : l'auteur de la fiche, ou l'admin de l'organisation (policy de suppression, migration 0007).
+   */
+  async supprimer(reference: string | number, titreConfirme: string) {
+    const fiche = await this.trouverFiche(reference);
+    if (!memeTitre(titreConfirme ?? "", fiche.titre)) {
+      throw new ErreurPowerBrain(
+        `Suppression non confirmée : recopie exactement le titre de la fiche (« ${fiche.titre} ») après avoir demandé l'accord de la personne. La suppression est définitive.`,
+      );
+    }
+    const { error, count } = await this.supabase.from("fiches").delete({ count: "exact" }).eq("id_fiche", fiche.id);
+    if (error) throw new ErreurPowerBrain("La fiche n'a pas pu être supprimée : " + error.message);
+    if (!count) throw new ErreurPowerBrain("Seul l'auteur de la fiche ou un admin peut la supprimer.");
+    return { id: fiche.id, titre: fiche.titre, equipe: fiche.equipe };
+  }
+
+  /** Créer une équipe : admin seulement (vérifié par la fonction creer_equipe en base, migration 0006). */
+  async creerEquipe(nom: string) {
+    await this.moi();
+    const { data, error } = await this.supabase.rpc("creer_equipe", { p_nom: nom });
+    // Messages de la base, déjà en français : « Réservé aux admins… », « nom obligatoire », « existe déjà »…
+    if (error) throw new ErreurPowerBrain(error.message);
+    return { id: data as number, nom: nom.trim() };
+  }
+
 }
 
 function versFiche(l: LigneFiche, equipe: string): Fiche {
