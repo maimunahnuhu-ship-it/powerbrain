@@ -782,6 +782,15 @@ a[href^="http"] { overflow-wrap: anywhere; }
   /* Chaque pastille, menu et bouton du sélecteur de couleurs reste sur une seule ligne (jamais « Par / équipe ») */
   .stage-top .glass-pill, .stage-top .select-pill, .stage-top .segmented, .stage-top .segmented button { white-space: nowrap; flex-shrink: 0; }
   .stage-top .right .ligne { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  /* Un tag ou un nom d'équipe très long n'élargit plus les menus « Tous les tags » et « Toutes les équipes »
+     (le texte trop long finit par « … ») : sinon ils passaient sous « Par équipe / Par tag / Unie ». */
+  .stage-top .select-pill, .pe-haut .select-pill { max-width: 190px; text-overflow: ellipsis; }
+  /* Si la place manque quand même, Exporter, Agrandir et les filtres passent à la ligne, à droite, au lieu de se superposer. */
+  @media (min-width: 768px) {
+    .stage-top { flex-wrap: wrap; }
+    .stage-top .left { min-width: min-content; }
+    .stage-top .right { margin-left: auto; }
+  }
   /* Recherche de l'en-tête : nombre de fiches trouvées, et × pour effacer */
   .pastille-recherche { color: var(--text); border-color: var(--cyan-line); }
   .pastille-recherche .effacer { display: grid; place-items: center; width: 24px; height: 24px; margin: -4px -6px -4px 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); font-size: 16px; cursor: pointer; }
@@ -795,10 +804,27 @@ a[href^="http"] { overflow-wrap: anywhere; }
   #center > * { pointer-events: auto; }
   .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px color-mix(in srgb, var(--green) var(--glow), transparent); }
   .selcard { width: min(420px, 100%); padding: 18px; border-radius: var(--r-card); background: var(--card); backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px; }
+  /* La carte d'un neurone passe AU-DESSUS des filtres et de la légende, et n'est jamais plus haute que la zone du cerveau :
+     si elle est trop longue (petit écran, écran zoomé, long titre), son contenu défile et les boutons restent visibles en bas. */
+  .selcard { position: relative; z-index: 5; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .selcard-actions { position: sticky; bottom: -18px; margin: 0 -18px -18px; padding: 10px 18px 18px; border-radius: 0 0 var(--r-card) var(--r-card); background: linear-gradient(var(--card), var(--card)) var(--bg); }
   .selcard .close { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text-3); cursor: pointer; font-size: 18px; }
   /* Légende des départements : sur plusieurs lignes si besoin, sans barre de défilement (ordinateur et tablette) */
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .legend .glass-pill { padding: 6px 12px; font-size: 12px; }
+  /* Ordinateur à écran bas ou zoomé (ex. 1 250 × 630 px à 150 %) : la zone du cerveau tient dans l'écran visible,
+     pour que toute la légende (2 lignes ou plus quand il y a beaucoup d'équipes) reste visible sans faire défiler. */
+  @media (min-width: 1200px) { .stage { min-height: 420px; } }
+  /* Écran bas (760 px de haut ou moins) : légende plus compacte, et la phrase d'aide « Glisse pour tourner… » est cachée
+     (la visite guidée l'explique déjà) pour laisser la place au cerveau. */
+  @media (min-width: 1200px) and (max-height: 760px) {
+    .stage { gap: 8px; }
+    .stage-bottom { margin-bottom: 8px; }
+    .legend { gap: 6px; }
+    .legend .glass-pill { padding: 4px 10px; }
+    .stage-bottom .hint-mouse { display: none; }
+    #center { min-height: 140px; }
+  }
   .grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ring-block { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--green-soft); border: 1px solid color-mix(in srgb, var(--green) 22%, transparent); }
   .rep-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }

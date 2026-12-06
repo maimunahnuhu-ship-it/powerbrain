@@ -156,7 +156,7 @@ export function CarteNeurone({ donnees, id, onFermer }: { donnees: DonneesCervea
           ))}
         </div>
       )}
-      <div className="row">
+      <div className="row selcard-actions">
         <Link className="btn btn-primary btn-sm" href={`/fiches/${f.id}`}>
           Ouvrir la fiche
         </Link>
