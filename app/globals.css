@@ -785,11 +785,23 @@ a[href^="http"] { overflow-wrap: anywhere; }
   /* Un tag ou un nom d'équipe très long n'élargit plus les menus « Tous les tags » et « Toutes les équipes »
      (le texte trop long finit par « … ») : sinon ils passaient sous « Par équipe / Par tag / Unie ». */
   .stage-top .select-pill, .pe-haut .select-pill { max-width: 190px; text-overflow: ellipsis; }
-  /* Si la place manque quand même, Exporter, Agrandir et les filtres passent à la ligne, à droite, au lieu de se superposer. */
-  @media (min-width: 768px) {
-    .stage-top { flex-wrap: wrap; }
-    .stage-top .left { min-width: min-content; }
-    .stage-top .right { margin-left: auto; }
+  /* Ordinateur et tablette (768 à 1799 px) : toujours 2 lignes, rien ne se superpose.
+     Ligne 1 : « Actif… » à gauche, Exporter et Agrandir à droite. Ligne 2 : les couleurs à gauche, les filtres à droite ;
+     s'il manque de la place, les menus rétrécissent (texte en « … ») au lieu de passer sur le cerveau. */
+  @media (min-width: 768px) and (max-width: 1799px) {
+    .dash .stage-top { flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dash .stage-top .left, .dash .stage-top .right, .dash .stage-top .right .ligne { display: contents; }
+    .dash .stage-top .left > * { order: 1; }
+    .dash .stage-top .ligne-actions > * { order: 2; }
+    .dash .stage-top .ligne-actions > :first-child { margin-left: auto; }
+    .dash .stage-top::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
+    .dash .stage-top .left > .segmented { order: 4; }
+    .dash .stage-top .ligne-filtres > * { order: 5; }
+    .dash .stage-top .ligne-filtres > .select-pill:first-of-type { margin-left: auto; }
+    .dash .stage-top .segmented button { padding: 0 10px; }
+    .dash .stage-top .select-pill { padding: 0 26px 0 12px; background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%; }
+    /* Le menu des tags prend la place qui reste (110 à 190 px) ; celui des équipes garde sa largeur. */
+    .dash .stage-top #f-tag { flex: 1 1 0; min-width: 110px; }
   }
   /* Recherche de l'en-tête : nombre de fiches trouvées, et × pour effacer */
   .pastille-recherche { color: var(--text); border-color: var(--cyan-line); }
